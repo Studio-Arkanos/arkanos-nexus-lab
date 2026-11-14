@@ -13,6 +13,7 @@ import {
 } from "@/scientific/elementRepository";
 import type { ChemicalElement } from "@nexus-lab/domain";
 import { usePreferences } from "@/app/PreferencesContext";
+import { useMediaQuery } from "@/services/network";
 import { compareStore, useCompareSelection } from "./compareStore";
 import "./atoms.css";
 
@@ -32,7 +33,9 @@ export default function PeriodicTablePage() {
   const matching = useMemo(() => applyFilters(elementRepository.search(deferredQuery), filters), [deferredQuery, filters]);
   const matchSet = useMemo(() => new Set(matching.map((e) => e.atomicNumber)), [matching]);
   const isFiltering = deferredQuery.trim() !== "" || Object.values(filters).some(Boolean);
-  const view = prefs.elementsView;
+  // « auto » : grille sur écran large, liste sur téléphone — aucun tableau à défilement horizontal imposé (cahier des charges §2.3).
+  const wide = useMediaQuery("(min-width: 720px)");
+  const view: "grid" | "list" = prefs.elementsView === "auto" ? (wide ? "grid" : "list") : prefs.elementsView;
 
   const setFilter = <K extends keyof ElementFilters>(k: K, v: ElementFilters[K]) =>
     setFilters((f) => ({ ...f, [k]: f[k] === v ? null : v }));

@@ -1,0 +1,315 @@
+{
+  "manifestVersion": 1,
+  "datasetId": "nexus-lab.molecules.initial-library",
+  "datasetVersion": "2026-11-14",
+  "schemaVersion": 1,
+  "kind": "reference-compounds",
+  "recordCount": 30,
+  "recordsWith3dConformer": 28,
+  "recordsWithout3dConformer": [
+    "chlorure-de-sodium",
+    "dihydrogene"
+  ],
+  "source": {
+    "provider": "PubChem (NCBI/NLM)",
+    "documentationUrl": "https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest",
+    "license": "Domaine public — citation demandée",
+    "endpoints": [
+      "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/{cid}/property/.../JSON",
+      "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/{cid}/SDF (2D)",
+      "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/{cid}/SDF?record_type=3d (conformère calculé, absent pour certains composés)"
+    ],
+    "ratePolicy": "Récupération à la construction uniquement (scripts/fetch-molecules.mjs), ≤ 5 requêtes/s, jamais pendant la navigation."
+  },
+  "transformations": [
+    "Sélection fermée de composés (liste LIBRARY de scripts/fetch-molecules.mjs), slugs, noms français et catégories : NEXUS LAB.",
+    "Propriétés et structures : PubChem sans modification de valeur ; statut « database » ; conformères 3D marqués « computed » (géométrie calculée par PubChem)."
+  ],
+  "verification": {
+    "status": "automated-checks",
+    "checks": [
+      "scripts/build-manifests.mjs : chaque entrée de l'index correspond à une fiche (identifiant et CID identiques)",
+      "apps/web/src/scientific/sdf.test.ts et adapters.test.ts : SDF 2D de fiches de référence analysables (parser-v1), formules analysables (formula-v1)"
+    ],
+    "note": "Aucune revue scientifique humaine indépendante."
+  },
+  "files": [
+    {
+      "path": "reference-compounds/index.json",
+      "bytes": 9886,
+      "sha256": "d18350abf67649eff235545a7e1cceff31757002076c1c53fba8facfccd9ee5a"
+    },
+    {
+      "id": "acetone",
+      "cid": 180,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/acetone.json",
+      "bytes": 6784,
+      "sha256": "ea33184d6c27ce2193f9815e15716450933b951f3ea2a5f42a7c12ae2e393f74"
+    },
+    {
+      "id": "acide-acetique",
+      "cid": 176,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/acide-acetique.json",
+      "bytes": 6508,
+      "sha256": "016852940ca92440674963c92ba0bab7fdce7b7557f736876142672a5a66334c"
+    },
+    {
+      "id": "acide-ascorbique",
+      "cid": 54670067,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/acide-ascorbique.json",
+      "bytes": 10056,
+      "sha256": "73c8934b8e0bf9972a60148662d79a4c969018130f523825c1b6b30b0bdfa73c"
+    },
+    {
+      "id": "acide-citrique",
+      "cid": 311,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/acide-citrique.json",
+      "bytes": 10153,
+      "sha256": "2716717079011de41612dedc56ce582921ae9569e0d099d12fc77a18ddc84516"
+    },
+    {
+      "id": "ammoniac",
+      "cid": 222,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/ammoniac.json",
+      "bytes": 5436,
+      "sha256": "01f4a05b1d57cc70a8478f7f89bd728115db56335828a1a7fd279016a413b982"
+    },
+    {
+      "id": "aspirine",
+      "cid": 2244,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/aspirine.json",
+      "bytes": 10365,
+      "sha256": "c17ca43aa3f711eddc6ce39be9e5641d13d117326804ab41dbad550f5a5e2017"
+    },
+    {
+      "id": "benzene",
+      "cid": 241,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/benzene.json",
+      "bytes": 7353,
+      "sha256": "0d010b3814cbf8ad6d9de6701b6431a68e17fee3c2333794944293624e96cef9"
+    },
+    {
+      "id": "cafeine",
+      "cid": 2519,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/cafeine.json",
+      "bytes": 10612,
+      "sha256": "bfcbb4bd849eca64e8a61229a5456feb390e4d4d522ad31b00fe0022dc09b204"
+    },
+    {
+      "id": "chlorure-d-hydrogene",
+      "cid": 313,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/chlorure-d-hydrogene.json",
+      "bytes": 5106,
+      "sha256": "4734fd6502285d3a023ce32365de46bc57f3790b9c075ec5e3d9384e0da3d467"
+    },
+    {
+      "id": "chlorure-de-sodium",
+      "cid": 5234,
+      "has3d": false,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/chlorure-de-sodium.json",
+      "bytes": 3544,
+      "sha256": "57aec66fadcf1dff18224bc08039b927115ce8e1efefcad8d58c30bbbe4283f3"
+    },
+    {
+      "id": "cholesterol",
+      "cid": 5997,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/cholesterol.json",
+      "bytes": 23104,
+      "sha256": "40784d4646357aa1701780162e56bb8e4a138e7f628ac38fa7c85c617cb41702"
+    },
+    {
+      "id": "diazote",
+      "cid": 947,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/diazote.json",
+      "bytes": 5108,
+      "sha256": "81c9c22a60ff92d1034792f309c31f16468f9b1ae62e72705840e048acf4b7f1"
+    },
+    {
+      "id": "dihydrogene",
+      "cid": 783,
+      "has3d": false,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/dihydrogene.json",
+      "bytes": 3466,
+      "sha256": "571a1b68388b1e156601f8b60791966ecb584adfebd11df4b42a016c1e6904d7"
+    },
+    {
+      "id": "dioxyde-de-carbone",
+      "cid": 280,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/dioxyde-de-carbone.json",
+      "bytes": 5382,
+      "sha256": "c3afe7710bc1adfb060b5ef4e85434e2d31b4279183e5f2606beb0e785e96363"
+    },
+    {
+      "id": "dioxygene",
+      "cid": 977,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/dioxygene.json",
+      "bytes": 5099,
+      "sha256": "3c2dcfcd110c9f9cb32f4f37a745db030085550d0e2509b6d6c2d7c837188d56"
+    },
+    {
+      "id": "eau",
+      "cid": 962,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/eau.json",
+      "bytes": 5252,
+      "sha256": "37781d4aac4a5d3065742ac7cc3a20601847ad376d45f3ac512d1d48a27fd69f"
+    },
+    {
+      "id": "ethanol",
+      "cid": 702,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/ethanol.json",
+      "bytes": 6501,
+      "sha256": "1867b696f3e09a289d4d3cbcee0431dd0b8c9cc48a3de678de435dccb838ad4f"
+    },
+    {
+      "id": "ethene",
+      "cid": 6325,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/ethene.json",
+      "bytes": 5948,
+      "sha256": "f6ac573b838b13783166f7e02a4cd45027910a66436ff4e142f1bcc5f6157588"
+    },
+    {
+      "id": "ethyne",
+      "cid": 6326,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/ethyne.json",
+      "bytes": 5575,
+      "sha256": "e0a3190bed9b53ba851ad696050d812998ee801b31d12857606ca583f4133b66"
+    },
+    {
+      "id": "glucose",
+      "cid": 5793,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/glucose.json",
+      "bytes": 10879,
+      "sha256": "cc931e3612ac9593929a0a1d5eaa31a5f4a721bb6e6eb4dd38adfd643a6d31ee"
+    },
+    {
+      "id": "glycine",
+      "cid": 750,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/glycine.json",
+      "bytes": 7067,
+      "sha256": "b16261651df542c34d41ce0dbfc9162a29ff659a2745b3ba5ecd87c47e1f7ff2"
+    },
+    {
+      "id": "ibuprofene",
+      "cid": 3672,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/ibuprofene.json",
+      "bytes": 13457,
+      "sha256": "45126105b915c4e139613b6920039ae1403e8139545994126b996b9792e632aa"
+    },
+    {
+      "id": "methane",
+      "cid": 297,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/methane.json",
+      "bytes": 5596,
+      "sha256": "25b35fd9043c74cae3d247fd76019f6495102333b8a2c2a9e040eb9eff1c5ef4"
+    },
+    {
+      "id": "methanol",
+      "cid": 887,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/methanol.json",
+      "bytes": 5912,
+      "sha256": "af7eccef2d05965eadc8ad9b1ac7f0d204a3b440ee4e7283b616f19fba630ba0"
+    },
+    {
+      "id": "monoxyde-de-carbone",
+      "cid": 281,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/monoxyde-de-carbone.json",
+      "bytes": 5192,
+      "sha256": "47b981f6f4143b52e72a9f05ab166c842c68a28576af08834639396a707cab7a"
+    },
+    {
+      "id": "paracetamol",
+      "cid": 1983,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/paracetamol.json",
+      "bytes": 9837,
+      "sha256": "d41236a7231e9ff86ea405304e1a50f6018f45554834884e00a9559aa32ba061"
+    },
+    {
+      "id": "peroxyde-d-hydrogene",
+      "cid": 784,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/peroxyde-d-hydrogene.json",
+      "bytes": 5567,
+      "sha256": "f60294df4a9f447565e968c7eb936ec2569040d6c834c1ebd454f002270f8267"
+    },
+    {
+      "id": "propane",
+      "cid": 6334,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/propane.json",
+      "bytes": 6838,
+      "sha256": "9c78a5e7cb37f8dc453bc6ba2eaa77bd343af7ba5db25f5e165e0fde6db686a7"
+    },
+    {
+      "id": "saccharose",
+      "cid": 5988,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/saccharose.json",
+      "bytes": 16110,
+      "sha256": "df77cba5ba2ba359067e226c0bbdd3fdd194b99ed566e1581307485ce5b372ec"
+    },
+    {
+      "id": "uree",
+      "cid": 1176,
+      "has3d": true,
+      "retrievedAt": null,
+      "path": "reference-compounds/records/uree.json",
+      "bytes": 6435,
+      "sha256": "633796c34717341aab22e085f8a3a35e3ec78da3b5d42b4f73ab7226fc7827a3"
+    }
+  ],
+  "generatedAt": "2026-11-14T15:34:35.620Z",
+  "generator": "scripts/build-manifests.mjs"
+}

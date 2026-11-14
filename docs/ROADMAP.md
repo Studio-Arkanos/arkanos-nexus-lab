@@ -1,6 +1,6 @@
 # ROADMAP — NEXUS LAB
 
-Les phases suivent le prompt maître Arkanos. Une fonction n'est déclarée « livrée » que lorsqu'elle est opérationnelle, testée et documentée.
+Les phases suivent le **cahier des charges technique v1.0 (§16)**, qui précise le prompt maître. Une fonction n'est déclarée « livrée » que lorsqu'elle est opérationnelle, testée et documentée. Priorités : P0 = socle local, tableau périodique, stockage, PWA ; P1 = Molecule Studio ; P2 = réactions, labo virtuel, matériaux, BioLab ; P3 = assistant, API, services distants. Aucune fonction P2/P3 ne retarde un P0 stable.
 
 ## Phase 0 — Audit et fondations ✅ (2026-11-14)
 
@@ -35,7 +35,17 @@ Critères d'acceptation (§20 du prompt maître) — état réel :
 
 Reste à faire pour clore formellement la phase 1 : vérification manuelle sur un téléphone et un ordinateur (installation, hors ligne, gestes 3D, lecteur d'écran) — voir CHANGELOG « Non vérifié ».
 
-## Phase 2 — Molecule Studio (prochaine)
+## Consolidation 0.2.0 — alignement sur le cahier des charges ✅ (2026-11-14)
+
+- Monorepo pnpm (`apps/web`, `packages/domain`, `packages/simulation-contracts`, `scientific-data/`, `docs/ADR/`) — ADR-0001, ADR-0002.
+- Contrat `ScientificEngine` + métadonnées obligatoires ; moteurs `nexus-mass` et `nexus-structure-check` ; moteurs prévus déclarés indisponibles — ADR-0003.
+- Registre de modules à statut vérifié ; profils de performance ; manifestes de données avec SHA-256 — ADR-0004, ADR-0006.
+- Documentation : `TECHNICAL_SPEC.md`, `CONTRIBUTING.md`, 6 ADR.
+- **Non fait, volontairement** : `apps/android`, `apps/desktop`, `apps/api` et les paquets sans contenu réel (ADR-0001, ADR-0005).
+
+## Phase 2 — Molecule Studio (prochaine, P1)
+
+0. Prérequis d'architecture : premier moteur coûteux ⇒ exécution en **Web Worker** (`EngineContext.signal`, statuts `pending/running/cancelled`), extraction de `packages/molecular-engine` et `packages/chemistry`, jeux de tests de référence (`packages/test-fixtures`) avec source, unité, arrondi.
 
 1. Intégration de **RDKit.js** (WASM, BSD-3) dans un Web Worker : SMILES/InChI → structure, génération de coordonnées 2D, validation de valence, stéréochimie de base. `MoleculeParser`/`MoleculeValidator` gardent leurs signatures ; les `unsupported` actuels deviennent des résultats.
 2. Éditeur moléculaire simple (atomes, liaisons, charges) sur mobile et desktop, avec validation en continu.
@@ -44,27 +54,27 @@ Reste à faire pour clore formellement la phase 1 : vérification manuelle sur u
 5. Propriétés calculées localement supplémentaires (masse exacte, composition massique) avec versions de modèle.
 6. Guide de déploiement + en-têtes de sécurité (CSP) ; décision 3Dmol vs alternative selon la CSP.
 
-## Phase 3 — Reaction Engine et Virtual Lab
+## Phase 3 — Reaction Engine et Virtual Lab (P2)
 
 - Équilibrage d'équations (méthode matricielle, conservation atomes/charges) ; distinction explicite « équation équilibrée ≠ réaction observée ».
 - Base de réactions pédagogiques **prédéfinies**, sourcées, sans conditions opératoires.
 - Laboratoire virtuel : scénarios abstraits (dissolution, changement d'état, mélange idéal) avec modèles versionnés et hypothèses affichées.
 
-## Phase 4 — Materials Explorer
+## Phase 4 — Materials Lab et BioLab (P2) · coques natives
 
 - Fiches de matériaux courants (métaux, polymères, céramiques, semi-conducteurs) sourcées ; structures cristallines simplifiées en 3D.
+- BioLab : visualisation de macromolécules publiques (PDB) via 3Dmol ; schémas pédagogiques (cellule, ADN) ; scénarios prédéfinis uniquement ; aucun protocole, aucune manipulation libre.
+- Coques **Android (Capacitor)** et **bureau (Tauri 2)** : création de `apps/android` et `apps/desktop`, extraction de `packages/storage` (second backend) et `packages/ui`, matrice de tests sur appareils réels (dont un Android ARMv7 modeste) **avant toute annonce de compatibilité** (ADR-0005).
 
-## Phase 5 — BioLab (scénarios prédéfinis uniquement)
+## Phase 5 — NEXUS AI et services facultatifs (P3)
 
-- Visualisation de macromolécules publiques (PDB) via 3Dmol ; schémas pédagogiques (cellule, ADN) ; aucun protocole, aucune manipulation libre.
+- Assistant pédagogique local d'abord (contenus et fonctions de l'application, sources citées, limites déclarées, aucune génération de procédure) ; connexion distante facultative, documentée et désactivable.
+- API FastAPI facultative `/api/v1` (format d'erreur §11.4) pour calculs distants autorisés et synchronisation chiffrée ; jamais requise pour les fonctions locales.
+- i18n anglaise.
 
-## Phase 6 — Assistant
+## Phase 6 — Stabilisation universelle
 
-- Assistant local, limité aux contenus et fonctions de l'application, qui cite ses sources et déclare ce qu'il ne sait pas ; aucune génération de procédure.
-
-## Phase 7 — Services optionnels
-
-- Backend FastAPI facultatif pour synchronisation chiffrée et partage de projets ; i18n anglaise ; tests de bout en bout (Playwright) et audit d'accessibilité outillé.
+- Tests Windows, Linux, Android ; validation PWA outillée ; optimisation appareils modestes à partir de mesures réelles (indicateurs §19) ; audits sécurité et licences ; builds reproductibles ; tests de bout en bout (Playwright) et audit d'accessibilité outillé.
 
 ## Transversal (chaque phase)
 

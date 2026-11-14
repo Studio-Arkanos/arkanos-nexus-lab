@@ -1,0 +1,189 @@
+/**
+ * Registre des modules de l'application (cahier des charges §3.3 et §5).
+ *
+ * Chaque module déclare son statut, ses capacités, ses moteurs et prérequis de
+ * plateforme, ses limites et sa route. Le statut EFFECTIF est calculé par
+ * `resolveModuleStatus()` à partir du registre des moteurs et des capacités
+ * détectées : un module ne peut jamais apparaître « disponible » si un moteur
+ * requis n'est pas opérationnel ou si une capacité obligatoire manque.
+ */
+import type { ModuleManifest, ModuleStatus, PlatformRequirement } from "@nexus-lab/domain";
+import type { EngineManifest } from "@nexus-lab/simulation-contracts";
+import { MASS_ENGINE_ID, STRUCTURE_ENGINE_ID } from "@/scientific/engines/registry";
+import type { Capabilities } from "@/services/capabilities";
+
+export const MODULES: readonly ModuleManifest[] = [
+  {
+    id: "periodic-table",
+    labelKey: "elements",
+    version: "1.1.0",
+    status: "available",
+    capabilities: ["element-sheets-118", "search", "filters", "compare", "electron-configuration", "sources-per-value"],
+    requiresEngines: [],
+    requiresPlatform: [],
+    dependsOn: [],
+    limits: [
+      "Propriétés issues du tableau périodique PubChem (valeurs manquantes affichées « donnée indisponible »).",
+      "Pas d'isotopes ni de données spectroscopiques dans cette version.",
+    ],
+    route: "/elements",
+    phase: 1,
+  },
+  {
+    id: "molecules",
+    labelKey: "molecules",
+    version: "1.1.0",
+    status: "available",
+    capabilities: ["library-30", "formula-parsing", "molar-mass", "viewer-2d", "viewer-3d-optional", "sdf-structure-check"],
+    requiresEngines: [MASS_ENGINE_ID, STRUCTURE_ENGINE_ID],
+    requiresPlatform: [],
+    dependsOn: ["periodic-table"],
+    limits: [
+      "Bibliothèque fermée de 30 composés de référence (PubChem) ; pas de recherche en ligne dans cette version.",
+      "Vue 3D optionnelle (WebGL requis) ; repli 2D explicite lorsque la géométrie 3D ou WebGL est absente.",
+      "Aucun contrôle de valence, d'aromaticité ou de stéréochimie (moteur L2 prévu en phase 2).",
+    ],
+    route: "/molecules",
+    phase: 1,
+  },
+  {
+    id: "library",
+    labelKey: "library",
+    version: "1.0.0",
+    status: "available",
+    capabilities: ["sources", "model-versions", "history"],
+    requiresEngines: [],
+    requiresPlatform: [],
+    dependsOn: ["periodic-table", "molecules"],
+    limits: ["Contenu limité aux sources et modèles réellement utilisés par l'application."],
+    route: "/bibliotheque",
+    phase: 1,
+  },
+  {
+    id: "projects",
+    labelKey: "projects",
+    version: "1.0.0",
+    status: "available",
+    capabilities: ["local-projects", "notes", "export-json", "import-json", "backup-bundle"],
+    requiresEngines: [],
+    requiresPlatform: ["indexedDb"],
+    dependsOn: [],
+    limits: ["Stockage local uniquement (IndexedDB) ; aucune synchronisation ni compte dans cette version.", "Export JSON limité à 2 Mio par fichier."],
+    route: "/projets",
+    phase: 1,
+  },
+  {
+    id: "settings",
+    labelKey: "settings",
+    version: "1.1.0",
+    status: "available",
+    capabilities: ["accessibility", "performance-profile", "capabilities-report"],
+    requiresEngines: [],
+    requiresPlatform: [],
+    dependsOn: [],
+    limits: [],
+    route: "/parametres",
+    phase: 1,
+  },
+  {
+    id: "simulations",
+    labelKey: "simulations",
+    version: "0.0.0",
+    status: "planned",
+    capabilities: [],
+    requiresEngines: ["equation-balancer"],
+    requiresPlatform: ["wasm"],
+    dependsOn: ["molecules"],
+    limits: ["Non disponible dans cette version."],
+    route: "/simulations",
+    phase: 3,
+  },
+  {
+    id: "materials",
+    labelKey: "materials",
+    version: "0.0.0",
+    status: "planned",
+    capabilities: [],
+    requiresEngines: [],
+    requiresPlatform: [],
+    dependsOn: ["periodic-table"],
+    limits: ["Non disponible dans cette version."],
+    route: "/materiaux",
+    phase: 4,
+  },
+  {
+    id: "biolab",
+    labelKey: "biolab",
+    version: "0.0.0",
+    status: "planned",
+    capabilities: [],
+    requiresEngines: [],
+    requiresPlatform: [],
+    dependsOn: [],
+    limits: ["Non disponible dans cette version. Scénarios éducatifs abstraits uniquement (cahier des charges §5.7)."],
+    route: "/biolab",
+    phase: 4,
+  },
+  {
+    id: "assistant",
+    labelKey: "assistant",
+    version: "0.0.0",
+    status: "planned",
+    capabilities: [],
+    requiresEngines: [],
+    requiresPlatform: [],
+    dependsOn: ["library"],
+    limits: ["Non disponible dans cette version. Aucun service payant obligatoire ne sera requis."],
+    route: "/assistant",
+    phase: 5,
+  },
+];
+
+export interface ResolvedModule {
+  manifest: ModuleManifest;
+  /** Statut effectif après vérification des moteurs et des capacités. */
+  status: ModuleStatus;
+  /** Moteurs requis mais indisponibles à l'exécution. */
+  missingEngines: string[];
+  /** Capacités de plateforme requises mais absentes. */
+  missingPlatform: PlatformRequirement[];
+}
+
+function hasCapability(c: Capabilities, req: PlatformRequirement): boolean {
+  switch (req) {
+    case "webgl":
+      return c.webgl;
+    case "wasm":
+      return c.wasm;
+    case "indexedDb":
+      return c.indexedDb;
+    case "serviceWorker":
+      return c.serviceWorker;
+    case "online":
+      return typeof navigator === "undefined" ? false : navigator.onLine;
+  }
+}
+
+/**
+ * Dégrade le statut déclaré en fonction de l'état réel :
+ * - `planned` / `disabled` : inchangé ;
+ * - moteur requis indisponible → `disabled` (jamais « disponible ») ;
+ * - capacité de plateforme manquante → `disabled`.
+ */
+export function resolveModuleStatus(manifest: ModuleManifest, engines: EngineManifest[], caps: Capabilities): ResolvedModule {
+  const missingEngines = manifest.requiresEngines.filter((id) => !engines.some((e) => e.id === id && e.available));
+  const missingPlatform = manifest.requiresPlatform.filter((p) => !hasCapability(caps, p));
+  let status = manifest.status;
+  if (status === "available" || status === "experimental") {
+    if (missingEngines.length > 0 || missingPlatform.length > 0) status = "disabled";
+  }
+  return { manifest, status, missingEngines, missingPlatform };
+}
+
+export function resolveModules(engines: EngineManifest[], caps: Capabilities): ResolvedModule[] {
+  return MODULES.map((m) => resolveModuleStatus(m, engines, caps));
+}
+
+export function moduleById(id: string): ModuleManifest | null {
+  return MODULES.find((m) => m.id === id) ?? null;
+}

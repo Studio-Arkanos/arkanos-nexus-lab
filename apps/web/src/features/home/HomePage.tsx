@@ -11,6 +11,8 @@ import { storageEstimate } from "@/storage/settings";
 import { usePreferences } from "@/app/PreferencesContext";
 import { usePwaStatus } from "@/app/pwa";
 import { NAV_ITEMS } from "@/app/AppShell";
+import { useModules } from "@/app/useModules";
+import type { ModuleStatus } from "@nexus-lab/domain";
 import { elementRepository } from "@/scientific/elementRepository";
 import { moleculeRepository } from "@/scientific/moleculeRepository";
 
@@ -19,6 +21,7 @@ export default function HomePage() {
   const online = useOnline();
   const { prefs, update } = usePreferences();
   const { offlineReady, needRefresh } = usePwaStatus();
+  const { modules: resolved, ready: modulesReady } = useModules();
   const [projects, setProjects] = useState<Project[]>([]);
   const [recentMol, setRecentMol] = useState<HistoryEntry[]>([]);
   const [recentEl, setRecentEl] = useState<HistoryEntry[]>([]);
@@ -43,11 +46,14 @@ export default function HomePage() {
 
   useEffect(() => setNameDraft(prefs.welcomeName), [prefs.welcomeName]);
 
-  const modules: Array<{ to: string; label: string; icon: IconName; available: boolean; detail: string }> = NAV_ITEMS.filter((n) => n.to !== "/" && n.to !== "/parametres").map((n) => ({
+  const statusOf = (route: string): ModuleStatus | null => resolved.find((m) => m.manifest.route === route)?.status ?? null;
+  const modules: Array<{ to: string; label: string; icon: IconName; available: boolean; status: ModuleStatus; detail: string }> = NAV_ITEMS.filter((n) => n.to !== "/" && n.to !== "/parametres").map((n) => ({
     to: n.to,
     label: d.nav[n.key],
     icon: n.icon,
-    available: n.available,
+    // Statut effectif issu du registre des modules (moteurs + capacités vérifiés), jamais de la seule déclaration de navigation.
+    status: statusOf(n.to) ?? (n.available ? "available" : "planned"),
+    available: (statusOf(n.to) ?? (n.available ? "available" : "planned")) === "available",
     detail:
       n.key === "elements"
         ? `${elementRepository.all().length} éléments`
@@ -116,7 +122,7 @@ export default function HomePage() {
                     <strong>{m.label}</strong>
                     <span className="mut small">{m.detail}</span>
                   </span>
-                  {m.available ? <Badge tone="ok">{d.home.available}</Badge> : <Badge>{d.status.comingSoon}</Badge>}
+                  {!modulesReady && m.status === "available" ? <Badge>{d.status.loading}</Badge> : <Badge tone={m.status === "available" ? "ok" : m.status === "planned" ? "" : "am"}>{d.home.moduleStatusShort[m.status]}</Badge>}
                 </Link>
               </li>
             ))}

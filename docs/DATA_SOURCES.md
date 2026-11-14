@@ -4,10 +4,14 @@
 
 | Jeu | Fichier | Identifiant | Récupéré le (UTC) | Entrées |
 |---|---|---|---|---|
-| Tableau périodique | `src/data/elements.json` | `nexus-lab.elements` (schéma 1) | 2026-11-14T14:32:54Z | 118 éléments |
-| Bibliothèque moléculaire initiale | `src/data/molecules/index.json` + `records/*.json` | `nexus-lab.molecules.initial-library` (schéma 1) | 2026-11-14T14:33:57Z | 30 molécules (28 avec conformère 3D) |
+| Tableau périodique | `scientific-data/periodic-table/elements.json` | `nexus-lab.elements` (schéma 1) | 2026-11-14T14:32:54Z | 118 éléments |
+| Bibliothèque moléculaire initiale | `scientific-data/reference-compounds/index.json` + `records/*.json` | `nexus-lab.molecules.initial-library` (schéma 1) | 2026-11-14T14:33:57Z | 30 molécules (28 avec conformère 3D) |
 
-Les deux jeux sont produits par des scripts reproductibles (`npm run data:elements`, `npm run data:molecules`) qui conservent dans chaque fichier : URL d'API, URL de documentation, date de récupération, licence, notes. Ils ne sont **jamais** modifiés à la main.
+Les deux jeux sont produits par des scripts reproductibles (`pnpm data:elements`, `pnpm data:molecules`, puis `pnpm data:manifests`) qui conservent dans chaque fichier : URL d'API, URL de documentation, date de récupération, licence, notes. Ils ne sont **jamais** modifiés à la main.
+
+### Manifestes de provenance (`scientific-data/manifests/`)
+
+Générés par `scripts/build-manifests.mjs` (`pnpm data:manifests`), versionnés dans git : identifiant et version du jeu (date de récupération), schéma, source, licence, points d'accès et politique de débit PubChem, **transformations appliquées par NEXUS LAB**, état de vérification (`automated-checks` : contrôles automatiques décrits dans le manifeste ; aucune revue scientifique humaine indépendante n'est revendiquée), nombre d'enregistrements, fiches sans conformère 3D, empreintes SHA-256 et tailles de chaque fichier. Le test `apps/web/src/tests/datasets.test.ts` échoue si un fichier de données est modifié sans régénération des manifestes.
 
 ## 2. PubChem (NCBI / National Library of Medicine)
 
@@ -19,7 +23,7 @@ Les deux jeux sont produits par des scripts reproductibles (`npm run data:elemen
 - **Politique d'usage** : ≤ 5 requêtes/s et ≤ 400 requêtes/min par utilisateur ; les scripts enchaînent les requêtes séquentiellement avec une pause de 350 ms. Aucune requête PubChem n'est émise par l'application pendant la navigation dans cette version.
 - **Licence / conditions** : les données PubChem sont dans le domaine public (travaux du gouvernement des États-Unis) ; PubChem demande une citation. Consignes : https://pubchem.ncbi.nlm.nih.gov/docs/citation-guidelines
 - **Citation recommandée** : Kim S, Chen J, Cheng T, et al. *PubChem 2025 update*. Nucleic Acids Res. 2025;53(D1):D1516–D1525. (vérifier la référence de l'année en cours sur la page de citation ci-dessus.)
-- **Nature des valeurs** : propriétés élémentaires et descripteurs moléculaires sont repris en statut `database`. Les conformères 3D sont des géométries **calculées** par PubChem. Voir SCIENTIFIC_MODELS.md.
+- **Nature des valeurs** : propriétés élémentaires et descripteurs moléculaires sont repris en statut `database`. Les conformères 3D sont des géométries **calculées** par PubChem. Voir `SCIENTIFIC_MODELS.md`.
 
 ## 3. Données produites par NEXUS LAB
 
@@ -58,7 +62,7 @@ Les licences complètes sont présentes dans `node_modules/<paquet>/LICENSE` et 
 
 ## 7. Mise à jour des données
 
-1. Exécuter `npm run data:elements` et/ou `npm run data:molecules` (réseau requis).
+1. Exécuter `pnpm data:elements` et/ou `pnpm data:molecules` (réseau requis), puis `pnpm data:manifests` (manifestes de provenance et empreintes SHA-256 dans `scientific-data/manifests/`).
 2. Vérifier le diff des fichiers générés (nouvelles valeurs `null`, changements de nomenclature PubChem comme le renommage `CanonicalSMILES` → `SMILES` observé en 2025).
-3. Lancer `npm test` (les tests vérifient notamment le nombre d'éléments, quelques valeurs de référence et la structure des fiches).
+3. Lancer `pnpm -r test` (les tests vérifient notamment le nombre d'éléments, quelques valeurs de référence, la structure des fiches et la concordance des empreintes des manifestes).
 4. Consigner la date de récupération dans CHANGELOG.md.

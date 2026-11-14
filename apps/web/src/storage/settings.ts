@@ -1,23 +1,52 @@
 /** Préférences utilisateur (locales, sans compte). */
 import { getDb } from "./db";
 
+export type PerformanceProfileSetting = "auto" | "essential" | "standard" | "advanced";
+
 export interface Preferences {
   welcomeName: string;
   reduceMotion: boolean;
   fontScale: "normal" | "large" | "xlarge";
-  elementsView: "grid" | "list";
+  /** `auto` : grille sur écran large, liste sur téléphone (aucun défilement horizontal imposé). */
+  elementsView: "auto" | "grid" | "list";
   moleculeStyle: "stick" | "sphere" | "line";
   locale: "fr" | "en";
+  /** Profil de performance (cahier des charges §12.2) : `auto` = recommandé d'après les capacités détectées. */
+  performanceProfile: PerformanceProfileSetting;
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
   welcomeName: "",
   reduceMotion: false,
   fontScale: "normal",
-  elementsView: "grid",
+  elementsView: "auto",
   moleculeStyle: "stick",
   locale: "fr",
+  performanceProfile: "auto",
 };
+
+const ALLOWED: { [K in keyof Preferences]?: readonly Preferences[K][] } = {
+  fontScale: ["normal", "large", "xlarge"],
+  elementsView: ["auto", "grid", "list"],
+  moleculeStyle: ["stick", "sphere", "line"],
+  locale: ["fr", "en"],
+  performanceProfile: ["auto", "essential", "standard", "advanced"],
+};
+
+/** Fusionne une valeur stockée (éventuellement ancienne ou corrompue) avec les valeurs par défaut, en validant chaque champ. */
+export function normalizePreferences(raw: unknown): Preferences {
+  const out: Preferences = { ...DEFAULT_PREFERENCES };
+  if (!raw || typeof raw !== "object") return out;
+  const r = raw as Record<string, unknown>;
+  if (typeof r.welcomeName === "string") out.welcomeName = r.welcomeName.slice(0, 60);
+  if (typeof r.reduceMotion === "boolean") out.reduceMotion = r.reduceMotion;
+  for (const key of Object.keys(ALLOWED) as Array<keyof typeof ALLOWED>) {
+    const allowed = ALLOWED[key] as readonly string[] | undefined;
+    const v = r[key];
+    if (allowed && typeof v === "string" && allowed.includes(v)) (out as unknown as Record<string, unknown>)[key] = v;
+  }
+  return out;
+}
 
 const KEY = "preferences";
 
@@ -26,8 +55,7 @@ export const settingsStore = {
     try {
       const db = await getDb();
       const row = await db.get("settings", KEY);
-      if (!row || typeof row.value !== "object" || !row.value) return { ...DEFAULT_PREFERENCES };
-      return { ...DEFAULT_PREFERENCES, ...(row.value as Partial<Preferences>) };
+      return normalizePreferences(row?.value);
     } catch {
       return { ...DEFAULT_PREFERENCES };
     }

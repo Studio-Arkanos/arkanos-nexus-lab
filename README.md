@@ -4,109 +4,111 @@
 
 **NEXUS LAB** est le laboratoire scientifique numérique de l'écosystème Arkanos : une application web progressive (PWA), **mobile-first** et **local-first**, en français, pour explorer les éléments chimiques, examiner des molécules et conserver ses recherches dans des projets privés — avec ou sans connexion.
 
-Version actuelle : **0.1.0 — MVP (Phase 1)**. Voir [CHANGELOG.md](CHANGELOG.md) et [ROADMAP.md](ROADMAP.md).
+Version actuelle : **0.2.0 — monorepo, contrats de calcul, registre de modules** (Phase 1 consolidée, fondations de la Phase 2). Voir [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md) et [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md).
 
 ## Ce qui fonctionne dans cette version
 
 | Module | État | Détail |
 |---|---|---|
-| Tableau périodique | ✅ opérationnel | 118 éléments (données PubChem), grille 18 colonnes + vue liste, recherche nom/symbole/numéro (accents ignorés), filtres famille / état / période / groupe / bloc, comparateur jusqu'à 4 éléments |
+| Tableau périodique | ✅ opérationnel | 118 éléments (données PubChem), grille 18 colonnes ou liste (vue « Automatique » : liste sur téléphone), recherche nom/symbole/numéro (accents ignorés), filtres famille / état / période / groupe / bloc, comparateur jusqu'à 4 éléments |
 | Fiche élément | ✅ opérationnel | Identité, propriétés physiques, atomiques et électroniques, configuration électronique, couches (modèle de Bohr pédagogique), provenance et statut de chaque valeur, « donnée indisponible » quand PubChem n'en fournit pas |
-| Bibliothèque moléculaire | ✅ opérationnel | 30 molécules sourcées PubChem, recherche locale (nom, formule, SMILES, InChIKey, CID), catégories, vue 2D (SVG) et 3D (3Dmol.js, WebGL) avec repli 2D automatique, calculateur de masse molaire |
+| Bibliothèque moléculaire | ✅ opérationnel | 30 molécules sourcées PubChem, recherche locale (nom, formule, SMILES, InChIKey, CID), catégories, vue 2D (SVG) et 3D (3Dmol.js, WebGL) avec repli 2D automatique |
+| Calculateur de masse molaire | ✅ opérationnel | Moteur `nexus-mass 1.0.0` (niveau L1) : chaque résultat affiche méthode, unités, hypothèses, limites, avertissements, empreinte SHA-256 de l'entrée |
 | Projets | ✅ opérationnel | Création, édition avec sauvegarde automatique, ajout d'éléments/molécules, notes, archivage, duplication, export JSON/Markdown, import validé, persistance IndexedDB |
 | Bibliothèque / Base de recherche | ✅ opérationnel | Provenance des jeux de données embarqués, références, historique de consultation |
-| Paramètres | ✅ opérationnel | Taille du texte, animations réduites, vue par défaut, style 3D, stockage, diagnostic, confidentialité, suppression des données locales |
-| PWA / hors ligne | ✅ opérationnel | Installable, précache de l'application et des données (≈ 1,8 Mio), mise à jour sur demande |
-| Simulations (réactions, labo virtuel) | 🕒 à venir (phase 2–3) | Page « À venir » sans fonction factice |
-| Matériaux, BioLab, Assistant | 🕒 à venir (phases 4–6) | Pages « À venir » sans fonction factice |
-| Éditeur moléculaire, import de fichiers, recherche PubChem en ligne | 🕒 à venir (phase 2) | Analyseur SDF V2000 et validateur structurel déjà présents côté moteur ; SMILES/InChI renvoient « non pris en charge » |
+| Paramètres | ✅ opérationnel | Taille du texte, animations réduites, vue par défaut, style 3D, **profil de performance** (Automatique / Essentiel / Standard / Avancé) avec capacités détectées, **modules et moteurs** avec statut vérifié à l'exécution, stockage, diagnostic, confidentialité, suppression des données locales |
+| PWA / hors ligne | ✅ build de production | Installable, précache de l'application et des données (≈ 1,76 Mio), mise à jour sur demande — à vérifier dans un navigateur réel (§6) |
+| Simulations (réactions, labo virtuel) | 🕒 à venir (phase 3) | Page « À venir » sans fonction factice ; moteur `equation-balancer` enregistré comme **prévu** (indisponible) |
+| Matériaux, BioLab | 🕒 à venir (phase 4) | Pages « À venir » sans fonction factice |
+| Assistant | 🕒 à venir (phase 5) | Page « À venir » sans fonction factice |
+| Éditeur moléculaire, import de fichiers, recherche PubChem en ligne | 🕒 à venir (phase 2) | Moteur `nexus-structure-check` (SDF/MOL V2000) présent ; SMILES/InChI, valence, stéréo → « non pris en charge » ; `rdkit-js` enregistré comme **prévu** |
+| Android (Capacitor), Windows/Linux (Tauri 2) | ⛔ non construits | Aucun build ni test sur appareil réalisé — voir [docs/ADR/0005](docs/ADR/0005-plateformes-natives-non-construites.md) |
 | Langue anglaise | ⛔ non disponible | Mécanisme i18n en place, dictionnaire `en` volontairement vide |
 
-Principe directeur : **aucune fonctionnalité fictive**. Chaque valeur scientifique affichée porte un statut (`mesuré`, `base de données`, `calculé`, `illustratif`, `inconnu`), sa source et sa date de récupération. Voir [SCIENTIFIC_MODELS.md](SCIENTIFIC_MODELS.md) et [DATA_SOURCES.md](DATA_SOURCES.md).
+Principe directeur : **aucune fonctionnalité fictive**. Chaque valeur scientifique affichée porte un statut (`mesuré`, `base de données`, `calculé`, `illustratif`, `inconnu`), sa source et sa date de récupération ; chaque résultat de calcul porte les métadonnées de son moteur. Voir [docs/SCIENTIFIC_MODELS.md](docs/SCIENTIFIC_MODELS.md) et [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
 
-## Prérequis
+## 1. Prérequis
 
-- **Node.js ≥ 20.19** (testé avec 20.20.2) et **npm ≥ 10**.
+- **Node.js ≥ 20.19** (testé avec 20.20.2) et **pnpm 10** (épinglé : `pnpm@10.34.9` via corepack).
 - Un navigateur récent (Chrome/Edge ≥ 110, Firefox ≥ 115, Safari ≥ 16.4). La 3D nécessite WebGL ; sans WebGL, la vue 2D s'affiche automatiquement.
-- Optionnel, pour régénérer les icônes : Python 3 + Pillow.
-- Optionnel, pour régénérer les données : accès réseau à `pubchem.ncbi.nlm.nih.gov`.
+- Optionnel, pour régénérer les icônes : Python 3 + Pillow. Pour régénérer les données : accès réseau à `pubchem.ncbi.nlm.nih.gov`.
 
-## Installation
+## 2. Installation
 
 ```bash
 git clone <votre-dépôt> nexus-lab
 cd nexus-lab
-npm install
+corepack enable            # installe le pnpm épinglé ; sans droits système :
+#   corepack enable --install-directory ~/.local/bin && export PATH=~/.local/bin:$PATH
+pnpm -v                    # 10.34.9
+pnpm install               # respecte pnpm-lock.yaml
 ```
 
-## Lancement
+## 3. Lancement
 
 ```bash
-npm run dev            # serveur de développement — http://localhost:5173 (écoute sur 0.0.0.0)
+pnpm dev                   # serveur de développement — http://localhost:5173 (écoute sur 0.0.0.0)
 ```
 
 Production :
 
 ```bash
-npm run build          # vérification TypeScript + bundle Vite + service worker (dist/)
-npm run preview        # sert dist/ — http://localhost:4173
+pnpm build                 # vérification TypeScript + bundle Vite + service worker → apps/web/dist/
+pnpm preview               # sert apps/web/dist/ — http://localhost:4173
 ```
 
-Le service worker (et donc l'installation PWA / le mode hors ligne) n'est actif qu'en **build de production** (`npm run build` puis `npm run preview` ou tout serveur statique servant `dist/` en HTTPS ou sur `localhost`).
+Le service worker (installation PWA, mode hors ligne) n'est actif qu'en **build de production**.
 
-## Tests et vérifications
+## 4. Tests et vérifications
 
 ```bash
-npm run typecheck      # tsc --noEmit (mode strict)
-npm test               # vitest : moteurs scientifiques, stockage, rendu des pages (happy-dom)
+pnpm -r typecheck          # tsc --noEmit (strict) dans chaque paquet
+pnpm -r test               # vitest : contrats (8) + application (89)
+pnpm build
 ```
 
-État au 2026-11-14 : `typecheck` sans erreur ; **62 tests, 7 fichiers, tous passants** ; `build` réussi (83 entrées précachées, 1 758 Kio).
+État au 2026-11-14 : `typecheck` sans erreur dans les 3 paquets ; **97 tests, 11 fichiers, tous passants** ; `build` réussi (83 entrées précachées, 1 758 Kio).
 
-## Régénération des données
+## 5. Données scientifiques
 
 ```bash
-npm run data:elements   # PubChem periodictable → src/data/elements.json
-npm run data:molecules  # PubChem PUG REST → src/data/molecules/{index.json,records/*.json}
-python3 scripts/make-icons.py   # icônes PNG à partir du logo
+pnpm data:elements         # PubChem periodictable → scientific-data/periodic-table/elements.json
+pnpm data:molecules        # PubChem PUG REST → scientific-data/reference-compounds/{index.json,records/*.json}
+pnpm data:manifests        # → scientific-data/manifests/*.json (provenance, versions, SHA-256) — obligatoire après toute mise à jour
+pnpm icons                 # icônes PNG à partir du logo (Python + Pillow)
 ```
 
-Les scripts respectent la politique d'usage de PubChem (requêtes séquentielles espacées) et n'inventent jamais de valeur : une cellule vide devient `null`, un conformère 3D absent reste `null`.
+Les scripts respectent la politique d'usage de PubChem (requêtes séquentielles, ≤ 5/s, à la construction uniquement) et n'inventent jamais de valeur : une cellule vide devient `null`, un conformère 3D absent reste `null`. Un test échoue si un fichier de données change sans régénération des manifestes.
 
-## Structure du dépôt
+## 6. Vérifications manuelles (non réalisables en environnement sans navigateur)
+
+1. `pnpm build && pnpm preview`, ouvrir `http://localhost:4173` dans Chrome/Edge.
+2. Installer l'application (icône d'installation), puis couper le réseau : l'accueil, `/elements/8` et `/molecules/eau` doivent s'afficher.
+3. Ouvrir `/molecules/aspirine`, passer en 3D (WebGL) ; sur un appareil sans WebGL, vérifier le message et la vue 2D.
+4. Paramètres → Performance : vérifier le profil recommandé et les capacités détectées ; forcer « Essentiel ».
+5. Clavier seul : parcourir le tableau périodique, ouvrir une fiche, ajouter à un projet.
+
+## 7. Structure du dépôt
 
 ```
 nexus-lab/
-├── index.html                  # coquille HTML (lang="fr", méta PWA, écran de démarrage inline)
-├── package.json
-├── tsconfig.json  vite.config.ts  vitest.config.ts
-├── public/                     # favicon.svg, icons/ (192, 512, 512 maskable, apple-touch)
-├── scripts/                    # fetch-elements.mjs, fetch-molecules.mjs, elements-fr.json, make-icons.py
-├── src/
-│   ├── app/                    # App, routes (lazy), AppShell (navigation), PWA, préférences, ErrorBoundary
-│   ├── components/             # Icon (SVG inline), ui (Panel, Badge, StatusBadge, Notice, Prop, dialogs, toasts…)
-│   ├── data/                   # elements.json (118), molecules/index.json + records/ (30)
-│   ├── features/
-│   │   ├── atoms/              # tableau périodique, fiche élément, comparateur, modèle de Bohr
-│   │   ├── molecules/          # bibliothèque, fiche, Viewer2D (SVG), Viewer3D (3Dmol.js), masse molaire
-│   │   ├── projects/           # liste, fiche projet, bouton « ajouter au projet »
-│   │   ├── library/  home/  settings/  placeholders/
-│   ├── i18n/                   # fr.ts (dictionnaire), index.ts (useDict, formats)
-│   ├── scientific/             # types, formula, mass, sdf, electrons, repositories, parser, validator, calculator
-│   ├── services/               # network (en ligne / WebGL)
-│   ├── storage/                # IndexedDB (idb) : projets, historique, préférences
-│   ├── styles/                 # tokens.css (palette Arkanos), base.css
-│   └── tests/                  # setup, doublures, tests de rendu
-├── ARCHITECTURE.md  SCIENTIFIC_MODELS.md  DATA_SOURCES.md  SECURITY.md  ROADMAP.md  CHANGELOG.md
-└── LICENSE (MIT)
+├── apps/web/                 # application Web + PWA (@nexus-lab/web)
+├── packages/domain/          # types partagés (@nexus-lab/domain)
+├── packages/simulation-contracts/   # niveaux L0–L4, métadonnées, ScientificEngine, registre
+├── scientific-data/          # jeux de données versionnés + manifests/
+├── scripts/                  # récupération PubChem, manifestes, icônes
+├── docs/                     # ARCHITECTURE, SCIENTIFIC_MODELS, DATA_SOURCES, SECURITY, ROADMAP, ADR/
+├── TECHNICAL_SPEC.md  CONTRIBUTING.md  CHANGELOG.md  LICENSE (MIT)
 ```
 
-## Confidentialité et sécurité
+Détails : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Les dossiers de la cible du cahier des charges qui n'existent pas encore (`apps/android`, `apps/desktop`, `apps/api`, `packages/ui`, …) sont listés avec leur date d'extraction prévue dans ARCHITECTURE §6 — ils ne sont pas créés vides.
 
-Aucun compte, aucun suivi, aucun backend : les projets restent dans le navigateur (IndexedDB). Les seules connexions sortantes possibles sont les liens « Voir sur PubChem » ouverts volontairement par l'utilisateur. Détails : [SECURITY.md](SECURITY.md).
+## 8. Confidentialité et sécurité
+
+Aucun compte, aucun suivi, aucun backend : les projets restent dans le navigateur (IndexedDB). Les seules connexions sortantes possibles sont les liens « Voir sur PubChem » ouverts volontairement par l'utilisateur. Détails : [docs/SECURITY.md](docs/SECURITY.md).
 
 NEXUS LAB est un outil pédagogique et exploratoire : il ne fournit ni protocole, ni quantité, ni condition opératoire, ni conseil médical.
 
-## Licence
+## 9. Licence
 
-Code : MIT © 2026 Studio-Arkanos. Données : PubChem (NCBI/NLM), domaine public avec citation demandée — voir [DATA_SOURCES.md](DATA_SOURCES.md). Dépendances tierces : voir [ARCHITECTURE.md](ARCHITECTURE.md#dépendances).
+Code : MIT © 2026 Studio-Arkanos. Données : PubChem (NCBI/NLM), domaine public avec citation demandée — voir [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md). Dépendances tierces et licences : [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md#2-pile-technique-versions-verrouillées-dans-pnpm-lockyaml).

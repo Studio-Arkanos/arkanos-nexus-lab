@@ -186,6 +186,44 @@ describe("rendu des pages (fumée)", () => {
     expect(en.disabled).toBe(true);
   });
 
+  it("paramètres : profil de performance, modules et moteurs avec statut vérifié", async () => {
+    const c = await render("/parametres", [{ path: "/parametres", element: <SettingsPage /> }]);
+    const t = text(c);
+    expect(t).toContain(fr.settings.performance);
+    // happy-dom : pas de WebGL → profil Essentiel recommandé, raison affichée
+    expect(t).toContain(fr.settings.profileReasons.noWebgl);
+    expect(t).toContain(fr.settings.modulesEngines);
+    expect(t).toContain("nexus-mass");
+    expect(t).toContain("rdkit-js");
+    expect(t).toContain(fr.settings.engineUnavailable);
+    expect(t).toContain(fr.settings.moduleStatus.planned);
+  });
+
+  it("calculateur de masse molaire : résultat via le moteur nexus-mass avec métadonnées", async () => {
+    const c = await render("/molecules", [{ path: "/molecules", element: <MoleculeLibraryPage /> }]);
+    const input = c.querySelector("#mm-input") as HTMLInputElement;
+    expect(input).not.toBeNull();
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+      setter.call(input, "H2O");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    for (let i = 0; i < 6; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 40));
+      });
+    }
+    const t = text(c);
+    expect(t).toContain("18,015");
+    expect(t).toContain(fr.calculation.show);
+    const btn = Array.from(c.querySelectorAll("button")).find((b) => b.textContent === fr.calculation.show)!;
+    await act(async () => btn.click());
+    const t2 = text(c);
+    expect(t2).toContain("nexus-mass v1.0.0");
+    expect(t2).toContain(fr.calculation.limitations);
+    expect(t2).toContain("sha256");
+  });
+
   it("modules à venir : avertissement et aucun bouton d'action factice", async () => {
     const c = await render("/biolab", [{ path: "/biolab", element: <ComingSoonPage module="biolab" /> }]);
     const t = text(c);

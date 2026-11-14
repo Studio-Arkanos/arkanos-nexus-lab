@@ -1,18 +1,42 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import type { EngineResult } from "@nexus-lab/simulation-contracts";
 import { Badge, Formula, Notice, Panel } from "@/components/ui";
+import { CalculationMeta } from "@/components/CalculationMeta";
 import { fmtNumber, useDict } from "@/i18n";
-import { elementRepository } from "@/scientific/elementRepository";
 import { atomCount } from "@/scientific/formula";
-import { molarMass, MASS_MODEL_VERSION } from "@/scientific/mass";
+import type { MolarMassResult } from "@/scientific/mass";
+import { engineRegistry, MASS_ENGINE_ID } from "@/scientific/engines/registry";
+import type { MassEngineInput } from "@/scientific/engines/massEngine";
 
 /**
  * Calculateur de masse molaire — outil local réellement fonctionnel.
- * Statut des résultats : « Calculé » (modèle mass-v1, convention d'arrondi documentée).
+ * Passe par le moteur « nexus-mass » (contrat ScientificEngine) : chaque résultat
+ * est accompagné de ses métadonnées (méthode, hypothèses, limites, avertissements).
  */
 export function MolarMassCalculator() {
   const d = useDict();
   const [input, setInput] = useState("");
-  const result = useMemo(() => (input.trim() ? molarMass(input, elementRepository.symbolMap()) : null), [input]);
+  const [result, setResult] = useState<EngineResult<MolarMassResult> | null>(null);
+
+  useEffect(() => {
+    const formula = input.trim();
+    if (!formula) {
+      setResult(null);
+      return;
+    }
+    const engine = engineRegistry.get<MassEngineInput, MolarMassResult>(MASS_ENGINE_ID);
+    if (!engine) return;
+    let cancelled = false;
+    const t = setTimeout(() => {
+      void engine.run({ formula }).then((r) => {
+        if (!cancelled) setResult(r);
+      });
+    }, 120);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [input]);
 
   return (
     <Panel title="Masse molaire d'une formule brute" action={<Badge tone="am">{d.provenance.computedResult}</Badge>}>
@@ -26,7 +50,7 @@ export function MolarMassCalculator() {
         </div>
       )}
       {result && result.ok && (
-        <div className="stack" style={{ marginTop: 12 }}>
+        <div className="stack" style={{ marginTop: 12 }} aria-live="polite">
           <div className="row between">
             <div>
               <Formula value={input.replace(/\s+/g, " ").trim()} className="mono" />{" "}
@@ -58,9 +82,7 @@ export function MolarMassCalculator() {
               </tbody>
             </table>
           </div>
-          <p className="mut small" style={{ margin: 0 }}>
-            Modèle {MASS_MODEL_VERSION} : somme des masses atomiques conventionnelles (PubChem/IUPAC), arrondi à 3 décimales. Les parenthèses, crochets et hydrates sont pris en charge ; les charges doivent être séparées (« SO4 2- »).
-          </p>
+          <CalculationMeta meta={result.metadata} />
         </div>
       )}
     </Panel>

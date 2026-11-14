@@ -1,0 +1,20 @@
+{
+  "manifestVersion": 1,
+  "generatedAt": "2026-11-14T15:34:35.623Z",
+  "datasets": [
+    {
+      "datasetId": "nexus-lab.elements",
+      "datasetVersion": "2026-11-14",
+      "kind": "periodic-table",
+      "recordCount": 118,
+      "manifest": "manifests/periodic-table.manifest.json"
+    },
+    {
+      "datasetId": "nexus-lab.molecules.initial-library",
+      "datasetVersion": "2026-11-14",
+      "kind": "reference-compounds",
+      "recordCount": 30,
+      "manifest": "manifests/reference-compounds.manifest.json"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+
+/* Bloc « méthode et limites » d'un résultat de calcul */
+.calc-meta { display: grid; gap: 8px; }
+.calc-meta__warnings { margin: 0; padding: 8px 10px; border-left: 3px solid var(--am); background: rgba(255, 180, 84, 0.08); list-style: none; }
+.calc-meta__warnings li + li { margin-top: 4px; }
+.calc-meta__list { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; }
+.calc-meta__list dt { color: var(--mut); }
+.calc-meta__list dd { margin: 0; }
+.calc-meta__list ul { margin: 0; padding-left: 16px; }
+@media (max-width: 600px) { .calc-meta__list { grid-template-columns: 1fr; } .calc-meta__list dt { margin-top: 6px; } }

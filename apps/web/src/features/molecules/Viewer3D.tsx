@@ -5,6 +5,7 @@ import { Badge, Loading, Notice } from "@/components/ui";
 import { useDict } from "@/i18n";
 import { detectWebGL } from "@/services/network";
 import { usePreferences } from "@/app/PreferencesContext";
+import { PROFILE_EFFECTS } from "@/services/capabilities";
 
 export type MolStyle = "stick" | "sphere" | "line";
 
@@ -16,7 +17,8 @@ export type MolStyle = "stick" | "sphere" | "line";
  */
 export function Viewer3D({ sdf, onUnavailable }: { sdf: string; onUnavailable: (reason: "webgl" | "error") => void }) {
   const d = useDict();
-  const { prefs, update } = usePreferences();
+  const { prefs, update, profile } = usePreferences();
+  const antialias = PROFILE_EFFECTS[profile].antialias3d;
   const hostRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<GLViewer | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
@@ -37,7 +39,7 @@ export function Viewer3D({ sdf, onUnavailable }: { sdf: string; onUnavailable: (
         if (cancelled || !hostRef.current) return;
         const viewer = $3Dmol.createViewer(hostRef.current, {
           backgroundColor: "#0a101f",
-          antialias: true,
+          antialias,
           disableFog: true,
         });
         viewer.addModel(sdf, "sdf");
@@ -64,7 +66,7 @@ export function Viewer3D({ sdf, onUnavailable }: { sdf: string; onUnavailable: (
       viewerRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sdf]);
+  }, [sdf, antialias]);
 
   useEffect(() => {
     const v = viewerRef.current;

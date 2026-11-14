@@ -12,11 +12,14 @@ import { detectWebGL } from "@/services/network";
 import { elementRepository } from "@/scientific/elementRepository";
 import { moleculeRepository } from "@/scientific/moleculeRepository";
 import { MASS_MODEL_VERSION } from "@/scientific/mass";
+import { useModules } from "@/app/useModules";
+import type { Capabilities } from "@/services/capabilities";
 
 export default function SettingsPage() {
   const d = useDict();
   const toast = useToast();
-  const { prefs, update } = usePreferences();
+  const { prefs, update, capabilities, recommendation, profile } = usePreferences();
+  const { modules, engines, ready: modulesReady } = useModules();
   const [storage, setStorage] = useState<{ usage: number; quota: number } | null | undefined>(undefined);
   const [confirmWipe, setConfirmWipe] = useState(false);
   const [projectCount, setProjectCount] = useState<number | null>(null);
@@ -101,12 +104,15 @@ export default function SettingsPage() {
           <div className="field">
             <span id="s-elements-view">{d.settings.elementsView}</span>
             <div className="seg" role="radiogroup" aria-labelledby="s-elements-view">
-              {(["grid", "list"] as const).map((v) => (
+              {(["auto", "grid", "list"] as const).map((v) => (
                 <button key={v} type="button" role="radio" aria-checked={prefs.elementsView === v} className={`seg__btn ${prefs.elementsView === v ? "seg__btn--on" : ""}`} onClick={() => set("elementsView", v)}>
                   {d.settings.elementsViewLabel[v]}
                 </button>
               ))}
             </div>
+            <p className="mut small" style={{ margin: "4px 0 0" }}>
+              {d.settings.elementsViewHint}
+            </p>
           </div>
           <div className="field">
             <span id="s-mol-style">
@@ -119,6 +125,110 @@ export default function SettingsPage() {
                 </button>
               ))}
             </div>
+          </div>
+        </Panel>
+
+        <Panel title={d.settings.performance} className="stack">
+          <p className="mut small" style={{ margin: 0 }}>
+            {d.settings.performanceHint}
+          </p>
+          <div className="field">
+            <span id="s-profile">{d.settings.profile}</span>
+            <div className="seg" role="radiogroup" aria-labelledby="s-profile">
+              {(["auto", "essential", "standard", "advanced"] as const).map((v) => (
+                <button key={v} type="button" role="radio" aria-checked={prefs.performanceProfile === v} className={`seg__btn ${prefs.performanceProfile === v ? "seg__btn--on" : ""}`} onClick={() => set("performanceProfile", v)}>
+                  {d.settings.profileLabel[v]}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="props">
+            <div className="prop">
+              <div className="prop__label">{d.settings.profileEffective}</div>
+              <div className="prop__value">{d.settings.profileLabel[profile]}</div>
+              <div>
+                <Badge tone={profile === "essential" ? "am" : "ok"}>{d.settings.profileLabel[profile]}</Badge>
+              </div>
+            </div>
+            <div className="prop">
+              <div className="prop__label">{d.settings.profileRecommended}</div>
+              <div className="prop__value small">
+                {d.settings.profileLabel[recommendation.profile]} — {recommendation.reasons.map((r) => d.settings.profileReasons[r]).join(", ")}
+              </div>
+              <div />
+            </div>
+          </div>
+          <details>
+            <summary className="small" style={{ cursor: "pointer", minHeight: "var(--touch)", display: "flex", alignItems: "center" }}>
+              {d.settings.capabilities}
+            </summary>
+            <div className="props" style={{ marginTop: 6 }}>
+              {(Object.keys(capabilities) as Array<keyof Capabilities>).map((k) => {
+                const v = capabilities[k];
+                const text = v === null ? d.settings.notExposed : typeof v === "boolean" ? (v ? d.settings.yes : d.settings.no) : String(v);
+                return (
+                  <div className="prop" key={k}>
+                    <div className="prop__label">{d.settings.capabilityLabel[k] ?? k}</div>
+                    <div className={`prop__value small ${v === null ? "prop__value--na" : ""}`}>{text}</div>
+                    <div />
+                  </div>
+                );
+              })}
+            </div>
+          </details>
+        </Panel>
+
+        <Panel title={d.settings.modulesEngines} className="stack">
+          <p className="mut small" style={{ margin: 0 }}>
+            {d.settings.modulesEnginesHint}
+          </p>
+          <div>
+            <div className="kicker">{d.settings.modulesList}</div>
+            <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+              {modules.map((m) => (
+                <li key={m.manifest.id} className="row between" style={{ padding: "6px 0", borderBottom: "1px solid var(--line2)", gap: 8 }}>
+                  <span className="small">
+                    <strong>{m.manifest.id}</strong> <span className="mono mut">v{m.manifest.version}</span> · {d.settings.phase} {m.manifest.phase}
+                    {m.missingEngines.length > 0 && (
+                      <span className="mut" style={{ display: "block" }}>
+                        {d.settings.missingEngines} : {m.missingEngines.join(", ")}
+                      </span>
+                    )}
+                    {m.missingPlatform.length > 0 && (
+                      <span className="mut" style={{ display: "block" }}>
+                        {d.settings.missingPlatform} : {m.missingPlatform.join(", ")}
+                      </span>
+                    )}
+                  </span>
+                  {!modulesReady && m.manifest.status === "available" ? (
+                    <Badge>{d.status.loading}</Badge>
+                  ) : (
+                    <Badge tone={m.status === "available" ? "ok" : m.status === "planned" ? "" : "am"}>{d.settings.moduleStatus[m.status]}</Badge>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <div className="kicker">{d.settings.enginesList}</div>
+            {!modulesReady ? (
+              <p className="mut small" style={{ margin: 0 }}>{d.status.loading}</p>
+            ) : (
+              <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                {engines.map((e) => (
+                  <li key={e.id} className="row between" style={{ padding: "6px 0", borderBottom: "1px solid var(--line2)", gap: 8 }}>
+                    <span className="small">
+                      <strong>{e.name}</strong>
+                      <span className="mono mut" style={{ display: "block" }}>
+                        {e.id} v{e.version} · {d.settings.engineLevel} {e.modelLevel}
+                      </span>
+                      {e.note && <span className="mut" style={{ display: "block" }}>{e.note}</span>}
+                    </span>
+                    <Badge tone={e.available ? "ok" : "am"}>{e.available ? d.settings.engineAvailable : d.settings.engineUnavailable}</Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </Panel>
 

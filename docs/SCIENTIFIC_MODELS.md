@@ -1,4 +1,4 @@
-# SCIENTIFIC_MODELS — méthodes, hypothèses et limites (NEXUS LAB 0.1.0)
+# SCIENTIFIC_MODELS — méthodes, hypothèses et limites (NEXUS LAB 0.2.0)
 
 Chaque valeur affichée porte un **statut** :
 
@@ -10,7 +10,9 @@ Chaque valeur affichée porte un **statut** :
 | `illustrative` (Illustratif) | Schéma pédagogique sans prétention quantitative. |
 | `unknown` (Inconnu) | Donnée indisponible ou analyse non prise en charge. |
 
-Rien n'est estimé par défaut : quand un calcul n'est pas pris en charge, l'adaptateur renvoie `Result.unsupported = true` et l'interface affiche « non pris en charge dans cette version ».
+Rien n'est estimé par défaut : quand un calcul n'est pas pris en charge, l'adaptateur renvoie `Result.unsupported = true` (ou le moteur un `EngineResult` de statut `unsupported`) et l'interface affiche « non pris en charge dans cette version ».
+
+Depuis 0.2.0, tout calcul visible passe par un **moteur** conforme au contrat `ScientificEngine` (`@nexus-lab/simulation-contracts`) et porte un **niveau** : `L0` visualisation/illustration, `L1` calcul déterministe simple, `L2` chimio-informatique, `L3` modèle physique simplifié, `L4` calcul avancé ou distant. Le résultat est accompagné de métadonnées (moteur, version, méthode, unités, hypothèses, limites, avertissements, empreinte SHA-256 de l'entrée, durée) affichées dans le bloc « Méthode et limites ».
 
 ---
 
@@ -45,7 +47,9 @@ Limites explicites (affichées sous le schéma) :
 ## 5. Masse molaire (`mass-v1`, statut `computed`)
 
 `M = Σ (n_i × A_i)` où `A_i` est la masse atomique PubChem de l'élément. Résultat arrondi à 3 décimales, unité g/mol, contributions détaillées affichées dans le calculateur.
-- Si un élément n'a pas de masse atomique standard (`null`), le calcul renvoie « non pris en charge » — pas d'approximation.
+- Si la masse atomique d'un élément est absente du jeu de données (`null`), le calcul renvoie « non pris en charge » — pas d'approximation.
+- Éléments **sans masse atomique standard IUPAC** (Tc, Pm, Po, At, Rn, Fr, Ra, Ac, et Z ≥ 93) : PubChem fournit la masse d'un isotope particulier (ex. Tc 96,906 ; Og 295,216). Le moteur `nexus-mass` utilise cette valeur **et émet un avertissement** : le résultat n'est pas une masse molaire moyenne d'une composition isotopique naturelle.
+- La charge éventuelle (ex. `SO4 2-`) est ignorée (masse des électrons négligée) et signalée dans les avertissements.
 - Les écarts avec la valeur PubChem (`MolecularWeight`) sont attendus à la 2ᵉ–3ᵉ décimale (conventions d'arrondi/d'incertitude). Les deux valeurs sont affichées avec leur statut respectif.
 - Isotopes, masse exacte et monoisotopique : non calculés localement (affichés depuis PubChem en `database`).
 
@@ -66,19 +70,42 @@ Le conformère 3D affiché est une **géométrie théorique calculée par PubChe
 ### 6.5 Propriétés PubChem calculées (statut `database`)
 XLogP, TPSA, donneurs/accepteurs de liaison H, liaisons rotatives, nombre d'atomes lourds sont des **descripteurs calculés par PubChem** ; NEXUS LAB ne les recalcule pas et les présente comme « base de données ». Ils ne sont pas des propriétés mesurées.
 
-## 7. Ce que NEXUS LAB 0.1.0 ne fait pas
+## 7. Moteurs enregistrés (0.2.0)
 
-- Pas de prédiction de propriétés (solubilité, pKa, toxicité, réactivité), pas d'équilibrage d'équations, pas de thermodynamique, pas de cinétique, pas de simulation d'expérience, pas de données biologiques. Ces modules sont planifiés (ROADMAP.md) et seront documentés ici avec leurs modèles et versions le jour où ils existeront.
-- Aucune information opératoire (quantités, conditions, procédures) n'est — ni ne sera — fournie ; voir SECURITY.md.
+| Moteur | Version | Niveau | Enveloppe | Entrée | Disponible | Métadonnées |
+|---|---|---|---|---|---|---|
+| `nexus-mass` | 1.0.0 | L1 | formula-v1 + mass-v1 | `{ formula }` | oui | méthode `M = Σ nᵢ·Aᵢ`, unités g/mol et u, hypothèses (masses PubChem, indices entiers, pas d'isotopes), limites (3 décimales, pas d'incertitude, masse exacte non calculée), avertissements (charge ignorée, éléments sans masse standard) |
+| `nexus-structure-check` | 1.0.0 | L1 | parser-v1 + validator-v1 | `{ text, format? }` | oui | limites : V2000 uniquement, aucune valence/aromaticité/stéréo, cohérence ≠ plausibilité chimique |
+| `rdkit-js` | 0.0.0 | L2 | — | — | **non (prévu phase 2)** | `run()` → `unsupported`, aucune approximation |
+| `equation-balancer` | 0.0.0 | L1 | — | — | **non (prévu phase 3)** | idem |
 
-## 8. Versions de modèles
+Règle : un moteur n'apparaît « opérationnel » dans l'interface que si `isAvailable()` renvoie `true` à l'exécution (test `engines.test.ts`).
 
-| Modèle | Version | Fichier |
+## 8. Profils de performance (convention NEXUS LAB, ADR-0006)
+
+Les seuils ne sont pas des grandeurs scientifiques mais des conventions d'ingénierie, documentées pour être ajustées à partir de mesures réelles :
+
+- **Essentiel** si WebGL absent, mémoire annoncée ≤ 2 Go, ≤ 2 cœurs annoncés, économiseur de données actif ou WebAssembly indisponible ;
+- **Avancé** si WebGL2 présent, mémoire annoncée ≥ 8 Go et ≥ 8 cœurs annoncés ;
+- **Standard** sinon. Une information non exposée par le navigateur (`null`) ne pénalise pas l'appareil.
+
+Effets implémentés : vue 3D jamais chargée automatiquement (tous profils) ; anticrénelage 3D désactivé en Essentiel. Aucun autre effet n'est revendiqué.
+
+## 9. Ce que NEXUS LAB 0.2.0 ne fait pas
+
+- Pas de prédiction de propriétés (solubilité, pKa, toxicité, réactivité), pas d'équilibrage d'équations, pas de thermodynamique, pas de cinétique, pas de simulation d'expérience, pas de données biologiques. Ces modules sont planifiés (`ROADMAP.md`) et seront documentés ici avec leurs modèles et versions le jour où ils existeront.
+- Aucune information opératoire (quantités, conditions, procédures) n'est — ni ne sera — fournie ; voir `SECURITY.md`.
+
+## 10. Versions de modèles et de moteurs
+
+| Modèle / moteur | Version | Fichier |
 |---|---|---|
-| Analyse de formule | formula-v1 | `src/scientific/formula.ts` |
-| Masse molaire | mass-v1 | `src/scientific/mass.ts` |
-| Analyse SDF | parser-v1 | `src/scientific/sdf.ts`, `moleculeParser.ts` |
-| Validation structurelle | validator-v1 | `src/scientific/moleculeValidator.ts` |
-| Couches électroniques | déduites de la configuration PubChem | `src/scientific/electrons.ts` |
+| Analyse de formule | formula-v1 | `apps/web/src/scientific/formula.ts` |
+| Masse molaire | mass-v1 | `apps/web/src/scientific/mass.ts` |
+| Analyse SDF | parser-v1 | `apps/web/src/scientific/sdf.ts`, `moleculeParser.ts` |
+| Validation structurelle | validator-v1 | `apps/web/src/scientific/moleculeValidator.ts` |
+| Couches électroniques | déduites de la configuration PubChem | `apps/web/src/scientific/electrons.ts` |
+| Moteur masse molaire | nexus-mass 1.0.0 | `apps/web/src/scientific/engines/massEngine.ts` |
+| Moteur contrôle structurel | nexus-structure-check 1.0.0 | `apps/web/src/scientific/engines/structureEngine.ts` |
 
-Toute modification d'un modèle doit incrémenter sa version et être consignée dans CHANGELOG.md.
+Versions indépendantes de celle de l'application (SemVer, cahier des charges §14) : un changement de résultat pour une même entrée exige une version majeure du moteur, une entrée dans `CHANGELOG.md` et la mise à jour de ce document. Les jeux de données ont leur propre version (date de récupération, voir `DATA_SOURCES.md`).

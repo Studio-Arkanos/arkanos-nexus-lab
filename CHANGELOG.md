@@ -2,6 +2,38 @@
 
 Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont en UTC.
 
+## [0.2.0] — 2026-11-14 — Monorepo, contrats de calcul, registre de modules
+
+Alignement sur le cahier des charges technique v1.0 (étapes A–D de sa §20). Aucune fonctionnalité de 0.1.0 retirée ; toutes les pages, données et tests existants conservés.
+
+### Ajouté
+- **Monorepo pnpm** (`pnpm@10.34.9`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `.npmrc` engine-strict/save-exact, `tsconfig.base.json`) — ADR-0001.
+- **`@nexus-lab/domain`** (`packages/domain`) : types partagés issus de `src/scientific/types.ts`, plus `VerificationStatus`, `ScientificSource.transformations/verification`, `ModuleManifest`, `ModuleStatus`, `PlatformRequirement`.
+- **`@nexus-lab/simulation-contracts`** (`packages/simulation-contracts`) : `ModelLevel` L0–L4, `CalculationStatus`, `CalculationMetadata` (§6.1), `ScientificEngine` (§6.2), `EngineResult`, `EngineRegistry`, `plannedEngine`, `stableStringify`/`sha256Hex` (Web Crypto, sentinelle `sha256-unavailable`), `startMetadata`/`finishMetadata`/`isCompleteMetadata` ; 8 tests — ADR-0003.
+- **Moteurs** (`apps/web/src/scientific/engines/`) : `nexus-mass 1.0.0` (L1, enveloppe formula-v1 + mass-v1, avertissements charge ignorée / éléments sans masse atomique standard IUPAC) ; `nexus-structure-check 1.0.0` (L1, enveloppe parser-v1 + validator-v1) ; registre applicatif avec `rdkit-js` et `equation-balancer` déclarés **prévus** (indisponibles) ; `OPERATIONAL_ENGINE_IDS` vérifié par test.
+- **Registre des modules** (`apps/web/src/app/modules.ts`, `useModules`) : manifestes §3.3, statut effectif résolu à l'exécution (moteurs + capacités), affiché sur l'accueil et dans les Paramètres — ADR-0004.
+- **Profils de performance** (`services/capabilities.ts`) : détection des capacités, recommandation Essentiel/Standard/Avancé, choix manuel persistant, effets réels documentés (3D jamais automatique, anticrénelage désactivé en Essentiel) — ADR-0006.
+- **Bloc « Méthode et limites »** (`components/CalculationMeta.tsx`) sous le calculateur de masse molaire : moteur, version, niveau, méthode, unités, hypothèses, limites, avertissements, statut, durée, empreinte SHA-256.
+- **Manifestes de données** : `scripts/build-manifests.mjs` → `scientific-data/manifests/{index,periodic-table.manifest,reference-compounds.manifest}.json` (provenance, transformations, vérification, politique de débit, SHA-256) ; test de concordance des empreintes — ADR-0002.
+- Paramètres : panneau **Performance** (profil, recommandation motivée, capacités détectées) et panneau **Modules et moteurs** ; vue « Automatique » du tableau périodique (liste sous 720 px).
+- `normalizePreferences()` : lecture tolérante des préférences stockées (migration douce 0.1.0 → 0.2.0).
+- Documentation : `TECHNICAL_SPEC.md`, `CONTRIBUTING.md`, `docs/ADR/0001`–`0006`, `docs/ARCHITECTURE.md` réécrit pour le monorepo, `SCIENTIFIC_MODELS` §7–§10, `DATA_SOURCES` (manifestes), `ROADMAP` alignée sur §16.
+- Tests : 97 au total (8 contrats + 89 application), dont `engines.test.ts` (11), `modules.test.ts` (10), `datasets.test.ts` (4), 2 tests de rendu supplémentaires.
+
+### Modifié
+- Application déplacée dans `apps/web/` (`git mv`, sans réécriture) ; `package.json` → `@nexus-lab/web` 0.2.0 ; scripts à la racine (`pnpm dev/build/preview/typecheck/test/data:*`).
+- Données déplacées dans `scientific-data/` (alias `@data/*`) ; scripts de récupération et d'icônes mis à jour en conséquence.
+- Imports `@/scientific/types` → `@nexus-lab/domain`.
+- Dépendance explicite `workbox-window 7.4.1` (requise par `virtual:pwa-register/react`, révélée par la résolution stricte de pnpm).
+- `Viewer3D` : anticrénelage piloté par le profil.
+
+### Supprimé
+- `package-lock.json` (remplacé par `pnpm-lock.yaml`).
+
+### Non vérifié dans cet environnement (inchangé)
+- Installation PWA, service worker hors ligne, rendu WebGL, gestes tactiles, lecteurs d'écran : aucun navigateur disponible — procédure manuelle dans `README.md` §6.
+- Android (Capacitor) et bureau (Tauri 2) : **non construits, non testés** (ADR-0005).
+
 ## [0.1.0] — 2026-11-14 — MVP (Phase 0 + Phase 1)
 
 ### Ajouté
