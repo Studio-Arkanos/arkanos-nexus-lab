@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const SOURCE_URL = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/JSON";
-const OUT = resolve(__dirname, "../src/data/elements.json");
+const OUT = resolve(__dirname, "../scientific-data/periodic-table/elements.json");
 
 /** Période à partir du numéro atomique. */
 function periodOf(z) {

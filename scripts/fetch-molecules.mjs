@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const BASE = "https://pubchem.ncbi.nlm.nih.gov/rest/pug";
-const OUT_DIR = resolve(__dirname, "../src/data/molecules");
+const OUT_DIR = resolve(__dirname, "../scientific-data/reference-compounds");
 const RECORDS_DIR = resolve(OUT_DIR, "records");
 const DELAY_MS = 350;
 

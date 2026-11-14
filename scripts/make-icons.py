@@ -45,8 +45,8 @@ def draw_icon(size, maskable=False):
 
 
 if __name__ == "__main__":
-    draw_icon(192).save("public/icons/icon-192.png", optimize=True)
-    draw_icon(512).save("public/icons/icon-512.png", optimize=True)
-    draw_icon(512, maskable=True).save("public/icons/icon-512-maskable.png", optimize=True)
-    draw_icon(180).save("public/icons/apple-touch-icon.png", optimize=True)
+    draw_icon(192).save("apps/web/public/icons/icon-192.png", optimize=True)
+    draw_icon(512).save("apps/web/public/icons/icon-512.png", optimize=True)
+    draw_icon(512, maskable=True).save("apps/web/public/icons/icon-512-maskable.png", optimize=True)
+    draw_icon(180).save("apps/web/public/icons/apple-touch-icon.png", optimize=True)
     print("icons ok")

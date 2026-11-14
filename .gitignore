@@ -1,7 +1,10 @@
-node_modules
-dist
-dev-dist
-.vite
-coverage
+node_modules/
+dist/
+coverage/
+.vite/
 *.log
 .DS_Store
+.env
+.env.*
+!.env.example
+apps/web/dev-dist/
