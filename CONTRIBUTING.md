@@ -59,3 +59,24 @@ Une fonctionnalité est terminée quand :
 ## 6. Rapport de livraison
 
 Chaque étape livrée s'accompagne d'un rapport : fichiers créés/modifiés, commandes exécutées, tests réussis/échoués (nombres exacts), fonctions réellement opérationnelles, limites, prochaine étape. Ne jamais déclarer un build ou un test réussi sans l'avoir exécuté ; si une vérification est impossible dans l'environnement, le dire et donner la commande.
+
+## 7. Publication et journal des modifications (Google Drive « Nexus Lab »)
+
+Le dossier Google Drive **« Nexus Lab »** est l'archive de référence du projet hors
+environnement de travail. Convention, appliquée à **chaque** mise à jour ou modification
+du projet, sans exception :
+
+1. `releases/nexus-lab-<version>-sources.zip` — archive des sources **avec** le dépôt Git
+   (`.git/`), **sans** `node_modules/`, `dist/`, `.vite/`, `dev-dist/`. Une version = une
+   archive ; les archives précédentes ne sont pas supprimées.
+2. `changelogs/NEXUS-LAB-CHANGELOG-<NNN>-<SUJET>.md` — un fichier numéroté par
+   modification : date (UTC), version, fichiers touchés, commandes exécutées et résultats
+   réels (typecheck, tests, build), ce qui est opérationnel, limites, prochaine étape.
+3. `CHANGELOG.md` — copie à jour du présent fichier cumulatif.
+4. `specifications/` — prompt maître et cahier des charges technique (versions de référence).
+5. `00-LISEZ-MOI.md` — index du dossier et procédure de restauration (à mettre à jour si la
+   structure change).
+
+Restauration depuis l'archive : décompresser, puis `corepack enable && pnpm install
+--frozen-lockfile && pnpm -r typecheck && pnpm -r test && pnpm build`.
+

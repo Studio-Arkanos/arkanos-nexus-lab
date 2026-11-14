@@ -2,6 +2,13 @@
 
 Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont en UTC.
 
+## [Non publié]
+
+### Modifié
+- `CONTRIBUTING.md` §7 : convention de publication et de journal des modifications dans le
+  dossier Google Drive « Nexus Lab » (archive par version, changelog numéroté par
+  modification, copie du `CHANGELOG.md`, spécifications, index). Aucun changement de code.
+
 ## [0.2.0] — 2026-11-14 — Monorepo, contrats de calcul, registre de modules
 
 Alignement sur le cahier des charges technique v1.0 (étapes A–D de sa §20). Aucune fonctionnalité de 0.1.0 retirée ; toutes les pages, données et tests existants conservés.
