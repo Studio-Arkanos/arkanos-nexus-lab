@@ -56,7 +56,22 @@ export default function MoleculeLibraryPage() {
                 <div className="mol-card__head">
                   <span className="mol-card__name">{m.nameFr}</span>
                   <span className="row" style={{ gap: 4 }}>
-                    {m.has3d ? <Badge tone="cy">3D</Badge> : <Badge>2D</Badge>}
+                    {m.has3d ? (
+                      <Badge
+                        tone={(m.sdf3dOrigin ?? "pubchem-conformer") === "pubchem-conformer" ? "cy" : "ok"}
+                        title={
+                          m.sdf3dOrigin === "nexus-diatomic-from-measured-re"
+                            ? d.molecules.viewer3d.originDiatomic
+                            : m.sdf3dOrigin === "nexus-unit-cell-from-measured-lattice"
+                              ? d.molecules.viewer3d.originLattice
+                              : d.molecules.viewer3d.originPubchem
+                        }
+                      >
+                        {(m.sdf3dOrigin ?? "pubchem-conformer") === "pubchem-conformer" ? "3D" : d.molecules.badge3dConstructed}
+                      </Badge>
+                    ) : (
+                      <Badge>2D</Badge>
+                    )}
                   </span>
                 </div>
                 <div className="mol-card__formula">

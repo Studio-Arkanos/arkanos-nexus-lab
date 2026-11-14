@@ -7,7 +7,10 @@ import { elementRepository } from "@/scientific/elementRepository";
 import { molarMass } from "@/scientific/mass";
 import { moleculeRepository } from "@/scientific/moleculeRepository";
 import { bondOrderSummary, parseSdf } from "@/scientific/sdf";
-import type { MoleculeRecord } from "@nexus-lab/domain";
+import { bondLengths } from "@/scientific/geometry3d";
+import type { MoleculeRecord, Structure3dOrigin } from "@nexus-lab/domain";
+import { usePreferences } from "@/app/PreferencesContext";
+import { PROFILE_EFFECTS } from "@/services/capabilities";
 import { historyStore } from "@/storage/history";
 import { AddToProjectButton } from "@/features/projects/AddToProjectButton";
 import { Viewer2D } from "./Viewer2D";
@@ -21,28 +24,33 @@ export default function MoleculeDetailPage() {
   const { id = "" } = useParams();
   const [state, setState] = useState<LoadState>({ kind: "loading" });
   const [view, setView] = useState<"2d" | "3d">("2d");
-  const [unavailable3d, setUnavailable3d] = useState<null | "webgl" | "error">(null);
+  const { profile } = usePreferences();
+  const auto3d = PROFILE_EFFECTS[profile].auto3d;
 
   useEffect(() => {
     let cancelled = false;
     setState({ kind: "loading" });
-    setUnavailable3d(null);
     moleculeRepository.record(id).then((r) => {
       if (cancelled) return;
       if (r.ok) {
         setState({ kind: "ready", rec: r.value });
-        setView(r.value.structures.sdf3d ? "3d" : "2d");
+        // Profil Essentiel : la fiche s'ouvre en 2D, la 3D reste disponible à la demande (§12.2).
+        setView(r.value.structures.sdf3d && auto3d ? "3d" : "2d");
         void historyStore.record("molecule", r.value.id, r.value.nameFr);
       } else setState({ kind: "error", message: r.error });
     });
     return () => {
       cancelled = true;
     };
+    // `auto3d` ne doit pas rouvrir la 3D à chaque changement de profil : lu au chargement de la fiche.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   const rec = state.kind === "ready" ? state.rec : null;
   const parsed2d = useMemo(() => (rec?.structures.sdf2d ? parseSdf(rec.structures.sdf2d) : null), [rec]);
+  const parsed3d = useMemo(() => (rec?.structures.sdf3d ? parseSdf(rec.structures.sdf3d) : null), [rec]);
   const localMass = useMemo(() => (rec?.formula ? molarMass(rec.formula, elementRepository.symbolMap()) : null), [rec]);
+  const fixedRadii = useMemo(() => rec?.geometry?.ionicRadii_A, [rec]);
 
   if (state.kind === "loading") {
     return (
@@ -64,9 +72,22 @@ export default function MoleculeDetailPage() {
     );
   }
 
-  const has3d = Boolean(rec.structures.sdf3d) && unavailable3d === null;
+  const has3d = Boolean(rec.structures.sdf3d);
+  const origin3d: Structure3dOrigin = rec.structures.sdf3dOrigin ?? "pubchem-conformer";
   const bondSummary = parsed2d && parsed2d.ok ? bondOrderSummary(parsed2d.value) : null;
   const show3d = view === "3d" && has3d;
+  const geometry = rec.geometry ?? null;
+  const shownBond = geometry?.kind === "diatomic" && origin3d === "pubchem-conformer" && parsed3d && parsed3d.ok ? bondLengths(parsed3d.value)[0] ?? null : null;
+  const view2d = rec.structures.sdf2d ? (
+    <>
+      <Viewer2D sdf={rec.structures.sdf2d} />
+      <p className="mut small" style={{ margin: 0 }}>
+        <StatusBadge status="database" /> {d.molecules.view2dNote}
+      </p>
+    </>
+  ) : (
+    <Notice kind="warn">{d.status.noData}</Notice>
+  );
 
   return (
     <div className="page">
@@ -119,29 +140,25 @@ export default function MoleculeDetailPage() {
           <div className="stack">
             {show3d && rec.structures.sdf3d ? (
               <>
-                <Viewer3D
-                  sdf={rec.structures.sdf3d}
-                  onUnavailable={(reason) => {
-                    setUnavailable3d(reason);
-                    setView("2d");
-                  }}
-                />
+                <Viewer3D sdf={rec.structures.sdf3d} moleculeId={rec.id} moleculeName={rec.nameFr} origin={origin3d} fixedRadii={fixedRadii} fallback={view2d} />
                 <p className="mut small" style={{ margin: 0 }}>
-                  <StatusBadge status="computed" /> {d.molecules.view3dNote}
+                  {origin3d === "pubchem-conformer" ? (
+                    <>
+                      <StatusBadge status="computed" /> {d.molecules.view3dNote}
+                    </>
+                  ) : (
+                    <>
+                      <StatusBadge status="measured" /> <StatusBadge status="computed" />{" "}
+                      {origin3d === "nexus-diatomic-from-measured-re" ? d.molecules.view3dNoteDiatomic : d.molecules.view3dNoteLattice}
+                    </>
+                  )}
                 </p>
-              </>
-            ) : rec.structures.sdf2d ? (
-              <>
-                <Viewer2D sdf={rec.structures.sdf2d} />
-                <p className="mut small" style={{ margin: 0 }}>
-                  <StatusBadge status="database" /> {d.molecules.view2dNote}
-                </p>
-                {unavailable3d === "webgl" && <Notice kind="warn">{d.molecules.noWebGL}</Notice>}
-                {unavailable3d === "error" && <Notice kind="warn">{d.molecules.webglError}</Notice>}
-                {!rec.structures.sdf3d && <Notice kind="info">{d.molecules.no3d}</Notice>}
               </>
             ) : (
-              <Notice kind="warn">{d.status.noData}</Notice>
+              <>
+                {view2d}
+                {!has3d && <Notice kind="info">{d.molecules.no3d}</Notice>}
+              </>
             )}
           </div>
         </Panel>
@@ -183,6 +200,48 @@ export default function MoleculeDetailPage() {
               <Prop label={d.molecules.stereo} value={null} status="unknown" note={d.molecules.stereoUnavailable} />
             </div>
           </Panel>
+
+          {geometry && (
+            <Panel title={d.molecules.geometry}>
+              <div className="props">
+                {geometry.kind === "diatomic" && (
+                  <>
+                    <Prop label={d.molecules.geometryRe} value={geometry.internuclearDistance_A !== undefined ? fmtNumber(geometry.internuclearDistance_A, 6) : null} unit="Å" status={geometry.status} note={d.molecules.geometryReNote} />
+                    <Prop label={d.molecules.geometryState} value={geometry.electronicState ?? null} status={geometry.status} mono={false} />
+                    {shownBond && (
+                      <Prop
+                        label={d.molecules.bondInShown}
+                        value={fmtNumber(shownBond.length, 3)}
+                        unit="Å"
+                        status="computed"
+                        note={d.molecules.bondInShownNote}
+                      />
+                    )}
+                  </>
+                )}
+                {geometry.kind === "crystal-unit-cell" && (
+                  <>
+                    <Prop label={d.molecules.geometryLattice} value={geometry.latticeParameter_A !== undefined ? fmtNumber(geometry.latticeParameter_A, 4) : null} unit="Å" status={geometry.status} note={d.molecules.geometryLatticeNote} />
+                    <Prop label={d.molecules.geometryNeighbour} value={geometry.nearestNeighbourDistance_A !== undefined ? fmtNumber(geometry.nearestNeighbourDistance_A, 5) : null} unit="Å" status="computed" note={d.molecules.geometryNeighbourNote} />
+                    <Prop label={d.molecules.geometrySpaceGroup} value={geometry.spaceGroup ?? null} status={geometry.status} mono={false} />
+                    <Prop label={d.molecules.geometryTemperature} value={geometry.temperature_K !== undefined ? fmtNumber(geometry.temperature_K, 2) : null} unit="K" status={geometry.status} />
+                    <Prop
+                      label={d.molecules.geometryIonicRadii}
+                      value={geometry.ionicRadii_A ? Object.entries(geometry.ionicRadii_A).map(([s, r]) => `${s} ${fmtNumber(r, 2)} Å`).join(" · ") : null}
+                      status="database"
+                      mono={false}
+                      note={d.molecules.geometryIonicRadiiNote}
+                    />
+                  </>
+                )}
+              </div>
+              {geometry.note ? (
+                <p className="mut small" style={{ marginTop: 8 }}>
+                  {geometry.note}
+                </p>
+              ) : null}
+            </Panel>
+          )}
 
           <Panel title={d.molecules.identifiers}>
             {(

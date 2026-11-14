@@ -88,7 +88,40 @@ export interface MoleculeSummary {
   category: string;
   has2d: boolean;
   has3d: boolean;
+  /** Origine de la structure 3D (absent = conformère PubChem lorsque `has3d` est vrai). */
+  sdf3dOrigin?: Structure3dOrigin;
   inchikey: string | null;
+}
+
+/**
+ * Origine d'une structure 3D embarquée :
+ * - `pubchem-conformer` : conformère théorique calculé par PubChem (statut « computed ») ;
+ * - `nexus-diatomic-from-measured-re` : molécule diatomique construite par NEXUS LAB à partir
+ *   de la distance internucléaire d'équilibre expérimentale (re) publiée par le NIST ;
+ * - `nexus-unit-cell-from-measured-lattice` : maille conventionnelle d'un cristal ionique construite
+ *   par NEXUS LAB à partir d'un paramètre de maille mesuré (diffraction) publié dans la COD.
+ * Dans les deux derniers cas, les coordonnées sont « calculées » (géométrie idéale) à partir
+ * d'une grandeur « mesurée » : les deux statuts sont affichés.
+ */
+export type Structure3dOrigin = "pubchem-conformer" | "nexus-diatomic-from-measured-re" | "nexus-unit-cell-from-measured-lattice";
+
+/** Information géométrique expérimentale attachée à une fiche (optionnelle, sourcée). */
+export interface MoleculeGeometryInfo {
+  kind: "diatomic" | "crystal-unit-cell";
+  status: PropertyStatus;
+  /** Identifiant de la source dans `provenance[]`. */
+  sourceId: string;
+  /** Diatomiques : distance internucléaire d'équilibre re (Å) et état électronique. */
+  internuclearDistance_A?: number;
+  electronicState?: string;
+  /** Cristaux : paramètre de maille a (Å), distance premier voisin (Å), groupe d'espace, conditions. */
+  latticeParameter_A?: number;
+  nearestNeighbourDistance_A?: number;
+  spaceGroup?: string;
+  temperature_K?: number;
+  /** Rayons ioniques (Å) utilisés pour la représentation « espace rempli » d'un cristal ionique. */
+  ionicRadii_A?: Record<string, number>;
+  note?: string;
 }
 
 export interface MoleculeRecord {
@@ -117,7 +150,11 @@ export interface MoleculeRecord {
   structures: {
     sdf2d: string | null;
     sdf3d: string | null;
+    /** Absent sur les fiches antérieures au schéma 2 : vaut alors `pubchem-conformer` si `sdf3d` est présent. */
+    sdf3dOrigin?: Structure3dOrigin;
   };
+  /** Géométrie expérimentale de référence (diatomiques, cristaux) ; absente si non documentée. */
+  geometry?: MoleculeGeometryInfo;
   provenance: ScientificSource[];
 }
 

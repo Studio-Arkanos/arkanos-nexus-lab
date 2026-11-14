@@ -1,0 +1,86 @@
+{
+  "$comment": "NEXUS LAB — géométries expérimentales de référence (valeurs relevées à la main depuis les sources citées, le 2026-11-14 UTC). Aucune valeur n'est calculée ici : chaque nombre est recopié tel quel depuis la source. Utilisé par scripts/build-3d-structures.mjs.",
+  "retrievedAt": "2026-11-14T22:20:00.000Z",
+  "diatomics": {
+    "dihydrogene": {
+      "cid": 783,
+      "atoms": ["H", "H"],
+      "bondOrder": 1,
+      "re_A": 0.74144,
+      "electronicState": "X ¹Σg⁺",
+      "nistId": "C1333740",
+      "nistUrl": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C1333740&Mask=1000"
+    },
+    "chlorure-d-hydrogene": {
+      "cid": 313,
+      "atoms": ["H", "Cl"],
+      "bondOrder": 1,
+      "re_A": 1.274552,
+      "electronicState": "X ¹Σ⁺",
+      "nistId": "C7647010",
+      "nistUrl": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7647010&Mask=1000"
+    },
+    "diazote": {
+      "cid": 947,
+      "atoms": ["N", "N"],
+      "bondOrder": 3,
+      "re_A": 1.097685,
+      "electronicState": "X ¹Σg⁺",
+      "nistId": "C7727379",
+      "nistUrl": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7727379&Mask=1000"
+    },
+    "dioxygene": {
+      "cid": 977,
+      "atoms": ["O", "O"],
+      "bondOrder": 2,
+      "re_A": 1.20752,
+      "electronicState": "X ³Σg⁻",
+      "nistId": "C7782447",
+      "nistUrl": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7782447&Mask=1000"
+    },
+    "monoxyde-de-carbone": {
+      "cid": 281,
+      "atoms": ["C", "O"],
+      "bondOrder": 3,
+      "re_A": 1.128323,
+      "electronicState": "X ¹Σ⁺",
+      "nistId": "C630080",
+      "nistUrl": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C630080&Mask=1000"
+    }
+  },
+  "diatomicsSource": {
+    "provider": "NIST Chemistry WebBook, SRD 69 — « Constants of diatomic molecules »",
+    "compiledBy": "Huber, K. P. ; Herzberg, G. (données collectées jusqu'en novembre 1976)",
+    "documentationUrl": "https://webbook.nist.gov/chemistry/",
+    "license": "Données du NIST (U.S. Secretary of Commerce) — consultation libre, citation demandée",
+    "quantity": "re : distance internucléaire d'équilibre de l'état électronique fondamental (Å)"
+  },
+  "lattices": {
+    "chlorure-de-sodium": {
+      "cid": 5234,
+      "mineral": "Halite",
+      "spaceGroup": "Fm-3m (n° 225)",
+      "a_A": 5.6401,
+      "temperature_K": 298.15,
+      "pressure": "0 kbar",
+      "sites": { "Na": [0, 0, 0], "Cl": [0.5, 0.5, 0.5] },
+      "ionCharges": { "Na": 1, "Cl": -1 },
+      "codId": 9003308,
+      "codUrl": "https://www.crystallography.net/cod/9003308.html",
+      "cifUrl": "https://www.crystallography.net/cod/9003308.cif",
+      "amcsdId": "0003397",
+      "reference": "Walker, D. ; Verma, P. K. ; Cranswick, L. M. D. ; Jones, R. L. ; Clark, S. M. ; Buhre, S. (2004). Halite-sylvite thermoelasticity. American Mineralogist, 89, 204–210.",
+      "ionicRadii_A": { "Na": 1.02, "Cl": 1.81 },
+      "ionicRadiiSource": {
+        "reference": "Shannon, R. D. (1976). Revised effective ionic radii and systematic studies of interatomic distances in halides and chalcogenides. Acta Crystallographica, A32, 751–767.",
+        "coordination": "VI (octaédrique, comme dans la halite)",
+        "consultedVia": "Database of Ionic Radii, Imperial College London — http://abulafia.mt.ic.ac.uk/shannon/"
+      }
+    }
+  },
+  "latticesSource": {
+    "provider": "Crystallography Open Database (COD)",
+    "documentationUrl": "https://www.crystallography.net/cod/",
+    "license": "COD : données du domaine public (CC0) — citation de l'article d'origine demandée"
+  }
+}

@@ -1,12 +1,12 @@
 {
- "schemaVersion": 1,
+ "schemaVersion": 2,
  "datasetId": "nexus-lab.molecules.initial-library",
  "generatedAt": "2026-11-14T14:33:57.870Z",
  "source": {
   "provider": "PubChem (NCBI/NLM)",
   "documentationUrl": "https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest",
   "license": "Domaine public — citation demandée",
-  "notes": "Sélection, slugs, noms français et catégories : NEXUS LAB. Données chimiques et structures : PubChem."
+  "notes": "Sélection, slugs, noms français et catégories : NEXUS LAB. Données chimiques et structures : PubChem. Géométries expérimentales (re, paramètre de maille) : NIST WebBook et COD (scripts/experimental-geometries.json). Structures 3D construites par NEXUS LAB uniquement pour les fiches sans conformère PubChem (origine explicite dans sdf3dOrigin)."
  },
  "count": 30,
  "molecules": [
@@ -21,7 +21,8 @@
    "category": "inorganique",
    "has2d": true,
    "has3d": true,
-   "inchikey": "XLYOFNOQVPJJNP-UHFFFAOYSA-N"
+   "inchikey": "XLYOFNOQVPJJNP-UHFFFAOYSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "dioxyde-de-carbone",
@@ -34,7 +35,8 @@
    "category": "inorganique",
    "has2d": true,
    "has3d": true,
-   "inchikey": "CURLTUGMZLYLDI-UHFFFAOYSA-N"
+   "inchikey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "dihydrogene",
@@ -46,8 +48,9 @@
    "molecularWeight": 2.016,
    "category": "inorganique",
    "has2d": true,
-   "has3d": false,
-   "inchikey": "UFHFLCQGNIYNRP-UHFFFAOYSA-N"
+   "has3d": true,
+   "inchikey": "UFHFLCQGNIYNRP-UHFFFAOYSA-N",
+   "sdf3dOrigin": "nexus-diatomic-from-measured-re"
   },
   {
    "id": "dioxygene",
@@ -60,7 +63,8 @@
    "category": "inorganique",
    "has2d": true,
    "has3d": true,
-   "inchikey": "MYMOFIZGZYHOMD-UHFFFAOYSA-N"
+   "inchikey": "MYMOFIZGZYHOMD-UHFFFAOYSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "diazote",
@@ -73,7 +77,8 @@
    "category": "inorganique",
    "has2d": true,
    "has3d": true,
-   "inchikey": "IJGRMHOSHXDMSA-UHFFFAOYSA-N"
+   "inchikey": "IJGRMHOSHXDMSA-UHFFFAOYSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "ammoniac",
@@ -86,7 +91,8 @@
    "category": "inorganique",
    "has2d": true,
    "has3d": true,
-   "inchikey": "QGZKDVFQNNGYKY-UHFFFAOYSA-N"
+   "inchikey": "QGZKDVFQNNGYKY-UHFFFAOYSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "monoxyde-de-carbone",
@@ -99,7 +105,8 @@
    "category": "inorganique",
    "has2d": true,
    "has3d": true,
-   "inchikey": "UGFAIRIUMAVXCW-UHFFFAOYSA-N"
+   "inchikey": "UGFAIRIUMAVXCW-UHFFFAOYSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "peroxyde-d-hydrogene",
@@ -112,7 +119,8 @@
    "category": "inorganique",
    "has2d": true,
    "has3d": true,
-   "inchikey": "MHAJPDPJQMAIIY-UHFFFAOYSA-N"
+   "inchikey": "MHAJPDPJQMAIIY-UHFFFAOYSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "chlorure-d-hydrogene",
@@ -125,7 +133,8 @@
    "category": "inorganique",
    "has2d": true,
    "has3d": true,
-   "inchikey": "VEXZGXHMUGYJMC-UHFFFAOYSA-N"
+   "inchikey": "VEXZGXHMUGYJMC-UHFFFAOYSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "chlorure-de-sodium",
@@ -137,8 +146,9 @@
    "molecularWeight": 58.44,
    "category": "sel-ionique",
    "has2d": true,
-   "has3d": false,
-   "inchikey": "FAPWRFPIFSIZLT-UHFFFAOYSA-M"
+   "has3d": true,
+   "inchikey": "FAPWRFPIFSIZLT-UHFFFAOYSA-M",
+   "sdf3dOrigin": "nexus-unit-cell-from-measured-lattice"
   },
   {
    "id": "methane",
@@ -151,7 +161,8 @@
    "category": "hydrocarbure",
    "has2d": true,
    "has3d": true,
-   "inchikey": "VNWKTOKETHGBQD-UHFFFAOYSA-N"
+   "inchikey": "VNWKTOKETHGBQD-UHFFFAOYSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "ethene",
@@ -164,7 +175,8 @@
    "category": "hydrocarbure",
    "has2d": true,
    "has3d": true,
-   "inchikey": "VGGSQFUCUMXWEO-UHFFFAOYSA-N"
+   "inchikey": "VGGSQFUCUMXWEO-UHFFFAOYSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "ethyne",
@@ -177,7 +189,8 @@
    "category": "hydrocarbure",
    "has2d": true,
    "has3d": true,
-   "inchikey": "HSFWRNGVRCDJHI-UHFFFAOYSA-N"
+   "inchikey": "HSFWRNGVRCDJHI-UHFFFAOYSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "propane",
@@ -190,7 +203,8 @@
    "category": "hydrocarbure",
    "has2d": true,
    "has3d": true,
-   "inchikey": "ATUOYWHBWRKTHZ-UHFFFAOYSA-N"
+   "inchikey": "ATUOYWHBWRKTHZ-UHFFFAOYSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "benzene",
@@ -203,7 +217,8 @@
    "category": "hydrocarbure",
    "has2d": true,
    "has3d": true,
-   "inchikey": "UHOVQNZJYSORNB-UHFFFAOYSA-N"
+   "inchikey": "UHOVQNZJYSORNB-UHFFFAOYSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "methanol",
@@ -216,7 +231,8 @@
    "category": "alcool",
    "has2d": true,
    "has3d": true,
-   "inchikey": "OKKJLVBELUTLKV-UHFFFAOYSA-N"
+   "inchikey": "OKKJLVBELUTLKV-UHFFFAOYSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "ethanol",
@@ -229,7 +245,8 @@
    "category": "alcool",
    "has2d": true,
    "has3d": true,
-   "inchikey": "LFQSCWFLJHTTHZ-UHFFFAOYSA-N"
+   "inchikey": "LFQSCWFLJHTTHZ-UHFFFAOYSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "acetone",
@@ -242,7 +259,8 @@
    "category": "cetone",
    "has2d": true,
    "has3d": true,
-   "inchikey": "CSCPPACGZOOCGX-UHFFFAOYSA-N"
+   "inchikey": "CSCPPACGZOOCGX-UHFFFAOYSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "acide-acetique",
@@ -255,7 +273,8 @@
    "category": "acide-carboxylique",
    "has2d": true,
    "has3d": true,
-   "inchikey": "QTBSBXVTEAMEQO-UHFFFAOYSA-N"
+   "inchikey": "QTBSBXVTEAMEQO-UHFFFAOYSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "acide-citrique",
@@ -268,7 +287,8 @@
    "category": "acide-carboxylique",
    "has2d": true,
    "has3d": true,
-   "inchikey": "KRKNYBCHXYNGOX-UHFFFAOYSA-N"
+   "inchikey": "KRKNYBCHXYNGOX-UHFFFAOYSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "uree",
@@ -281,7 +301,8 @@
    "category": "biomolecule",
    "has2d": true,
    "has3d": true,
-   "inchikey": "XSQUKJJJFZCRTK-UHFFFAOYSA-N"
+   "inchikey": "XSQUKJJJFZCRTK-UHFFFAOYSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "glycine",
@@ -294,7 +315,8 @@
    "category": "acide-amine",
    "has2d": true,
    "has3d": true,
-   "inchikey": "DHMQDGOQFOQNFH-UHFFFAOYSA-N"
+   "inchikey": "DHMQDGOQFOQNFH-UHFFFAOYSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "glucose",
@@ -307,7 +329,8 @@
    "category": "glucide",
    "has2d": true,
    "has3d": true,
-   "inchikey": "WQZGKKKJIJFFOK-GASJEMHNSA-N"
+   "inchikey": "WQZGKKKJIJFFOK-GASJEMHNSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "saccharose",
@@ -320,7 +343,8 @@
    "category": "glucide",
    "has2d": true,
    "has3d": true,
-   "inchikey": "CZMRCDWAGMRECN-UGDNZRGBSA-N"
+   "inchikey": "CZMRCDWAGMRECN-UGDNZRGBSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "acide-ascorbique",
@@ -333,7 +357,8 @@
    "category": "biomolecule",
    "has2d": true,
    "has3d": true,
-   "inchikey": "CIWBSHSKHKDKBQ-JLAZNSOCSA-N"
+   "inchikey": "CIWBSHSKHKDKBQ-JLAZNSOCSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "cholesterol",
@@ -346,7 +371,8 @@
    "category": "biomolecule",
    "has2d": true,
    "has3d": true,
-   "inchikey": "HVYWMOMLDIMFJA-DPAQBDIFSA-N"
+   "inchikey": "HVYWMOMLDIMFJA-DPAQBDIFSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "cafeine",
@@ -359,7 +385,8 @@
    "category": "molecule-d-interet",
    "has2d": true,
    "has3d": true,
-   "inchikey": "RYYVLZVUVIJVGH-UHFFFAOYSA-N"
+   "inchikey": "RYYVLZVUVIJVGH-UHFFFAOYSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "aspirine",
@@ -372,7 +399,8 @@
    "category": "molecule-d-interet",
    "has2d": true,
    "has3d": true,
-   "inchikey": "BSYNRYMUTXBXSQ-UHFFFAOYSA-N"
+   "inchikey": "BSYNRYMUTXBXSQ-UHFFFAOYSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "paracetamol",
@@ -385,7 +413,8 @@
    "category": "molecule-d-interet",
    "has2d": true,
    "has3d": true,
-   "inchikey": "RZVAJINKPMORJF-UHFFFAOYSA-N"
+   "inchikey": "RZVAJINKPMORJF-UHFFFAOYSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   },
   {
    "id": "ibuprofene",
@@ -398,7 +427,8 @@
    "category": "molecule-d-interet",
    "has2d": true,
    "has3d": true,
-   "inchikey": "HEFNNWSXXWATRW-UHFFFAOYSA-N"
+   "inchikey": "HEFNNWSXXWATRW-UHFFFAOYSA-N",
+   "sdf3dOrigin": "pubchem-conformer"
   }
  ]
 }

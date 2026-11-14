@@ -35,7 +35,7 @@ Règles de contribution dérivées du prompt maître et du cahier des charges te
    - tests de référence avec valeurs sourcées (source, unité, arrondi) dans un fichier `*.test.ts` voisin.
 4. Nouveau module : entrée dans `apps/web/src/app/modules.ts` (manifeste complet, `status` honnête, `limits` explicites), route, libellés, test de rendu.
 5. Nouvelle dépendance : rôle justifié, licence vérifiée sur le registre, version exacte (`save-exact`), ligne ajoutée au tableau de `TECHNICAL_SPEC.md` §2.
-6. Données : ne jamais éditer `scientific-data/**/*.json` à la main ; relancer les scripts puis `pnpm data:manifests` ; décrire le changement dans `CHANGELOG.md`.
+6. Données : ne jamais éditer `scientific-data/**/*.json` à la main ; relancer les scripts dans l'ordre `pnpm data:molecules` → `pnpm data:structures` → `pnpm data:manifests` (toute géométrie expérimentale ajoutée dans `scripts/experimental-geometries.json` doit porter valeur, unité, source, URL et date de consultation) ; décrire le changement dans `CHANGELOG.md`.
 
 ## 4. Définition de « terminé » (cahier des charges §13.4)
 

@@ -4,7 +4,7 @@
 
 **NEXUS LAB** est le laboratoire scientifique numérique de l'écosystème Arkanos : une application web progressive (PWA), **mobile-first** et **local-first**, en français, pour explorer les éléments chimiques, examiner des molécules et conserver ses recherches dans des projets privés — avec ou sans connexion.
 
-Version actuelle : **0.2.0 — monorepo, contrats de calcul, registre de modules** (Phase 1 consolidée, fondations de la Phase 2). Voir [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md) et [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md).
+Version actuelle : **0.3.0 — Studio 3D : visualiseur refondu, structures construites à partir de mesures (H₂, NaCl)** (Phase 2 entamée). Voir [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md) et [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md).
 
 ## Ce qui fonctionne dans cette version
 
@@ -12,7 +12,7 @@ Version actuelle : **0.2.0 — monorepo, contrats de calcul, registre de modules
 |---|---|---|
 | Tableau périodique | ✅ opérationnel | 118 éléments (données PubChem), grille 18 colonnes ou liste (vue « Automatique » : liste sur téléphone), recherche nom/symbole/numéro (accents ignorés), filtres famille / état / période / groupe / bloc, comparateur jusqu'à 4 éléments |
 | Fiche élément | ✅ opérationnel | Identité, propriétés physiques, atomiques et électroniques, configuration électronique, couches (modèle de Bohr pédagogique), provenance et statut de chaque valeur, « donnée indisponible » quand PubChem n'en fournit pas |
-| Bibliothèque moléculaire | ✅ opérationnel | 30 molécules sourcées PubChem, recherche locale (nom, formule, SMILES, InChIKey, CID), catégories, vue 2D (SVG) et 3D (3Dmol.js, WebGL) avec repli 2D automatique |
+| Bibliothèque moléculaire | ✅ opérationnel | 30 molécules sourcées PubChem, recherche locale (nom, formule, SMILES, InChIKey, CID), catégories, vue 2D (SVG) et **Studio 3D** (3Dmol.js, WebGL) : 30/30 structures en 3D (28 conformères PubChem + H₂ et NaCl construits à partir de mesures NIST/COD), survol, mesures de distances et d'angles, étiquettes, rotation automatique, projection, plein écran, export PNG, clavier ; sans WebGL : 2D avec explication et bouton « Réessayer » |
 | Calculateur de masse molaire | ✅ opérationnel | Moteur `nexus-mass 1.0.0` (niveau L1) : chaque résultat affiche méthode, unités, hypothèses, limites, avertissements, empreinte SHA-256 de l'entrée |
 | Projets | ✅ opérationnel | Création, édition avec sauvegarde automatique, ajout d'éléments/molécules, notes, archivage, duplication, export JSON/Markdown, import validé, persistance IndexedDB |
 | Bibliothèque / Base de recherche | ✅ opérationnel | Provenance des jeux de données embarqués, références, historique de consultation |
@@ -30,7 +30,7 @@ Principe directeur : **aucune fonctionnalité fictive**. Chaque valeur scientifi
 ## 1. Prérequis
 
 - **Node.js ≥ 20.19** (testé avec 20.20.2) et **pnpm 10** (épinglé : `pnpm@10.34.9` via corepack).
-- Un navigateur récent (Chrome/Edge ≥ 110, Firefox ≥ 115, Safari ≥ 16.4). La 3D nécessite WebGL ; sans WebGL, la vue 2D s'affiche automatiquement.
+- Un navigateur récent (Chrome/Edge ≥ 110, Firefox ≥ 115, Safari ≥ 16.4). La 3D nécessite WebGL ; sans WebGL, la vue 2D s'affiche avec la raison et un bouton « Réessayer » (jamais de verrou définitif).
 - Optionnel, pour régénérer les icônes : Python 3 + Pillow. Pour régénérer les données : accès réseau à `pubchem.ncbi.nlm.nih.gov`.
 
 ## 2. Installation
@@ -63,28 +63,29 @@ Le service worker (installation PWA, mode hors ligne) n'est actif qu'en **build 
 
 ```bash
 pnpm -r typecheck          # tsc --noEmit (strict) dans chaque paquet
-pnpm -r test               # vitest : contrats (8) + application (89)
+pnpm -r test               # vitest : contrats (8) + application (103)
 pnpm build
 ```
 
-État au 2026-11-14 : `typecheck` sans erreur dans les 3 paquets ; **97 tests, 11 fichiers, tous passants** ; `build` réussi (86 entrées précachées, 1 784 Kio).
+État au 2026-11-14 (0.3.0) : `typecheck` sans erreur dans les 3 paquets ; **111 tests, 14 fichiers, tous passants** ; `build` réussi (86 entrées précachées, 1 824 Kio).
 
 ## 5. Données scientifiques
 
 ```bash
 pnpm data:elements         # PubChem periodictable → scientific-data/periodic-table/elements.json
 pnpm data:molecules        # PubChem PUG REST → scientific-data/reference-compounds/{index.json,records/*.json}
+pnpm data:structures       # géométries expérimentales (NIST, COD, Shannon) → bloc geometry + structures 3D construites de H₂ et NaCl (schéma 2)
 pnpm data:manifests        # → scientific-data/manifests/*.json (provenance, versions, SHA-256) — obligatoire après toute mise à jour
 pnpm icons                 # icônes PNG à partir du logo (Python + Pillow)
 ```
 
-Les scripts respectent la politique d'usage de PubChem (requêtes séquentielles, ≤ 5/s, à la construction uniquement) et n'inventent jamais de valeur : une cellule vide devient `null`, un conformère 3D absent reste `null`. Un test échoue si un fichier de données change sans régénération des manifestes.
+Ordre obligatoire : `data:molecules` → `data:structures` → `data:manifests`. Les scripts respectent la politique d'usage de PubChem (requêtes séquentielles, ≤ 5/s, à la construction uniquement) et n'inventent jamais de valeur : une cellule vide devient `null`, un conformère 3D absent reste `null` — seules H₂ et NaCl reçoivent une structure **construite** à partir de mesures publiées, identifiée comme telle (`sdf3dOrigin`). Un test échoue si un fichier de données change sans régénération des manifestes.
 
 ## 6. Vérifications manuelles (non réalisables en environnement sans navigateur)
 
 1. `pnpm build && pnpm preview`, ouvrir `http://localhost:4173` dans Chrome/Edge.
 2. Installer l'application (icône d'installation), puis couper le réseau : l'accueil, `/elements/8` et `/molecules/eau` doivent s'afficher.
-3. Ouvrir `/molecules/aspirine`, passer en 3D (WebGL) ; sur un appareil sans WebGL, vérifier le message et la vue 2D.
+3. Ouvrir `/molecules/aspirine` (3D automatique hors profil Essentiel) : survoler un atome, cliquer deux atomes (distance) puis un troisième (angle), tester « Étiquettes », « Rotation auto », « Orthographique », plein écran, export PNG ; ouvrir `/molecules/dihydrogene` et `/molecules/chlorure-de-sodium` (structures construites, bloc « Géométrie expérimentale ») ; sur un appareil sans WebGL, vérifier le message, la vue 2D et « Réessayer ».
 4. Paramètres → Performance : vérifier le profil recommandé et les capacités détectées ; forcer « Essentiel ».
 5. Clavier seul : parcourir le tableau périodique, ouvrir une fiche, ajouter à un projet.
 
@@ -96,7 +97,7 @@ nexus-lab/
 ├── packages/domain/          # types partagés (@nexus-lab/domain)
 ├── packages/simulation-contracts/   # niveaux L0–L4, métadonnées, ScientificEngine, registre
 ├── scientific-data/          # jeux de données versionnés + manifests/
-├── scripts/                  # récupération PubChem, manifestes, icônes
+├── scripts/                  # récupération PubChem, géométries expérimentales + structures construites, manifestes, icônes
 ├── docs/                     # ARCHITECTURE, SCIENTIFIC_MODELS, DATA_SOURCES, SECURITY, ROADMAP, ADR/
 ├── TECHNICAL_SPEC.md  CONTRIBUTING.md  CHANGELOG.md  LICENSE (MIT)
 ```

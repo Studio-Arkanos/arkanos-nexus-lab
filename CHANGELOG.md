@@ -4,10 +4,39 @@ Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont 
 
 ## [Non publié]
 
+_Rien pour l'instant._
+
+## [0.3.0] — 2026-11-14 — Studio 3D : visualiseur refondu, structures construites à partir de mesures
+
+Réponse à l'audit du visualiseur 3D (repli « 2D de secours » abusif, rendu pauvre, diatomiques affichées comme un trait, H₂ et NaCl sans 3D). Aucune fonctionnalité retirée ; toutes les pages, données et tests existants conservés. ADR-0007.
+
+### Ajouté
+- **Adaptateur 3Dmol.js** `apps/web/src/features/molecules/viewer3d/engine3dmol.ts` : chargement différé avec 3 tentatives, sondage WebGL non destructif, styles (boules-bâtons / espace rempli avec rayons imposés / filaire), palette NEXUS LAB, surbrillance de sélection, superposition de mesures (cylindres pointillés + étiquette), rotation automatique, projection perspective/orthographique, vue « maison » déterministe (`framing()`, inclinaison initiale par origine), retour de vue animé (slerp), export PNG, redimensionnement gardé, libération du contexte WebGL à la destruction.
+- **`Viewer3D` refondu** : états démarrage / prêt / échec avec raison et bouton « Réessayer » (le repli 2D n'est plus jamais permanent) ; bandeau d'informations au survol (symbole, nom français, numéro d'atome) ; **mesures** par clic (2 atomes → distance, 3 → angle) ; étiquettes d'éléments ; rotation automatique (désactivée si « réduire les animations ») ; plein écran (API ou repli CSS) ; aide intégrée ; raccourcis clavier (flèches, Maj + flèches, +/−, R, L, S, Échap) ; légende par élément ; cibles tactiles ≥ 44 px ; message adapté aux écrans tactiles.
+- **Schéma 2 des fiches molécules** (`@nexus-lab/domain`) : `structures.sdf3dOrigin` (`pubchem-conformer` | `nexus-diatomic-from-measured-re` | `nexus-unit-cell-from-measured-lattice`), bloc `geometry` (`MoleculeGeometryInfo`), `MoleculeSummary.sdf3dOrigin`.
+- **Structures 3D construites à partir de mesures** (`scripts/build-3d-structures.mjs`, paramètres sourcés dans `scripts/experimental-geometries.json`) : H₂ (re = 0,74144 Å, NIST WebBook) et NaCl (bloc 3×3×3 de la structure halite, a = 5,6401 Å, COD 9003308 ; rayons ioniques Shannon 1976). Géométries expérimentales annotées sur HCl, N₂, O₂, CO (re NIST) avec la longueur de liaison du conformère affichée en regard.
+- Fiche molécule : bloc **« Géométrie expérimentale »** (statuts `measured` / `computed` / `database`, sources), notes d'origine sous la vue 3D ; bibliothèque : badge « 3D construite ».
+- `src/scientific/geometry3d.ts` (étendue, distance, angle, `measure`, `bondLengths`, `framing`) et `src/scientific/elementColors.ts` (palette partagée 2D/3D, contraste ≥ 3:1 vérifié).
+- Icônes : expand, compress, ruler, camera, play, pause, target, tag, help.
+- Tests : `structures3d.test.ts` (5), `geometry3d.test.ts` (5), `elementColors.test.ts` (4) ; tests de rendu réécrits pour le nouveau comportement (eau : 2D par défaut sans WebGL, 3D à la demande avec repli expliqué et « Réessayer » ; NaCl : 3D construite, géométrie sourcée) ; `datasets.test.ts` : concordance `recordsWithout3dConformer` ↔ `sdf3dOrigin`. Total : **111 tests** (8 contrats + 103 application).
+- Documentation : ADR-0007, `SCIENTIFIC_MODELS.md` §6.3 réécrite (trois origines, mesures interactives), `DATA_SOURCES.md` §2 bis (NIST, COD, Shannon : valeurs, URL, dates, conditions d'usage), `TECHNICAL_SPEC.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `README.md`.
+
 ### Modifié
-- `CONTRIBUTING.md` §7 : convention de publication et de journal des modifications dans le
-  dossier Google Drive « Nexus Lab » (archive par version, changelog numéroté par
-  modification, copie du `CHANGELOG.md`, spécifications, index). Aucun changement de code.
+- `PROFILE_EFFECTS` : `auto3d` et `effects3d` (occlusion ambiante + contours) vrais en Standard/Avancé, faux en Essentiel ; `MoleculeDetailPage` ouvre la 3D automatiquement hors profil Essentiel et ne verrouille plus la 2D ; texte du panneau Performance mis à jour (ADR-0006 amendée).
+- Manifestes : `recordsWith3dConstructed`, `recordsWithExperimentalGeometry`, schéma 2 ; `scripts/build-manifests.mjs` patché en conséquence.
+- `Viewer2D` utilise la palette partagée `elementColors.ts` ; `Badge` accepte `title`.
+- `CONTRIBUTING.md` §7 : convention de publication et de journal des modifications dans le dossier Google Drive « Nexus Lab » (archive par version, changelog numéroté par modification, copie du `CHANGELOG.md`, spécifications, index).
+- Versions : racine, `@nexus-lab/web`, `@nexus-lab/domain` → 0.3.0 (`@nexus-lab/simulation-contracts` inchangé, 0.2.0).
+
+### Évalué puis non retenu
+- `openchemlib` 9.26.0 (génération de conformères locale : MMFF94 ne type pas H₂, ressources de 1,3 Mo, aucun usage visible) et `three`/`@types/three` (aucun rendu personnalisé dans cette version) : installés pour évaluation, **retirés** avant publication — aucune nouvelle dépendance d'exécution.
+
+### Vérifié dans cet environnement
+- `pnpm -r typecheck` : 3/3 ; `pnpm -r test` : 111/111 ; `pnpm build` : OK (3Dmol 574 Ko / 164 Ko gzip différé ; précache 86 entrées ≈ 1,82 Mo).
+- Sondage automatisé (Chromium sans écran, WebGL logiciel, hors dépôt) : 30/30 fiches rendues en 3D, 0 repli, 0 erreur console, en profil Essentiel comme en profil Standard (effets) ; tas JS stable sur 12 fiches ; survol, mesures (H₂ : 0,741 Å ; benzène C–C : 1,395 Å), étiquettes, rotation, projection, clavier, retour de vue, export PNG, plein écran et rotation tactile vérifiés par script.
+
+### Non vérifié dans cet environnement
+- Rendu sur GPU réel, gestes multipoints (pincement) sur téléphone, lecteur d'écran, perte de contexte WebGL réelle (le chemin est testé par construction : message + « Réessayer », sans simulation possible ici).
 
 ## [0.2.0] — 2026-11-14 — Monorepo, contrats de calcul, registre de modules
 

@@ -123,20 +123,42 @@ describe("rendu des pages (fumée)", () => {
     expect(c.querySelectorAll("a[href^='/molecules/']").length).toBe(30);
   });
 
-  it("fiche molécule (eau) : repli 2D sans WebGL, identifiants et provenance", async () => {
+  it("fiche molécule (eau) : 2D par défaut sans WebGL, 3D à la demande avec repli explicite, identifiants et provenance", async () => {
     const c = await render("/molecules/eau", [{ path: "/molecules/:id", element: <MoleculeDetailPage /> }]);
     const t = text(c);
     expect(t).toContain(fr.molecules.sheet);
     expect(t).toContain("H2O");
     expect(t).toContain("XLYOFNOQVPJJNP-UHFFFAOYSA-N"); // InChIKey de l'eau (PubChem CID 962)
-    expect(c.querySelector("svg.viewer2d")).not.toBeNull();
-    expect(t).toContain(fr.molecules.noWebGL);
     expect(t).toContain("PubChem");
+    // Environnement sans WebGL → profil Essentiel → la fiche s'ouvre en 2D, sans message d'erreur.
+    expect(c.querySelector("svg.viewer2d")).not.toBeNull();
+    expect(c.querySelector("[data-testid='viewer3d-fallback']")).toBeNull();
+    expect(t).not.toContain(fr.molecules.noWebGL);
+    // La 3D reste proposée : son échec est expliqué, la 2D reste affichée et un nouvel essai est possible.
+    const btn3d = Array.from(c.querySelectorAll("button")).find((b) => b.textContent?.trim() === fr.actions.view3d);
+    expect(btn3d).toBeDefined();
+    await act(async () => btn3d!.click());
+    for (let i = 0; i < 4; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 25));
+      });
+    }
+    const fallback = c.querySelector("[data-testid='viewer3d-fallback']");
+    expect(fallback).not.toBeNull();
+    const ft = fallback!.textContent ?? "";
+    expect(ft).toContain(fr.molecules.noWebGL);
+    expect(fallback!.querySelector("svg.viewer2d")).not.toBeNull();
+    expect(Array.from(fallback!.querySelectorAll("button")).some((b) => b.textContent?.includes(fr.molecules.viewer3d.retry))).toBe(true);
   });
 
-  it("fiche molécule sans conformère 3D (NaCl) : notice « pas de 3D »", async () => {
+  it("fiche molécule NaCl : structure 3D construite annoncée comme telle, géométrie expérimentale sourcée", async () => {
     const c = await render("/molecules/chlorure-de-sodium", [{ path: "/molecules/:id", element: <MoleculeDetailPage /> }]);
-    expect(text(c)).toContain(fr.molecules.no3d);
+    const t = text(c);
+    expect(t).not.toContain(fr.molecules.no3d);
+    expect(t).toContain(fr.molecules.geometry);
+    expect(t).toContain("5,6401");
+    expect(t).toContain("COD 9003308");
+    expect(t).toContain("Shannon");
   });
 
   it("fiche molécule inconnue : message explicite", async () => {

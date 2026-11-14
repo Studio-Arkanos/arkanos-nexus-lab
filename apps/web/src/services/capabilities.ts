@@ -99,9 +99,14 @@ export function recommendProfile(c: Capabilities): ProfileRecommendation {
   return { profile: "standard", reasons: ["default"] };
 }
 
-/** Effets concrets d'un profil dans cette version (tout autre effet serait fictif). */
-export const PROFILE_EFFECTS: Record<PerformanceProfile, { auto3d: boolean; antialias3d: boolean }> = {
-  essential: { auto3d: false, antialias3d: false },
-  standard: { auto3d: true, antialias3d: true },
-  advanced: { auto3d: true, antialias3d: true },
+/**
+ * Effets concrets d'un profil dans cette version (tout autre effet serait fictif) :
+ * - `auto3d` : la fiche molécule s'ouvre directement en 3D ;
+ * - `antialias3d` : anticrénelage du rendu 3Dmol.js ;
+ * - `effects3d` : occlusion ambiante et contours (post-traitements 3Dmol.js, coûteux sur matériel modeste).
+ */
+export const PROFILE_EFFECTS: Record<PerformanceProfile, { auto3d: boolean; antialias3d: boolean; effects3d: boolean }> = {
+  essential: { auto3d: false, antialias3d: false, effects3d: false },
+  standard: { auto3d: true, antialias3d: true, effects3d: true },
+  advanced: { auto3d: true, antialias3d: true, effects3d: true },
 };

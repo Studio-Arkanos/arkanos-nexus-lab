@@ -43,7 +43,13 @@ Reste à faire pour clore formellement la phase 1 : vérification manuelle sur u
 - Documentation : `TECHNICAL_SPEC.md`, `CONTRIBUTING.md`, 6 ADR.
 - **Non fait, volontairement** : `apps/android`, `apps/desktop`, `apps/api` et les paquets sans contenu réel (ADR-0001, ADR-0005).
 
-## Phase 2 — Molecule Studio (prochaine, P1)
+## 0.3.0 — Studio 3D ✅ (2026-11-14)
+
+- Visualiseur 3D refondu (adaptateur `engine3dmol.ts`, repli 2D expliqué et réversible, survol, mesures, étiquettes, rotation automatique, projection, plein écran, export PNG, clavier, cadrage déterministe) — ADR-0007.
+- Schéma 2 des fiches : `sdf3dOrigin`, bloc `geometry` ; H₂ et NaCl construits à partir de mesures NIST / COD ; palette partagée 2D/3D ; 103 tests.
+- **Non fait, volontairement** : génération de conformères locale (OpenChemLib évalué puis retiré), surfaces/orbitales, recherche PubChem en ligne (toujours désactivée).
+
+## Phase 2 — Molecule Studio (en cours, P1)
 
 0. Prérequis d'architecture : premier moteur coûteux ⇒ exécution en **Web Worker** (`EngineContext.signal`, statuts `pending/running/cancelled`), extraction de `packages/molecular-engine` et `packages/chemistry`, jeux de tests de référence (`packages/test-fixtures`) avec source, unité, arrondi.
 

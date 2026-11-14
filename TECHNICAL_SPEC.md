@@ -1,10 +1,10 @@
-# TECHNICAL_SPEC — NEXUS LAB 0.2.0
+# TECHNICAL_SPEC — NEXUS LAB 0.3.0
 
-Spécification technique **de l'existant** (ce document décrit ce qui est implémenté et vérifié à la version 0.2.0 ; la cible complète est le cahier des charges technique v1.0 ; les écarts sont listés en §10). Documents liés : `docs/ARCHITECTURE.md`, `docs/SCIENTIFIC_MODELS.md`, `docs/DATA_SOURCES.md`, `docs/SECURITY.md`, `docs/ROADMAP.md`, `docs/ADR/`.
+Spécification technique **de l'existant** (ce document décrit ce qui est implémenté et vérifié à la version 0.3.0 ; la cible complète est le cahier des charges technique v1.0 ; les écarts sont listés en §10). Documents liés : `docs/ARCHITECTURE.md`, `docs/SCIENTIFIC_MODELS.md`, `docs/DATA_SOURCES.md`, `docs/SECURITY.md`, `docs/ROADMAP.md`, `docs/ADR/`.
 
 ## 1. Périmètre et plateformes
 
-| Plateforme | État 0.2.0 | Vérification |
+| Plateforme | État 0.3.0 | Vérification |
 |---|---|---|
 | Web (navigateurs evergreen) | livrée | `pnpm build` + tests automatisés ; vérification manuelle navigateur recommandée |
 | PWA installable, hors ligne | livrée (build de production) | service worker généré ; **non testé dans un navigateur réel depuis l'environnement de développement** (procédure README §6) |
@@ -24,7 +24,7 @@ Spécification technique **de l'existant** (ce document décrit ce qui est impl�
 | Plugin React | @vitejs/plugin-react | 6.3.0 | MIT | — |
 | PWA | vite-plugin-pwa + workbox-window | 2.0.0 / 7.4.1 | MIT | `workbox-window` déclaré explicitement (résolution stricte pnpm) |
 | IndexedDB | idb | 8.0.4 | ISC | — |
-| 3D | 3dmol | 2.5.5 | BSD-3-Clause | chargé à la demande ; contient un `eval` direct (CSP : repli 2D) |
+| 3D | 3dmol | 2.5.5 | BSD-3-Clause | chargé à la demande via l'adaptateur `viewer3d/engine3dmol.ts` (3 tentatives) ; contient un `eval` direct (CSP : repli 2D expliqué + « Réessayer ») |
 | Polices | @fontsource/orbitron, rajdhani, share-tech-mono | 5.3.0 | SIL OFL 1.1 | auto-hébergées, aucun CDN |
 | Tests | vitest, happy-dom, fake-indexeddb | 4.1.12 / 21.0.4 / 6.2.8 | MIT / MIT / Apache-2.0 | Node 20 → vitest 4, happy-dom (jsdom 31 exige Node ≥ 22) |
 
@@ -93,7 +93,7 @@ Les moteurs actuels s'exécutent en moins de 5 ms sur le fil principal ; le cont
 - Jeux embarqués : `nexus-lab.elements` (118 éléments, PubChem, version 2026-11-14) ; `nexus-lab.molecules.initial-library` (30 composés, PubChem, version 2026-11-14).
 - Provenance : chaque jeu porte `source` (fournisseur, URL, licence, date) ; chaque fiche molécule porte `provenance[]` ; les manifestes (`scientific-data/manifests/`) ajoutent transformations, état de vérification (`automated-checks`), politique de débit PubChem et empreintes SHA-256 (test `datasets.test.ts`).
 - Politique PubChem : récupération **à la construction uniquement**, séquentielle, ≤ 5 requêtes/s ; aucune requête pendant la navigation dans cette version ; la recherche en ligne optionnelle (phase 2) passera par un `ScientificDataProvider` avec cache daté.
-- Statuts de valeur : PubChem → `database` ; géométrie 3D PubChem → `computed` ; modèle de Bohr → `illustrative` ; valeur absente → `unknown` (« donnée indisponible »).
+- Statuts de valeur : PubChem → `database` ; géométrie 3D PubChem → `computed` ; géométries expérimentales (re NIST, a COD) → `measured`, ce qui en est déduit (structures construites de H₂/NaCl, a/2, longueur de liaison affichée, mesures interactives) → `computed` ; rayons ioniques Shannon → `database` ; modèle de Bohr → `illustrative` ; valeur absente → `unknown` (« donnée indisponible »).
 
 ## 7. Modules (§3.3, §5)
 
@@ -101,7 +101,8 @@ Registre `apps/web/src/app/modules.ts` ; statut effectif résolu à l'exécution
 
 ## 8. Performance (§12)
 
-- Profils Essentiel / Standard / Avancé : détection (`capabilities.ts`), recommandation déterministe, choix manuel persistant. Effets implémentés : vue 3D jamais automatique ; anticrénelage 3D désactivé en Essentiel (ADR-0006).
+- Profils Essentiel / Standard / Avancé : détection (`capabilities.ts`), recommandation déterministe, choix manuel persistant. Effets implémentés (`PROFILE_EFFECTS`) : Essentiel → fiche ouverte en 2D (3D à la demande), sans anticrénelage ni effets 3D ; Standard/Avancé → 3D automatique, anticrénelage, occlusion ambiante + contours (ADR-0006 mis à jour, ADR-0007).
+- Visualiseur 3D : un seul rendu coûteux au chargement (vue « maison » calculée avant les styles ; observateurs de taille de 3Dmol.js remplacés par un observateur gardé) ; mesuré en WebGL logiciel (Chromium sans écran, 2 cœurs) : ≈ 2 s par fiche avec effets, ≈ 0,5 s sans ; tas JS stable (32 Mo) sur 12 fiches successives ; 30/30 fiches rendues en 3D sans erreur console (sondage automatisé, non versionné).
 - Budget : chunk React 256 Ko (81 Ko gzip) ; 3Dmol 574 Ko (164 Ko gzip) différé ; précache ≈ 1,78 Mo (86 entrées). Aucune mesure sur appareil réel n'est disponible : **les indicateurs §19 (temps de démarrage, fluidité ARMv7) ne sont pas mesurés**.
 
 ## 9. Sécurité (§10)

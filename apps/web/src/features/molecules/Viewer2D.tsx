@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useDict } from "@/i18n";
 import { parseSdf, type SdfMolecule } from "@/scientific/sdf";
 import { Notice } from "@/components/ui";
+import { elementColor } from "@/scientific/elementColors";
 
 /**
  * Rendu 2D (SVG) d'une structure à partir des coordonnées de dessin d'un SDF 2D.
@@ -10,25 +11,6 @@ import { Notice } from "@/components/ui";
  * - Carbones : sommets implicites, sauf s'ils n'ont aucun voisin visible (CH₄).
  * Aucune géométrie n'est calculée ici : les coordonnées viennent de la source.
  */
-
-const COLORS: Record<string, string> = {
-  C: "#dff1ff",
-  H: "#dff1ff",
-  O: "#ff6b86",
-  N: "#7fb8ff",
-  S: "#ffe66d",
-  P: "#ffb454",
-  F: "#9cff9c",
-  Cl: "#5dffa0",
-  Br: "#d08a5a",
-  I: "#c88cff",
-  Na: "#c7a4ff",
-  K: "#c7a4ff",
-  Mg: "#8ef0d0",
-  Ca: "#8ef0d0",
-  Fe: "#ff9f6b",
-  Zn: "#a9b8c8",
-};
 
 interface VisibleAtom {
   index: number;
@@ -148,7 +130,7 @@ export function Viewer2D({ sdf, height = 320 }: { sdf: string; height?: number }
       </g>
       <g fontFamily="var(--fb)" fontWeight={600} fontSize={15} textAnchor="middle">
         {atoms.filter(showLabel).map((a) => {
-          const color = COLORS[a.symbol] ?? "#dff1ff";
+          const color = elementColor(a.symbol);
           const label = a.symbol;
           const h = a.hCount > 0 ? `H${a.hCount > 1 ? toSub(a.hCount) : ""}` : "";
           const ch = a.charge !== 0 ? (Math.abs(a.charge) > 1 ? `${Math.abs(a.charge)}` : "") + (a.charge > 0 ? "+" : "−") : "";

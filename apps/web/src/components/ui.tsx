@@ -35,8 +35,12 @@ export function Panel({
 }
 
 /* ---------- Badge ---------- */
-export function Badge({ tone = "", children }: { tone?: "" | "cy" | "am" | "ok" | "mg" | "vio"; children: ReactNode }) {
-  return <span className={`badge ${tone ? `badge--${tone}` : ""}`}>{children}</span>;
+export function Badge({ tone = "", title, children }: { tone?: "" | "cy" | "am" | "ok" | "mg" | "vio"; title?: string; children: ReactNode }) {
+  return (
+    <span className={`badge ${tone ? `badge--${tone}` : ""}`} title={title}>
+      {children}
+    </span>
+  );
 }
 
 /** Badge de statut de provenance — obligatoire sur toute valeur scientifique affichée. */

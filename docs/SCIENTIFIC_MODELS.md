@@ -1,4 +1,4 @@
-# SCIENTIFIC_MODELS — méthodes, hypothèses et limites (NEXUS LAB 0.2.0)
+# SCIENTIFIC_MODELS — méthodes, hypothèses et limites (NEXUS LAB 0.3.0)
 
 Chaque valeur affichée porte un **statut** :
 
@@ -61,8 +61,14 @@ Limites explicites (affichées sous le schéma) :
 ### 6.2 Vue 2D (statut `database` pour les coordonnées)
 `Viewer2D` projette les **coordonnées de dessin fournies par PubChem** : aucune géométrie n'est calculée. Conventions : hydrogènes portés par un carbone masqués, hydrogènes des hétéroatomes repliés dans l'étiquette (OH, NH₂), carbones implicites. Les liaisons sont dessinées selon l'ordre écrit dans le fichier (forme de Kekulé pour les aromatiques : alternance simple/double, pas de cercle aromatique).
 
-### 6.3 Vue 3D (statut `computed`, par PubChem)
-Le conformère 3D affiché est une **géométrie théorique calculée par PubChem** (pas une structure cristallographique ni spectroscopique). Quand PubChem n'en propose pas (sels ioniques, H₂…), la fiche l'indique et la 2D reste disponible. Rendu par 3Dmol.js ; styles boules-bâtons / espace rempli / filaire ; rayons et couleurs sont ceux de 3Dmol (conventions CPK), à visée visuelle.
+### 6.3 Vue 3D — trois origines de structure (`structures.sdf3dOrigin`, schéma 2)
+- **`pubchem-conformer`** (28 fiches, statut `computed`) : géométrie théorique **calculée par PubChem** (ni cristallographique ni spectroscopique).
+- **`nexus-diatomic-from-measured-re`** (H₂, statut `measured` pour re, `computed` pour la structure) : deux atomes placés sur l'axe x à ±re/2, re = 0,74144 Å (NIST Chemistry WebBook, « Constants of diatomic molecules », Huber & Herzberg 1979, état fondamental X ¹Σg⁺). Géométrie idéale à l'équilibre : pas de vibration, pas d'incertitude propagée.
+- **`nexus-unit-cell-from-measured-lattice`** (NaCl) : bloc 3×3×3 sites (27 ions : 14 Na⁺, 13 Cl⁻) de la structure halite, construit à partir de a = 5,6401 Å mesuré par diffraction (COD 9003308, Fm‑3m, 298,15 K, pression ambiante). Les 54 traits relient les premiers voisins Na⁺–Cl⁻ à a/2 = 2,82005 Å ; **ce ne sont pas des liaisons covalentes**. À l'état solide, NaCl n'existe pas sous forme de molécules : le bloc affiché est un extrait de réseau, pas une « molécule ». Rayons ioniques de Shannon (1976, coordinence VI : Na⁺ 1,02 Å, Cl⁻ 1,81 Å) pour le style « espace rempli ».
+
+Les structures construites sont générées par `scripts/build-3d-structures.mjs` (paramètres sourcés dans `scripts/experimental-geometries.json`), annoncées comme telles (badge, note, bloc « Géométrie expérimentale ») et tracées dans `provenance`. Quatre diatomiques (HCl, N₂, O₂, CO) gardent leur conformère PubChem et affichent, en regard, la distance internucléaire mesurée (NIST) et la longueur de liaison du conformère (statut `computed`).
+
+Rendu par 3Dmol.js (BSD‑3) : styles boules-bâtons / espace rempli / filaire ; rayons de van der Waals de 3Dmol.js, palette NEXUS LAB (`elementColors.ts`, dérivée des conventions CPK, contraste ≥ 3:1 vérifié par test, partagée avec la vue 2D). **Mesures interactives** : distance entre 2 atomes et angle entre 3 atomes, calculées sur les coordonnées affichées (`geometry3d.ts`) — elles portent donc le statut de la structure (calculée pour un conformère, idéale pour une structure construite) et ne sont pas des mesures expérimentales. Cadrage : facteur de zoom déterministe (`framing()`) corrigeant la demi-hauteur minimale de 5 Å imposée par 3Dmol.js. Effets visuels (occlusion ambiante, contours) purement esthétiques, sans signification physique.
 
 ### 6.4 Validation structurelle (`validator-v1`)
 `validateStructure` vérifie la cohérence du fichier : présence d'atomes, symboles connus, indices de liaison valides, pas d'auto-liaison ni de doublon, ordres de liaison reconnus, nombre de fragments connexes. **Aucune règle de valence, d'aromaticité ou de stéréochimie n'est appliquée** : `validateValence` et `analyzeStereo` renvoient « non pris en charge » (moteur chimio-informatique prévu en phase 2).
@@ -89,10 +95,11 @@ Les seuils ne sont pas des grandeurs scientifiques mais des conventions d'ingén
 - **Avancé** si WebGL2 présent, mémoire annoncée ≥ 8 Go et ≥ 8 cœurs annoncés ;
 - **Standard** sinon. Une information non exposée par le navigateur (`null`) ne pénalise pas l'appareil.
 
-Effets implémentés : vue 3D jamais chargée automatiquement (tous profils) ; anticrénelage 3D désactivé en Essentiel. Aucun autre effet n'est revendiqué.
+Effets implémentés (`PROFILE_EFFECTS`) : en profil **Essentiel**, la fiche molécule s'ouvre en 2D (3D disponible à la demande), sans anticrénelage ni effets (occlusion ambiante, contours) ; en Standard et Avancé, 3D automatique avec anticrénelage et effets. Aucun autre effet n'est revendiqué (ADR‑0006, ADR‑0007).
 
-## 9. Ce que NEXUS LAB 0.2.0 ne fait pas
+## 9. Ce que NEXUS LAB 0.3.0 ne fait pas
 
+- Pas de génération de conformères locale, pas de surfaces moléculaires, d'orbitales ni de trajectoires ; les mesures 3D ne sont pas des mesures expérimentales (voir §6.3).
 - Pas de prédiction de propriétés (solubilité, pKa, toxicité, réactivité), pas d'équilibrage d'équations, pas de thermodynamique, pas de cinétique, pas de simulation d'expérience, pas de données biologiques. Ces modules sont planifiés (`ROADMAP.md`) et seront documentés ici avec leurs modèles et versions le jour où ils existeront.
 - Aucune information opératoire (quantités, conditions, procédures) n'est — ni ne sera — fournie ; voir `SECURITY.md`.
 

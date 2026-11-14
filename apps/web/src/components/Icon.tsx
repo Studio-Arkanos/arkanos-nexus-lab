@@ -31,7 +31,16 @@ export type IconName =
   | "compare"
   | "folder"
   | "refresh"
-  | "menu";
+  | "menu"
+  | "expand"
+  | "compress"
+  | "ruler"
+  | "camera"
+  | "play"
+  | "pause"
+  | "target"
+  | "tag"
+  | "help";
 
 const paths: Record<IconName, string> = {
   home: "M3 11.5 12 4l9 7.5M5 10v10h5v-6h4v6h5V10",
@@ -65,6 +74,15 @@ const paths: Record<IconName, string> = {
   folder: "M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
   refresh: "M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4",
   menu: "M4 6h16M4 12h16M4 18h16",
+  expand: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+  compress: "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5",
+  ruler: "M3 17 17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2",
+  camera: "M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7",
+  play: "M7 5v14l11-7z",
+  pause: "M8 5v14M16 5v14",
+  target: "M12 12m-3.5 0a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M12 3v3M12 18v3M3 12h3M18 12h3",
+  tag: "M3 12V4h8l9 9-8 8-9-9M7 8h.01",
+  help: "M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5V14M12 17h.01",
 };
 
 export function Icon({ name, size = 20, ...rest }: { name: IconName; size?: number } & SVGProps<SVGSVGElement>) {

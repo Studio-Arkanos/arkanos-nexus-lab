@@ -98,10 +98,15 @@ function referenceCompoundsManifest() {
     .sort()
     .map((f) => join(recordsDir, f));
   let with3d = 0;
+  const constructed3d = [];
+  const withGeometry = [];
   const records = recordFiles.map((p) => {
     const r = readJson(p);
-    if (r.structures?.sdf3d) with3d += 1;
-    return { id: r.id, cid: r.cid, has3d: Boolean(r.structures?.sdf3d), retrievedAt: r.provenance?.retrievedAt ?? null, ...fileEntry(p) };
+    const origin = r.structures?.sdf3d ? (r.structures.sdf3dOrigin ?? "pubchem-conformer") : null;
+    if (origin === "pubchem-conformer") with3d += 1;
+    else if (origin) constructed3d.push({ id: r.id, origin });
+    if (r.geometry) withGeometry.push({ id: r.id, kind: r.geometry.kind, sourceId: r.geometry.sourceId });
+    return { id: r.id, cid: r.cid, has3d: Boolean(r.structures?.sdf3d), sdf3dOrigin: origin, retrievedAt: r.provenance?.retrievedAt ?? null, ...fileEntry(p) };
   });
   const byId = new Map(records.map((r) => [r.id, r]));
   for (const m of index.molecules) {
@@ -117,7 +122,9 @@ function referenceCompoundsManifest() {
     kind: "reference-compounds",
     recordCount: records.length,
     recordsWith3dConformer: with3d,
-    recordsWithout3dConformer: records.filter((r) => !r.has3d).map((r) => r.id),
+    recordsWithout3dConformer: records.filter((r) => r.sdf3dOrigin !== "pubchem-conformer").map((r) => r.id),
+    recordsWith3dConstructed: constructed3d,
+    recordsWithExperimentalGeometry: withGeometry,
     source: {
       provider: index.source.provider,
       documentationUrl: index.source.documentationUrl,
@@ -132,12 +139,14 @@ function referenceCompoundsManifest() {
     transformations: [
       "Sélection fermée de composés (liste LIBRARY de scripts/fetch-molecules.mjs), slugs, noms français et catégories : NEXUS LAB.",
       "Propriétés et structures : PubChem sans modification de valeur ; statut « database » ; conformères 3D marqués « computed » (géométrie calculée par PubChem).",
+      "Schéma 2 (scripts/build-3d-structures.mjs) : bloc `geometry` sourcé (re NIST WebBook pour 5 diatomiques ; paramètre de maille COD 9003308 pour NaCl) et structure 3D construite par NEXUS LAB uniquement pour les fiches sans conformère PubChem (origine explicite dans `structures.sdf3dOrigin`). Valeurs d'entrée : scripts/experimental-geometries.json (relevé manuel daté).",
     ],
     verification: {
       status: "automated-checks",
       checks: [
         "scripts/build-manifests.mjs : chaque entrée de l'index correspond à une fiche (identifiant et CID identiques)",
         "apps/web/src/scientific/sdf.test.ts et adapters.test.ts : SDF 2D de fiches de référence analysables (parser-v1), formules analysables (formula-v1)",
+        "apps/web/src/scientific/structures3d.test.ts : structures 3D construites analysables, distances conformes aux valeurs sources (re, a/2) à 1e-4 Å près, charges ioniques et comptage des sites",
       ],
       note: "Aucune revue scientifique humaine indépendante.",
     },

@@ -1,6 +1,6 @@
-# ARCHITECTURE — NEXUS LAB 0.2.0
+# ARCHITECTURE — NEXUS LAB 0.3.0
 
-Document de référence pour la structure du dépôt et les responsabilités de chaque partie. Les décisions structurantes sont consignées dans `docs/ADR/`. Le cahier des charges technique (v1.0) fixe la cible ; ce document décrit **ce qui existe réellement** à la version 0.2.0 et signale explicitement ce qui n'existe pas encore.
+Document de référence pour la structure du dépôt et les responsabilités de chaque partie. Les décisions structurantes sont consignées dans `docs/ADR/`. Le cahier des charges technique (v1.0) fixe la cible ; ce document décrit **ce qui existe réellement** à la version 0.3.0 et signale explicitement ce qui n'existe pas encore.
 
 ## 1. Principes (inchangés depuis 0.1.0, précisés par le cahier des charges §0.2)
 
@@ -10,9 +10,9 @@ Document de référence pour la structure du dépôt et les responsabilités de 
 4. **Provenance et traçabilité obligatoires** : chaque valeur affichée porte un statut `measured | database | computed | illustrative | unknown` ; chaque résultat de calcul porte ses métadonnées (moteur, version, niveau L0–L4, méthode, unités, hypothèses, limites, avertissements, empreinte SHA-256 de l'entrée, durée).
 5. **Statut des modules vérifié à l'exécution** : un module n'est affiché « disponible » que si ses moteurs répondent `isAvailable() === true` et que ses prérequis de plateforme sont présents (ADR-0004).
 6. **Modularité** : monorepo pnpm, paquets internes consommés en source, un module = un dossier `features/<module>/` + une entrée dans le registre des modules.
-7. **Chargement différé et appareils modestes** : chaque route et chaque fiche molécule est un chunk ; 3Dmol.js (≈ 574 Ko / 164 Ko gzip) n'est chargé qu'à la demande et seulement si WebGL est disponible ; profils de performance Essentiel / Standard / Avancé (ADR-0006).
+7. **Chargement différé et appareils modestes** : chaque route et chaque fiche molécule est un chunk ; 3Dmol.js (≈ 574 Ko / 164 Ko gzip) n'est chargé qu'à la demande, après un sondage WebGL non destructif ; profils de performance Essentiel / Standard / Avancé (ADR-0006, ADR-0007).
 
-## 2. Arborescence réelle (0.2.0)
+## 2. Arborescence réelle (0.3.0)
 
 ```
 nexus-lab/
@@ -22,7 +22,7 @@ nexus-lab/
 ├── .npmrc                       # engine-strict, save-exact
 ├── tsconfig.base.json           # strict, ES2022, DOM + WebWorker, résolution bundler
 ├── apps/
-│   └── web/                     # application Web + PWA (@nexus-lab/web 0.2.0) — seule application existante
+│   └── web/                     # application Web + PWA (@nexus-lab/web 0.3.0) — seule application existante
 │       ├── index.html, public/  # coque HTML, favicon, icônes PWA
 │       ├── vite.config.ts       # alias @ → src, @data → ../../scientific-data ; VitePWA ; __APP_VERSION__
 │       ├── vitest.config.ts     # happy-dom, fake-indexeddb, doublure virtual:pwa-register
@@ -62,7 +62,7 @@ src/
 │   └── CalculationMeta.tsx        # bloc « Méthode et limites » affiché sous chaque résultat de moteur
 ├── features/
 │   ├── atoms/                     # PeriodicTablePage (vue auto grille/liste), ElementDetailPage, ElementComparePage, BohrModel, compareStore
-│   ├── molecules/                 # MoleculeLibraryPage, MoleculeDetailPage, Viewer2D (SVG), Viewer3D (3Dmol lazy, anticrénelage selon profil),
+│   ├── molecules/                 # MoleculeLibraryPage, MoleculeDetailPage, Viewer2D (SVG), Viewer3D (état d'interface) + viewer3d/engine3dmol.ts (adaptateur 3Dmol.js : chargement, styles, mesures, cadrage, export, libération),
 │   │                              # MolarMassCalculator (via moteur nexus-mass)
 │   ├── projects/                  # ProjectsPage, ProjectDetailPage (autosave 900 ms), AddToProjectButton
 │   ├── library/, home/, settings/ # bibliothèque ; tableau de bord (statuts de modules vérifiés) ; paramètres (profil, capacités, modules & moteurs)

@@ -36,11 +36,11 @@ describe("manifestes des jeux de données (cahier des charges §9.4, §14)", () 
     }
   });
 
-  it("les fiches sans conformère 3D sont celles annoncées", () => {
-    const without3d = moleculeRepository
-      .all()
-      .filter((m) => !m.has3d)
-      .map((m) => m.id);
-    expect(without3d.sort()).toEqual([...compoundsManifest.recordsWithout3dConformer].sort());
+  it("les fiches sans conformère 3D PubChem sont celles annoncées, et toutes ont une structure 3D (construite au besoin)", () => {
+    const all = moleculeRepository.all();
+    const withoutConformer = all.filter((m) => (m.sdf3dOrigin ?? "pubchem-conformer") !== "pubchem-conformer").map((m) => m.id);
+    expect(withoutConformer.sort()).toEqual([...compoundsManifest.recordsWithout3dConformer].sort());
+    expect(all.every((m) => m.has3d)).toBe(true);
+    expect(all.filter((m) => m.sdf3dOrigin === "pubchem-conformer").length).toBe(compoundsManifest.recordsWith3dConformer);
   });
 });
