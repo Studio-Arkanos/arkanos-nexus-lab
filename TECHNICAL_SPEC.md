@@ -102,7 +102,7 @@ Registre `apps/web/src/app/modules.ts` ; statut effectif résolu à l'exécution
 ## 8. Performance (§12)
 
 - Profils Essentiel / Standard / Avancé : détection (`capabilities.ts`), recommandation déterministe, choix manuel persistant. Effets implémentés : vue 3D jamais automatique ; anticrénelage 3D désactivé en Essentiel (ADR-0006).
-- Budget : chunk React 256 Ko (81 Ko gzip) ; 3Dmol 574 Ko (164 Ko gzip) différé ; précache ≈ 1,76 Mo. Aucune mesure sur appareil réel n'est disponible : **les indicateurs §19 (temps de démarrage, fluidité ARMv7) ne sont pas mesurés**.
+- Budget : chunk React 256 Ko (81 Ko gzip) ; 3Dmol 574 Ko (164 Ko gzip) différé ; précache ≈ 1,78 Mo (86 entrées). Aucune mesure sur appareil réel n'est disponible : **les indicateurs §19 (temps de démarrage, fluidité ARMv7) ne sont pas mesurés**.
 
 ## 9. Sécurité (§10)
 

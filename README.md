@@ -17,7 +17,7 @@ Version actuelle : **0.2.0 — monorepo, contrats de calcul, registre de modules
 | Projets | ✅ opérationnel | Création, édition avec sauvegarde automatique, ajout d'éléments/molécules, notes, archivage, duplication, export JSON/Markdown, import validé, persistance IndexedDB |
 | Bibliothèque / Base de recherche | ✅ opérationnel | Provenance des jeux de données embarqués, références, historique de consultation |
 | Paramètres | ✅ opérationnel | Taille du texte, animations réduites, vue par défaut, style 3D, **profil de performance** (Automatique / Essentiel / Standard / Avancé) avec capacités détectées, **modules et moteurs** avec statut vérifié à l'exécution, stockage, diagnostic, confidentialité, suppression des données locales |
-| PWA / hors ligne | ✅ build de production | Installable, précache de l'application et des données (≈ 1,76 Mio), mise à jour sur demande — à vérifier dans un navigateur réel (§6) |
+| PWA / hors ligne | ✅ build de production | Installable, précache de l'application et des données (≈ 1,78 Mio), mise à jour sur demande — à vérifier dans un navigateur réel (§6) |
 | Simulations (réactions, labo virtuel) | 🕒 à venir (phase 3) | Page « À venir » sans fonction factice ; moteur `equation-balancer` enregistré comme **prévu** (indisponible) |
 | Matériaux, BioLab | 🕒 à venir (phase 4) | Pages « À venir » sans fonction factice |
 | Assistant | 🕒 à venir (phase 5) | Page « À venir » sans fonction factice |
@@ -67,7 +67,7 @@ pnpm -r test               # vitest : contrats (8) + application (89)
 pnpm build
 ```
 
-État au 2026-11-14 : `typecheck` sans erreur dans les 3 paquets ; **97 tests, 11 fichiers, tous passants** ; `build` réussi (83 entrées précachées, 1 758 Kio).
+État au 2026-11-14 : `typecheck` sans erreur dans les 3 paquets ; **97 tests, 11 fichiers, tous passants** ; `build` réussi (86 entrées précachées, 1 784 Kio).
 
 ## 5. Données scientifiques
 

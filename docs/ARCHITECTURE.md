@@ -102,7 +102,7 @@ scripts/build-manifests.mjs ─────────────────�
 ```
 
 - **Navigation** : `/`, `/elements`, `/elements/comparer`, `/elements/:z`, `/molecules`, `/molecules/:id`, `/bibliotheque`, `/projets`, `/projets/:id`, `/parametres`, `/simulations`, `/materiaux`, `/biolab`, `/assistant`, `*`.
-- **PWA** : `vite-plugin-pwa` (`generateSW`, `registerType: "prompt"`), précache de tous les assets du build (83 entrées ≈ 1,76 Mo), stratégie `NetworkFirst` réservée au domaine PubChem (non utilisée par l'interface dans cette version).
+- **PWA** : `vite-plugin-pwa` (`generateSW`, `registerType: "prompt"`), précache de tous les assets du build (86 entrées ≈ 1,78 Mo), stratégie `NetworkFirst` réservée au domaine PubChem (non utilisée par l'interface dans cette version).
 - **État** : React local + contextes (préférences, toasts). Sélection du comparateur en `sessionStorage`. Pas de store global (Zustand non introduit : aucun besoin démontré).
 
 ## 5. Moteurs et modules
