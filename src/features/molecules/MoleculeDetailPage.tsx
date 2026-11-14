@@ -1,0 +1,231 @@
+import { useEffect, useMemo, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { Icon } from "@/components/Icon";
+import { Badge, CopyButton, EmptyState, Formula, Loading, Notice, Panel, Prop, SourceList, StatusBadge } from "@/components/ui";
+import { fmtNumber, useDict } from "@/i18n";
+import { elementRepository } from "@/scientific/elementRepository";
+import { molarMass } from "@/scientific/mass";
+import { moleculeRepository } from "@/scientific/moleculeRepository";
+import { bondOrderSummary, parseSdf } from "@/scientific/sdf";
+import type { MoleculeRecord } from "@/scientific/types";
+import { historyStore } from "@/storage/history";
+import { AddToProjectButton } from "@/features/projects/AddToProjectButton";
+import { Viewer2D } from "./Viewer2D";
+import { Viewer3D } from "./Viewer3D";
+import "./molecules.css";
+
+type LoadState = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; rec: MoleculeRecord };
+
+export default function MoleculeDetailPage() {
+  const d = useDict();
+  const { id = "" } = useParams();
+  const [state, setState] = useState<LoadState>({ kind: "loading" });
+  const [view, setView] = useState<"2d" | "3d">("2d");
+  const [unavailable3d, setUnavailable3d] = useState<null | "webgl" | "error">(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setState({ kind: "loading" });
+    setUnavailable3d(null);
+    moleculeRepository.record(id).then((r) => {
+      if (cancelled) return;
+      if (r.ok) {
+        setState({ kind: "ready", rec: r.value });
+        setView(r.value.structures.sdf3d ? "3d" : "2d");
+        void historyStore.record("molecule", r.value.id, r.value.nameFr);
+      } else setState({ kind: "error", message: r.error });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  const rec = state.kind === "ready" ? state.rec : null;
+  const parsed2d = useMemo(() => (rec?.structures.sdf2d ? parseSdf(rec.structures.sdf2d) : null), [rec]);
+  const localMass = useMemo(() => (rec?.formula ? molarMass(rec.formula, elementRepository.symbolMap()) : null), [rec]);
+
+  if (state.kind === "loading") {
+    return (
+      <div className="page">
+        <Loading />
+      </div>
+    );
+  }
+  if (state.kind === "error" || !rec) {
+    return (
+      <div className="page">
+        <EmptyState title={d.molecules.notFound}>
+          <p className="small mut">{state.kind === "error" ? state.message : ""}</p>
+          <Link to="/molecules" className="btn" style={{ marginTop: 10 }}>
+            {d.actions.back}
+          </Link>
+        </EmptyState>
+      </div>
+    );
+  }
+
+  const has3d = Boolean(rec.structures.sdf3d) && unavailable3d === null;
+  const bondSummary = parsed2d && parsed2d.ok ? bondOrderSummary(parsed2d.value) : null;
+  const show3d = view === "3d" && has3d;
+
+  return (
+    <div className="page">
+      <nav style={{ marginBottom: 12 }}>
+        <Link to="/molecules" className="btn btn--ghost btn--sm">
+          <Icon name="chevron-left" size={16} /> {d.molecules.title}
+        </Link>
+      </nav>
+
+      <Panel notch className="stack">
+        <div className="mol-hero">
+          <div>
+            <div className="kicker">{d.molecules.sheet}</div>
+            <h1 style={{ textTransform: "none", letterSpacing: "0.04em" }}>{rec.nameFr}</h1>
+            <p className="mut" style={{ margin: "2px 0 8px" }}>
+              {rec.title}
+              {rec.iupacName ? <> · {rec.iupacName}</> : null}
+            </p>
+            <div className="row">
+              <span className="mol-card__formula" style={{ fontSize: 22 }}>
+                <Formula value={rec.formula} />
+              </span>
+              <Badge>{d.molecules.categoryLabel[rec.category] ?? rec.category}</Badge>
+              <Badge tone="cy">CID {rec.cid}</Badge>
+            </div>
+          </div>
+          <div className="row">
+            <AddToProjectButton kind="molecule" refId={rec.id} label={rec.nameFr} />
+            <a className="btn" href={`https://pubchem.ncbi.nlm.nih.gov/compound/${rec.cid}`} target="_blank" rel="noopener noreferrer">
+              {d.molecules.pubchemLink} <Icon name="external" size={15} />
+            </a>
+          </div>
+        </div>
+      </Panel>
+
+      <div className="grid-2" style={{ marginTop: 14, alignItems: "start" }}>
+        <Panel
+          title={d.molecules.structure}
+          action={
+            <div className="seg" role="group" aria-label={d.molecules.structure}>
+              <button type="button" className={`seg__btn ${!show3d ? "seg__btn--on" : ""}`} aria-pressed={!show3d} onClick={() => setView("2d")}>
+                {d.actions.view2d}
+              </button>
+              <button type="button" className={`seg__btn ${show3d ? "seg__btn--on" : ""}`} aria-pressed={show3d} onClick={() => setView("3d")} disabled={!has3d} title={!has3d ? d.molecules.no3d : undefined}>
+                {d.actions.view3d}
+              </button>
+            </div>
+          }
+        >
+          <div className="stack">
+            {show3d && rec.structures.sdf3d ? (
+              <>
+                <Viewer3D
+                  sdf={rec.structures.sdf3d}
+                  onUnavailable={(reason) => {
+                    setUnavailable3d(reason);
+                    setView("2d");
+                  }}
+                />
+                <p className="mut small" style={{ margin: 0 }}>
+                  <StatusBadge status="computed" /> {d.molecules.view3dNote}
+                </p>
+              </>
+            ) : rec.structures.sdf2d ? (
+              <>
+                <Viewer2D sdf={rec.structures.sdf2d} />
+                <p className="mut small" style={{ margin: 0 }}>
+                  <StatusBadge status="database" /> {d.molecules.view2dNote}
+                </p>
+                {unavailable3d === "webgl" && <Notice kind="warn">{d.molecules.noWebGL}</Notice>}
+                {unavailable3d === "error" && <Notice kind="warn">{d.molecules.webglError}</Notice>}
+                {!rec.structures.sdf3d && <Notice kind="info">{d.molecules.no3d}</Notice>}
+              </>
+            ) : (
+              <Notice kind="warn">{d.status.noData}</Notice>
+            )}
+          </div>
+        </Panel>
+
+        <div className="stack">
+          <Panel title={d.molecules.identity}>
+            <div className="props">
+              <Prop label={d.molecules.nameFr} value={rec.nameFr} status="database" mono={false} note="Nom français fourni par NEXUS LAB." />
+              <Prop label={d.molecules.title_} value={rec.title} status="database" mono={false} />
+              <Prop label={d.molecules.iupac} value={rec.iupacName} status="database" mono={false} />
+              <Prop label={d.molecules.formula} value={<Formula value={rec.formula} />} status="database" />
+              <Prop label={d.molecules.molecularWeight} value={rec.molecularWeight !== null ? fmtNumber(rec.molecularWeight, 3) : null} unit="g/mol" status="database" />
+              <Prop
+                label={d.molecules.molarMassLocal}
+                value={localMass && localMass.ok ? fmtNumber(localMass.value.value, 3) : null}
+                unit="g/mol"
+                status="computed"
+                note={localMass && !localMass.ok ? localMass.error : d.molecules.molarMassLocalNote}
+              />
+              <Prop label={d.molecules.exactMass} value={rec.exactMass !== null ? fmtNumber(rec.exactMass, 5) : null} unit="u" status="database" />
+              <Prop label={d.molecules.monoisotopicMass} value={rec.monoisotopicMass !== null ? fmtNumber(rec.monoisotopicMass, 5) : null} unit="u" status="database" />
+              <Prop label={d.molecules.charge} value={rec.charge} status="database" />
+              <Prop label={d.molecules.atomCount} value={parsed2d && parsed2d.ok ? parsed2d.value.atoms.length : null} status="computed" note="Comptage NEXUS LAB sur la structure 2D PubChem (hydrogènes explicites inclus)." />
+              <Prop label={d.molecules.heavyAtomCount} value={rec.heavyAtomCount} status="database" />
+              <Prop label={d.molecules.bondCount} value={parsed2d && parsed2d.ok ? parsed2d.value.bonds.length : null} status="computed" />
+              <Prop
+                label={d.molecules.bondTypes}
+                value={
+                  bondSummary
+                    ? Object.entries(bondSummary)
+                        .map(([o, n]) => `${n} ${d.molecules.bondLabel[Number(o)] ?? `ordre ${o}`}${n > 1 ? "s" : ""}`)
+                        .join(", ")
+                    : null
+                }
+                status="computed"
+                mono={false}
+                note="Ordres de liaison tels qu'écrits dans le SDF PubChem (forme de Kekulé)."
+              />
+              <Prop label={d.molecules.stereo} value={null} status="unknown" note={d.molecules.stereoUnavailable} />
+            </div>
+          </Panel>
+
+          <Panel title={d.molecules.identifiers}>
+            {(
+              [
+                ["smiles", rec.smiles],
+                ["inchi", rec.inchi],
+                ["inchikey", rec.inchikey],
+              ] as const
+            ).map(([k, v]) => (
+              <div className="ident" key={k}>
+                <span className="ident__label">{d.molecules[k]}</span>
+                <span className={`ident__value ${v ? "" : "prop__value--na"}`}>{v ?? d.status.noData}</span>
+                {v ? <CopyButton text={v} label={d.molecules[k]} /> : <span />}
+              </div>
+            ))}
+            <div className="ident">
+              <span className="ident__label">{d.molecules.cid}</span>
+              <span className="ident__value">{rec.cid}</span>
+              <CopyButton text={String(rec.cid)} label="CID" />
+            </div>
+          </Panel>
+
+          <Panel title={d.molecules.computedProps}>
+            <div className="props">
+              <Prop label={d.molecules.xlogp} value={rec.xlogp} status="database" />
+              <Prop label={d.molecules.tpsa} value={rec.tpsa} unit="Å²" status="database" />
+              <Prop label={d.molecules.hbd} value={rec.hBondDonorCount} status="database" />
+              <Prop label={d.molecules.hba} value={rec.hBondAcceptorCount} status="database" />
+              <Prop label={d.molecules.rotatable} value={rec.rotatableBondCount} status="database" />
+            </div>
+            <p className="mut small" style={{ marginTop: 8 }}>
+              Valeurs calculées par PubChem (statut « base de données » : non mesurées, non recalculées par NEXUS LAB).
+            </p>
+          </Panel>
+        </div>
+      </div>
+
+      <div style={{ marginTop: 14 }}>
+        <Panel title={d.provenance.source} className="stack">
+          <SourceList sources={rec.provenance} />
+          <Notice kind="info">{d.provenance.notValidation}</Notice>
+        </Panel>
+      </div>
+    </div>
+  );
+}

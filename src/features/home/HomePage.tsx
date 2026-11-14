@@ -1,0 +1,205 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { Icon, type IconName } from "@/components/Icon";
+import { Badge, Notice, Panel } from "@/components/ui";
+import { fmtBytes, fmtDate, useDict } from "@/i18n";
+import { useOnline } from "@/services/network";
+import type { HistoryEntry, Project } from "@/storage/db";
+import { historyStore } from "@/storage/history";
+import { projectStore } from "@/storage/projects";
+import { storageEstimate } from "@/storage/settings";
+import { usePreferences } from "@/app/PreferencesContext";
+import { usePwaStatus } from "@/app/pwa";
+import { NAV_ITEMS } from "@/app/AppShell";
+import { elementRepository } from "@/scientific/elementRepository";
+import { moleculeRepository } from "@/scientific/moleculeRepository";
+
+export default function HomePage() {
+  const d = useDict();
+  const online = useOnline();
+  const { prefs, update } = usePreferences();
+  const { offlineReady, needRefresh } = usePwaStatus();
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [recentMol, setRecentMol] = useState<HistoryEntry[]>([]);
+  const [recentEl, setRecentEl] = useState<HistoryEntry[]>([]);
+  const [storage, setStorage] = useState<{ usage: number; quota: number } | null | undefined>(undefined);
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState(prefs.welcomeName);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const [p, m, e, s] = await Promise.all([projectStore.list(), historyStore.recent("molecule", 5), historyStore.recent("element", 6), storageEstimate()]);
+      if (cancelled) return;
+      setProjects(p.slice(0, 5));
+      setRecentMol(m);
+      setRecentEl(e);
+      setStorage(s);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => setNameDraft(prefs.welcomeName), [prefs.welcomeName]);
+
+  const modules: Array<{ to: string; label: string; icon: IconName; available: boolean; detail: string }> = NAV_ITEMS.filter((n) => n.to !== "/" && n.to !== "/parametres").map((n) => ({
+    to: n.to,
+    label: d.nav[n.key],
+    icon: n.icon,
+    available: n.available,
+    detail:
+      n.key === "elements"
+        ? `${elementRepository.all().length} éléments`
+        : n.key === "molecules"
+          ? `${moleculeRepository.all().length} molécules · 2D/3D`
+          : n.key === "library"
+            ? "Données, projets, historique"
+            : d.status.comingSoon,
+  }));
+
+  return (
+    <div className="page">
+      <header className="page__head">
+        <div>
+          <div className="kicker">{d.app.tagline}</div>
+          {editingName ? (
+            <form
+              className="row"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void update({ welcomeName: nameDraft.trim().slice(0, 60) });
+                setEditingName(false);
+              }}
+            >
+              <label className="sr-only" htmlFor="welcome-name">
+                {d.home.welcomeEdit}
+              </label>
+              <input id="welcome-name" className="input" value={nameDraft} onChange={(e) => setNameDraft(e.target.value)} maxLength={60} autoFocus style={{ maxWidth: 260 }} />
+              <button type="submit" className="btn btn--primary btn--sm">
+                {d.actions.save}
+              </button>
+            </form>
+          ) : (
+            <h1 style={{ textTransform: "none", letterSpacing: "0.04em" }}>
+              {d.home.welcome}
+              {prefs.welcomeName ? `, ${prefs.welcomeName}` : ""}
+              <button type="button" className="btn btn--ghost btn--sm" onClick={() => setEditingName(true)} aria-label={d.home.welcomeEdit} style={{ marginLeft: 6, verticalAlign: "middle" }}>
+                <Icon name="settings" size={14} />
+              </button>
+            </h1>
+          )}
+          <p>{d.home.intro}</p>
+        </div>
+      </header>
+
+      <div className="row" style={{ marginBottom: 16 }}>
+        <Link to="/projets" className="btn btn--primary">
+          <Icon name="plus" size={16} /> {d.home.quickCreate}
+        </Link>
+        <Link to="/elements" className="btn">
+          <Icon name="atom" size={16} /> {d.home.quickElements}
+        </Link>
+        <span className="btn" aria-disabled="true" title={d.home.quickMoleculeHint}>
+          <Icon name="molecule" size={16} /> {d.home.quickMolecule} <Badge tone="am">{d.status.comingSoon}</Badge>
+        </span>
+      </div>
+
+      <div className="grid-2">
+        <Panel title={d.home.modules}>
+          <ul style={{ listStyle: "none", margin: 0, padding: 0 }} className="stack">
+            {modules.map((m) => (
+              <li key={m.to}>
+                <Link to={m.to} className="row between" style={{ color: "inherit", padding: "6px 0", borderBottom: "1px solid var(--line2)" }}>
+                  <span className="row">
+                    <Icon name={m.icon} size={18} style={{ color: m.available ? "var(--cy)" : "var(--mut)" }} />
+                    <strong>{m.label}</strong>
+                    <span className="mut small">{m.detail}</span>
+                  </span>
+                  {m.available ? <Badge tone="ok">{d.home.available}</Badge> : <Badge>{d.status.comingSoon}</Badge>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+
+        <div className="stack">
+          <Panel title={d.home.recentProjects} action={<Link to="/projets" className="small">{d.actions.open} →</Link>}>
+            {projects.length === 0 ? (
+              <p className="mut small" style={{ margin: 0 }}>{d.home.noProjects}</p>
+            ) : (
+              <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                {projects.map((p) => (
+                  <li key={p.id} className="row between" style={{ padding: "6px 0", borderBottom: "1px solid var(--line2)" }}>
+                    <Link to={`/projets/${p.id}`}>{p.title}</Link>
+                    <span className="mono mut small">{fmtDate(p.updatedAt)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+          <Panel title={d.home.recentMolecules}>
+            {recentMol.length === 0 ? (
+              <p className="mut small" style={{ margin: 0 }}>{d.home.noHistory}</p>
+            ) : (
+              <div className="chips">
+                {recentMol.map((h) => (
+                  <Link key={h.id} to={`/molecules/${h.ref}`} className="chip">
+                    {h.label}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </Panel>
+          <Panel title={d.home.recentElements}>
+            {recentEl.length === 0 ? (
+              <p className="mut small" style={{ margin: 0 }}>{d.home.noHistory}</p>
+            ) : (
+              <div className="chips">
+                {recentEl.map((h) => (
+                  <Link key={h.id} to={`/elements/${h.ref}`} className="chip">
+                    {h.label}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </Panel>
+        </div>
+
+        <Panel title={d.home.experiments}>
+          <p className="mut small" style={{ margin: 0 }}>{d.home.experimentsNone}</p>
+        </Panel>
+
+        <Panel title={`${d.home.storage} · ${d.home.connection} · ${d.home.updates}`}>
+          <div className="props">
+            <div className="prop">
+              <div className="prop__label">{d.home.storage}</div>
+              <div className="prop__value">
+                {storage === undefined ? d.status.loading : storage === null ? <span className="prop__value--na">{d.home.storageUnknown}</span> : `${fmtBytes(storage.usage)} ${d.home.storageUsed} / ${fmtBytes(storage.quota)}`}
+              </div>
+              <div />
+            </div>
+            <div className="prop">
+              <div className="prop__label">{d.home.connection}</div>
+              <div className="prop__value">{online ? d.status.online : `${d.status.offline} — ${d.status.offlineHint}`}</div>
+              <div>{online ? <Badge tone="ok">{d.status.online}</Badge> : <Badge tone="am">{d.status.offline}</Badge>}</div>
+            </div>
+            <div className="prop">
+              <div className="prop__label">{d.home.updates}</div>
+              <div className="prop__value" style={{ fontFamily: "var(--fb)" }}>
+                {needRefresh ? d.status.updateAvailable : offlineReady ? d.status.installed : d.home.noUpdate}
+              </div>
+              <div />
+            </div>
+          </div>
+        </Panel>
+      </div>
+
+      <div style={{ marginTop: 14 }}>
+        <Notice kind="info">
+          {d.provenance.externalData} : PubChem (NCBI/NLM). {d.provenance.notValidation}
+        </Notice>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,109 @@
+.mol-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+.mol-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 118px;
+  padding: 14px;
+  background: var(--pan);
+  border: 1px solid var(--line2);
+  border-radius: var(--radius);
+  color: var(--tx);
+  text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+.mol-card:hover,
+.mol-card:focus-visible {
+  border-color: var(--cy);
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+.mol-card__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: flex-start;
+}
+.mol-card__name {
+  font-weight: 600;
+  font-size: 1.05em;
+  line-height: 1.2;
+}
+.mol-card__formula {
+  font-family: var(--fm);
+  font-size: 18px;
+  color: var(--cy);
+}
+.mol-card__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---- Fiche ---- */
+.viewer2d {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+}
+.viewer3d-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  min-height: 260px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--line2);
+  background: var(--bg2);
+}
+.viewer3d {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+.viewer3d canvas {
+  outline: none;
+}
+.viewer3d__overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(10, 16, 31, 0.7);
+}
+.mol-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ident {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line2);
+}
+.ident__label {
+  grid-column: 1 / -1;
+  color: var(--mut);
+  font-size: 0.86em;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.ident__value {
+  font-family: var(--fm);
+  font-size: 0.9em;
+  word-break: break-all;
+}

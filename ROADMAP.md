@@ -1,0 +1,72 @@
+# ROADMAP — NEXUS LAB
+
+Les phases suivent le prompt maître Arkanos. Une fonction n'est déclarée « livrée » que lorsqu'elle est opérationnelle, testée et documentée.
+
+## Phase 0 — Audit et fondations ✅ (2026-11-14)
+
+- Audit environnement (Node 20.20.2, npm 10.8.2, Debian 13, 2 vCPU / ~2 Go, réseau PubChem OK), audit du dépôt (projet vierge, extrait de la charte visuelle ARKANOS.SYS).
+- Choix et vérification des dépendances (versions, licences, compatibilité Node 20), configuration Vite 8 + TypeScript strict + Vitest + PWA.
+- Scripts de données reproductibles, design tokens, i18n, types scientifiques, couche de stockage.
+
+## Phase 1 — MVP ✅ livré en 0.1.0 (ce dépôt)
+
+Critères d'acceptation (§20 du prompt maître) — état réel :
+
+| Critère | État | Preuve |
+|---|---|---|
+| Ouverture sur téléphone et ordinateur | ⚠️ à confirmer manuellement | mise en page responsive (barre inférieure < 900 px, latérale au-delà) ; non testée sur appareil physique dans cet environnement (aucun navigateur disponible) |
+| Adaptation aux tailles d'écran | ✅ code | grilles fluides, tableau périodique défilable horizontalement, vue liste mobile |
+| PWA installable | ⚠️ à confirmer manuellement | manifest + icônes + service worker générés au build (`dist/sw.js`, `manifest.webmanifest`) ; installation à vérifier dans Chrome/Edge/Safari |
+| 118 éléments affichés | ✅ testé | `pages.smoke.test.tsx` : 118 `gridcell` |
+| Recherche par nom et symbole | ✅ testé | `elements.test.ts` |
+| Fiche élémentaire sourcée | ✅ testé | source PubChem + date + statut par propriété |
+| Données indisponibles signalées | ✅ testé | `null` → « Donnée indisponible » |
+| Sélection d'une molécule de la bibliothèque | ✅ testé | 30 molécules, recherche locale |
+| Visualisation sans fausse représentation | ✅ | 2D depuis coordonnées PubChem, 3D marquée « conformère calculé » |
+| Vue de secours sans 3D | ✅ testé | repli 2D sans WebGL (happy-dom) et sans conformère (NaCl) |
+| Création et sauvegarde d'un projet local | ✅ testé | `projects.test.ts`, test de rendu |
+| Projets accessibles après rechargement | ✅ (IndexedDB) | persistance testée avec fake-indexeddb ; à confirmer en navigateur réel |
+| Fonctions en cache disponibles hors ligne | ⚠️ à confirmer manuellement | précache Workbox de 83 entrées ; test hors ligne à faire en navigateur |
+| Erreurs réseau / données gérées | ✅ | pages d'erreur explicites, `Result` partout, ErrorBoundary |
+| Boutons avec action réelle ou désactivés | ✅ testé | pages « À venir » sans bouton ; « Construire une molécule » marqué À venir |
+| Tests principaux passants | ✅ | 62 tests / 7 fichiers |
+| Limites scientifiques documentées | ✅ | SCIENTIFIC_MODELS.md |
+| Aucune procédure dangereuse | ✅ | SECURITY.md, liste fermée de molécules |
+
+Reste à faire pour clore formellement la phase 1 : vérification manuelle sur un téléphone et un ordinateur (installation, hors ligne, gestes 3D, lecteur d'écran) — voir CHANGELOG « Non vérifié ».
+
+## Phase 2 — Molecule Studio (prochaine)
+
+1. Intégration de **RDKit.js** (WASM, BSD-3) dans un Web Worker : SMILES/InChI → structure, génération de coordonnées 2D, validation de valence, stéréochimie de base. `MoleculeParser`/`MoleculeValidator` gardent leurs signatures ; les `unsupported` actuels deviennent des résultats.
+2. Éditeur moléculaire simple (atomes, liaisons, charges) sur mobile et desktop, avec validation en continu.
+3. Import de fichiers MOL/SDF/SMILES (validation stricte, taille bornée) ; export MOL/SVG/PNG.
+4. Recherche PubChem en ligne **optionnelle** (nom → CID → fiche), cache local daté, état hors ligne explicite, respect des quotas.
+5. Propriétés calculées localement supplémentaires (masse exacte, composition massique) avec versions de modèle.
+6. Guide de déploiement + en-têtes de sécurité (CSP) ; décision 3Dmol vs alternative selon la CSP.
+
+## Phase 3 — Reaction Engine et Virtual Lab
+
+- Équilibrage d'équations (méthode matricielle, conservation atomes/charges) ; distinction explicite « équation équilibrée ≠ réaction observée ».
+- Base de réactions pédagogiques **prédéfinies**, sourcées, sans conditions opératoires.
+- Laboratoire virtuel : scénarios abstraits (dissolution, changement d'état, mélange idéal) avec modèles versionnés et hypothèses affichées.
+
+## Phase 4 — Materials Explorer
+
+- Fiches de matériaux courants (métaux, polymères, céramiques, semi-conducteurs) sourcées ; structures cristallines simplifiées en 3D.
+
+## Phase 5 — BioLab (scénarios prédéfinis uniquement)
+
+- Visualisation de macromolécules publiques (PDB) via 3Dmol ; schémas pédagogiques (cellule, ADN) ; aucun protocole, aucune manipulation libre.
+
+## Phase 6 — Assistant
+
+- Assistant local, limité aux contenus et fonctions de l'application, qui cite ses sources et déclare ce qu'il ne sait pas ; aucune génération de procédure.
+
+## Phase 7 — Services optionnels
+
+- Backend FastAPI facultatif pour synchronisation chiffrée et partage de projets ; i18n anglaise ; tests de bout en bout (Playwright) et audit d'accessibilité outillé.
+
+## Transversal (chaque phase)
+
+- Mise à jour datée des jeux de données, CHANGELOG, tests, documentation des modèles.
+- Revue de sécurité du contenu (SECURITY.md §1) avant toute nouvelle donnée ou fonction.

@@ -1,0 +1,60 @@
+{
+ "schemaVersion": 1,
+ "id": "acide-acetique",
+ "cid": 176,
+ "nameFr": "Acide acétique (éthanoïque)",
+ "title": "Acetic Acid",
+ "iupacName": "acetic acid",
+ "category": "acide-carboxylique",
+ "formula": "C2H4O2",
+ "molecularWeight": 60.05,
+ "exactMass": 60.021129366,
+ "monoisotopicMass": 60.021129366,
+ "smiles": "CC(=O)O",
+ "connectivitySmiles": "CC(=O)O",
+ "inchi": "InChI=1S/C2H4O2/c1-2(3)4/h1H3,(H,3,4)",
+ "inchikey": "QTBSBXVTEAMEQO-UHFFFAOYSA-N",
+ "charge": 0,
+ "xlogp": -0.2,
+ "tpsa": 37.3,
+ "hBondDonorCount": 1,
+ "hBondAcceptorCount": 2,
+ "rotatableBondCount": 0,
+ "heavyAtomCount": 4,
+ "structures": {
+  "sdf2d": "176\n  -OEChem-11142609332D\n\n  8  7  0     0  0  0  0  0  0999 V2000\n    3.7321    0.7500    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n    2.8660   -0.7500    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n    2.0000    0.7500    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n    2.8660    0.2500    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n    2.3100    1.2869    0.0000 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.4631    1.0600    0.0000 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.6900    0.2131    0.0000 H   0  0  0  0  0  0  0  0  0  0  0  0\n    4.2690    0.4400    0.0000 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  4  1  0  0  0  0\n  1  8  1  0  0  0  0\n  2  4  2  0  0  0  0\n  3  4  1  0  0  0  0\n  3  5  1  0  0  0  0\n  3  6  1  0  0  0  0\n  3  7  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n176\n\n> <PUBCHEM_COMPOUND_CANONICALIZED>\n1\n\n> <PUBCHEM_CACTVS_COMPLEXITY>\n31\n\n> <PUBCHEM_CACTVS_HBOND_ACCEPTOR>\n2\n\n> <PUBCHEM_CACTVS_HBOND_DONOR>\n1\n\n> <PUBCHEM_CACTVS_ROTATABLE_BOND>\n0\n\n> <PUBCHEM_CACTVS_SUBSKEYS>\nAAADcYBAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGgAACAAAAACAgAACCAAAAgAIAACQCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==\n\n> <PUBCHEM_IUPAC_OPENEYE_NAME>\nacetic acid\n\n> <PUBCHEM_IUPAC_CAS_NAME>\nacetic acid\n\n> <PUBCHEM_IUPAC_NAME_MARKUP>\nacetic acid\n\n> <PUBCHEM_IUPAC_NAME>\nacetic acid\n\n> <PUBCHEM_IUPAC_SYSTEMATIC_NAME>\nethanoic acid\n\n> <PUBCHEM_IUPAC_TRADITIONAL_NAME>\nacetic acid\n\n> <PUBCHEM_IUPAC_INCHI>\nInChI=1S/C2H4O2/c1-2(3)4/h1H3,(H,3,4)\n\n> <PUBCHEM_IUPAC_INCHIKEY>\nQTBSBXVTEAMEQO-UHFFFAOYSA-N\n\n> <PUBCHEM_XLOGP3_AA>\n-0.2\n\n> <PUBCHEM_EXACT_MASS>\n60.021129366\n\n> <PUBCHEM_MOLECULAR_FORMULA>\nC2H4O2\n\n> <PUBCHEM_MOLECULAR_WEIGHT>\n60.05\n\n> <PUBCHEM_SMILES>\nCC(=O)O\n\n> <PUBCHEM_CONNECTIVITY_SMILES>\nCC(=O)O\n\n> <PUBCHEM_CACTVS_TPSA>\n37.3\n\n> <PUBCHEM_MONOISOTOPIC_WEIGHT>\n60.021129366\n\n> <PUBCHEM_TOTAL_CHARGE>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n4\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n-1\n\n> <PUBCHEM_COORDINATE_TYPE>\n1\n5\n255\n\n$$$$\n",
+  "sdf3d": "176\n  -OEChem-11142609333D\n\n  8  7  0     0  0  0  0  0  0999 V2000\n   -0.3035    1.2890   -0.0002 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.9800   -0.8878   -0.0002 O   0  0  0  0  0  0  0  0  0  0  0  0\n    1.3743   -0.3516   -0.0002 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.0907   -0.0496    0.0006 C   0  0  0  0  0  0  0  0  0  0  0  0\n    1.8368    0.0570   -0.9021 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.8400    0.0676    0.8952 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.5207   -1.4356    0.0064 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.2598    1.5081   -0.0008 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  4  1  0  0  0  0\n  1  8  1  0  0  0  0\n  2  4  2  0  0  0  0\n  3  4  1  0  0  0  0\n  3  5  1  0  0  0  0\n  3  6  1  0  0  0  0\n  3  7  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n176\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n5\n1 -0.65\n2 -0.57\n3 0.06\n4 0.66\n8 0.5\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n3\n1 1 acceptor\n1 2 acceptor\n3 1 2 4 anion\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n4\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000000B000000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n1.2463\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n15.279\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 9222965763108524674\n20096714 4 17761776156988475192\n21015797 1 9727630600825169738\n5943 1 8496689065323825414\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n70.58\n1.33\n1.11\n0.56\n0.54\n0.16\n0\n-0.15\n0\n-0.36\n0\n0.04\n-0.01\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n121.512\n\n> <PUBCHEM_SHAPE_VOLUME>\n47.7\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n\n$$$$\n"
+ },
+ "provenance": [
+  {
+   "id": "pubchem-cid-176-properties",
+   "provider": "PubChem (NCBI/NLM)",
+   "recordId": "CID 176",
+   "title": "PubChem Compound — propriétés calculées",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/compound/176",
+   "apiUrl": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/176/property/MolecularFormula,MolecularWeight,ExactMass,MonoisotopicMass,IUPACName,Title,SMILES,ConnectivitySMILES,InChI,InChIKey,Charge,XLogP,TPSA,HBondDonorCount,HBondAcceptorCount,RotatableBondCount,HeavyAtomCount/JSON",
+   "retrievedAt": "2026-11-14T14:33:33.415Z",
+   "license": "Domaine public — citation demandée",
+   "notes": "MolecularWeight, ExactMass, XLogP, TPSA, compteurs : valeurs calculées par PubChem (statut « base de données »)."
+  },
+  {
+   "id": "pubchem-cid-176-sdf2d",
+   "provider": "PubChem (NCBI/NLM)",
+   "recordId": "CID 176",
+   "title": "Structure 2D (SDF, coordonnées de dessin)",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/176/SDF",
+   "retrievedAt": "2026-11-14T14:33:33.415Z",
+   "license": "Domaine public — citation demandée"
+  },
+  {
+   "id": "pubchem-cid-176-sdf3d",
+   "provider": "PubChem (NCBI/NLM)",
+   "recordId": "CID 176",
+   "title": "Conformère 3D (SDF) — géométrie calculée par PubChem",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/176/SDF?record_type=3d",
+   "retrievedAt": "2026-11-14T14:33:33.415Z",
+   "license": "Domaine public — citation demandée",
+   "notes": "Conformère théorique généré par PubChem ; ce n'est pas une structure expérimentale."
+  }
+ ]
+}

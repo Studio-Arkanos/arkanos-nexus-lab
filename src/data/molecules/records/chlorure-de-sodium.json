@@ -1,0 +1,50 @@
+{
+ "schemaVersion": 1,
+ "id": "chlorure-de-sodium",
+ "cid": 5234,
+ "nameFr": "Chlorure de sodium",
+ "title": "Sodium Chloride",
+ "iupacName": "sodium chloride",
+ "category": "sel-ionique",
+ "formula": "ClNa",
+ "molecularWeight": 58.44,
+ "exactMass": 57.958622,
+ "monoisotopicMass": 57.958622,
+ "smiles": "[Na+].[Cl-]",
+ "connectivitySmiles": "[Na+].[Cl-]",
+ "inchi": "InChI=1S/ClH.Na/h1H;/q;+1/p-1",
+ "inchikey": "FAPWRFPIFSIZLT-UHFFFAOYSA-M",
+ "charge": 0,
+ "xlogp": null,
+ "tpsa": 0,
+ "hBondDonorCount": 0,
+ "hBondAcceptorCount": 1,
+ "rotatableBondCount": 0,
+ "heavyAtomCount": 2,
+ "structures": {
+  "sdf2d": "5234\n  -OEChem-11142609332D\n\n  2  0  0     0  0  0  0  0  0999 V2000\n    3.0000    0.0000    0.0000 Cl  0  5  0  0  0  0  0  0  0  0  0  0\n    2.0000    0.0000    0.0000 Na  0  3  0  0  0  0  0  0  0  0  0  0\nM  CHG  2   1  -1   2   1\nM  END\n> <PUBCHEM_COMPOUND_CID>\n5234\n\n> <PUBCHEM_COMPOUND_CANONICALIZED>\n1\n\n> <PUBCHEM_CACTVS_COMPLEXITY>\n2\n\n> <PUBCHEM_CACTVS_HBOND_ACCEPTOR>\n1\n\n> <PUBCHEM_CACTVS_HBOND_DONOR>\n0\n\n> <PUBCHEM_CACTVS_ROTATABLE_BOND>\n0\n\n> <PUBCHEM_CACTVS_SUBSKEYS>\nAAADcQAAACAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==\n\n> <PUBCHEM_IUPAC_OPENEYE_NAME>\nsodium chloride\n\n> <PUBCHEM_IUPAC_CAS_NAME>\nsodium chloride\n\n> <PUBCHEM_IUPAC_NAME_MARKUP>\nsodium chloride\n\n> <PUBCHEM_IUPAC_NAME>\nsodium chloride\n\n> <PUBCHEM_IUPAC_SYSTEMATIC_NAME>\nsodium chloride\n\n> <PUBCHEM_IUPAC_TRADITIONAL_NAME>\nsodium chloride\n\n> <PUBCHEM_IUPAC_INCHI>\nInChI=1S/ClH.Na/h1H;/q;+1/p-1\n\n> <PUBCHEM_IUPAC_INCHIKEY>\nFAPWRFPIFSIZLT-UHFFFAOYSA-M\n\n> <PUBCHEM_EXACT_MASS>\n57.9586220\n\n> <PUBCHEM_MOLECULAR_FORMULA>\nClNa\n\n> <PUBCHEM_MOLECULAR_WEIGHT>\n58.44\n\n> <PUBCHEM_SMILES>\n[Na+].[Cl-]\n\n> <PUBCHEM_CONNECTIVITY_SMILES>\n[Na+].[Cl-]\n\n> <PUBCHEM_CACTVS_TPSA>\n0\n\n> <PUBCHEM_MONOISOTOPIC_WEIGHT>\n57.9586220\n\n> <PUBCHEM_TOTAL_CHARGE>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n2\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n-1\n\n> <PUBCHEM_NONSTANDARDBOND>\n1  2  7\n\n> <PUBCHEM_COORDINATE_TYPE>\n1\n5\n255\n\n$$$$\n",
+  "sdf3d": null
+ },
+ "provenance": [
+  {
+   "id": "pubchem-cid-5234-properties",
+   "provider": "PubChem (NCBI/NLM)",
+   "recordId": "CID 5234",
+   "title": "PubChem Compound — propriétés calculées",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/compound/5234",
+   "apiUrl": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/5234/property/MolecularFormula,MolecularWeight,ExactMass,MonoisotopicMass,IUPACName,Title,SMILES,ConnectivitySMILES,InChI,InChIKey,Charge,XLogP,TPSA,HBondDonorCount,HBondAcceptorCount,RotatableBondCount,HeavyAtomCount/JSON",
+   "retrievedAt": "2026-11-14T14:33:14.427Z",
+   "license": "Domaine public — citation demandée",
+   "notes": "MolecularWeight, ExactMass, XLogP, TPSA, compteurs : valeurs calculées par PubChem (statut « base de données »)."
+  },
+  {
+   "id": "pubchem-cid-5234-sdf2d",
+   "provider": "PubChem (NCBI/NLM)",
+   "recordId": "CID 5234",
+   "title": "Structure 2D (SDF, coordonnées de dessin)",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/5234/SDF",
+   "retrievedAt": "2026-11-14T14:33:14.427Z",
+   "license": "Domaine public — citation demandée"
+  }
+ ]
+}

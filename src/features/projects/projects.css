@@ -1,0 +1,47 @@
+.proj-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.proj-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  background: var(--pan);
+  border: 1px solid var(--line2);
+  border-radius: var(--radius);
+  color: var(--tx);
+  text-decoration: none;
+  min-height: 96px;
+  transition: border-color 0.15s ease;
+}
+.proj-card:hover,
+.proj-card:focus-visible {
+  border-color: var(--cy);
+  text-decoration: none;
+}
+.item-list,
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.item-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line2);
+}
+.item-row:last-child {
+  border-bottom: none;
+}
+.log li {
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--line2);
+}

@@ -1,0 +1,201 @@
+/**
+ * Tests de rendu (« fumée ») des pages dans happy-dom :
+ * chaque page doit se monter sans erreur et afficher son contenu clé.
+ * WebGL n'existe pas dans cet environnement : le repli 2D doit s'afficher.
+ */
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { PreferencesProvider } from "@/app/PreferencesContext";
+import { ToastProvider } from "@/components/ui";
+import { fr } from "@/i18n/fr";
+import { projectStore } from "@/storage/projects";
+import HomePage from "@/features/home/HomePage";
+import PeriodicTablePage from "@/features/atoms/PeriodicTablePage";
+import ElementDetailPage from "@/features/atoms/ElementDetailPage";
+import ElementComparePage from "@/features/atoms/ElementComparePage";
+import MoleculeLibraryPage from "@/features/molecules/MoleculeLibraryPage";
+import MoleculeDetailPage from "@/features/molecules/MoleculeDetailPage";
+import ProjectsPage from "@/features/projects/ProjectsPage";
+import ProjectDetailPage from "@/features/projects/ProjectDetailPage";
+import LibraryPage from "@/features/library/LibraryPage";
+import SettingsPage from "@/features/settings/SettingsPage";
+import ComingSoonPage from "@/features/placeholders/ComingSoonPage";
+import NotFoundPage from "@/features/placeholders/NotFoundPage";
+
+declare global {
+  // eslint-disable-next-line no-var
+  var IS_REACT_ACT_ENVIRONMENT: boolean | undefined;
+}
+
+let root: Root | null = null;
+let container: HTMLElement | null = null;
+
+beforeAll(() => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+});
+
+afterEach(async () => {
+  if (root) {
+    const r = root;
+    await act(async () => r.unmount());
+  }
+  container?.remove();
+  root = null;
+  container = null;
+});
+
+async function render(path: string, routes: Array<{ path: string; element: React.ReactElement }>): Promise<HTMLElement> {
+  container = document.createElement("div");
+  document.body.appendChild(container);
+  root = createRoot(container);
+  const r = root;
+  await act(async () => {
+    r.render(
+      <PreferencesProvider>
+        <ToastProvider>
+          <MemoryRouter initialEntries={[path]}>
+            <Routes>
+              {routes.map((rt) => (
+                <Route key={rt.path} path={rt.path} element={rt.element} />
+              ))}
+            </Routes>
+          </MemoryRouter>
+        </ToastProvider>
+      </PreferencesProvider>,
+    );
+  });
+  // laisse les effets asynchrones (IndexedDB simulé, import dynamique des fiches) se terminer
+  for (let i = 0; i < 4; i++) {
+    await act(async () => {
+      await new Promise((res) => setTimeout(res, 25));
+    });
+  }
+  return container;
+}
+
+const text = (el: HTMLElement) => el.textContent ?? "";
+
+describe("rendu des pages (fumée)", () => {
+  it("accueil : modules et état du stockage", async () => {
+    const c = await render("/", [{ path: "/", element: <HomePage /> }]);
+    expect(text(c)).toContain(fr.home.welcome);
+    expect(text(c)).toContain(fr.home.modules);
+    expect(text(c)).toContain(fr.nav.elements);
+    // aucune fonction fictive : « Construire une molécule » est marquée « À venir »
+    expect(text(c)).toContain(fr.status.comingSoon);
+  });
+
+  it("tableau périodique : 118 éléments présents", async () => {
+    const c = await render("/elements", [{ path: "/elements", element: <PeriodicTablePage /> }]);
+    const t = text(c);
+    expect(t).toContain("Hydrogène");
+    expect(t).toContain("Oganesson");
+    expect(c.querySelectorAll("[role='gridcell']").length).toBe(118);
+  });
+
+  it("fiche élément : oxygène, statuts de provenance affichés", async () => {
+    const c = await render("/elements/8", [{ path: "/elements/:z", element: <ElementDetailPage /> }]);
+    const t = text(c);
+    expect(t).toContain("Oxygène");
+    expect(t).toContain(fr.elements.electronConfiguration);
+    expect(t).toContain(fr.provenance.database);
+    expect(t).toContain(fr.provenance.pedagogicalModel);
+  });
+
+  it("fiche élément inexistante : message explicite", async () => {
+    const c = await render("/elements/999", [{ path: "/elements/:z", element: <ElementDetailPage /> }]);
+    expect(text(c)).toContain(fr.elements.notFound);
+  });
+
+  it("comparateur vide : message explicite", async () => {
+    sessionStorage.clear();
+    const c = await render("/elements/comparer", [{ path: "/elements/comparer", element: <ElementComparePage /> }]);
+    expect(text(c)).toContain(fr.elements.compareEmpty);
+  });
+
+  it("bibliothèque moléculaire : 30 molécules listées", async () => {
+    const c = await render("/molecules", [{ path: "/molecules", element: <MoleculeLibraryPage /> }]);
+    const t = text(c);
+    expect(t).toContain("Eau");
+    expect(t).toContain("Caféine");
+    expect(c.querySelectorAll("a[href^='/molecules/']").length).toBe(30);
+  });
+
+  it("fiche molécule (eau) : repli 2D sans WebGL, identifiants et provenance", async () => {
+    const c = await render("/molecules/eau", [{ path: "/molecules/:id", element: <MoleculeDetailPage /> }]);
+    const t = text(c);
+    expect(t).toContain(fr.molecules.sheet);
+    expect(t).toContain("H2O");
+    expect(t).toContain("XLYOFNOQVPJJNP-UHFFFAOYSA-N"); // InChIKey de l'eau (PubChem CID 962)
+    expect(c.querySelector("svg.viewer2d")).not.toBeNull();
+    expect(t).toContain(fr.molecules.noWebGL);
+    expect(t).toContain("PubChem");
+  });
+
+  it("fiche molécule sans conformère 3D (NaCl) : notice « pas de 3D »", async () => {
+    const c = await render("/molecules/chlorure-de-sodium", [{ path: "/molecules/:id", element: <MoleculeDetailPage /> }]);
+    expect(text(c)).toContain(fr.molecules.no3d);
+  });
+
+  it("fiche molécule inconnue : message explicite", async () => {
+    const c = await render("/molecules/inconnue", [{ path: "/molecules/:id", element: <MoleculeDetailPage /> }]);
+    expect(text(c)).toContain(fr.molecules.notFound);
+  });
+
+  it("projets : liste vide puis projet créé visible, fiche projet éditable", async () => {
+    await projectStore.removeAll();
+    const c1 = await render("/projets", [{ path: "/projets", element: <ProjectsPage /> }]);
+    expect(text(c1)).toContain(fr.projects.noProjects);
+    await act(async () => {
+      root?.unmount();
+    });
+    root = null;
+
+    const r = await projectStore.create({ title: "Projet de test" });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const c2 = await render("/projets", [{ path: "/projets", element: <ProjectsPage /> }]);
+    expect(text(c2)).toContain("Projet de test");
+    await act(async () => {
+      root?.unmount();
+    });
+    root = null;
+
+    const c3 = await render(`/projets/${r.value.id}`, [{ path: "/projets/:id", element: <ProjectDetailPage /> }]);
+    expect((c3.querySelector("#pd-title") as HTMLInputElement).value).toBe("Projet de test");
+    expect(text(c3)).toContain(fr.projects.notes);
+    expect(text(c3)).toContain(fr.projects.exportJson);
+  });
+
+  it("bibliothèque : jeux de données et provenance", async () => {
+    const c = await render("/bibliotheque", [{ path: "/bibliotheque", element: <LibraryPage /> }]);
+    const t = text(c);
+    expect(t).toContain(fr.library.datasets);
+    expect(t).toContain("PubChem");
+    expect(t).toContain("118");
+  });
+
+  it("paramètres : accessibilité, confidentialité, anglais indisponible", async () => {
+    const c = await render("/parametres", [{ path: "/parametres", element: <SettingsPage /> }]);
+    const t = text(c);
+    expect(t).toContain(fr.settings.accessibility);
+    expect(t).toContain(fr.settings.privacy);
+    const en = c.querySelector("option[value='en']") as HTMLOptionElement;
+    expect(en.disabled).toBe(true);
+  });
+
+  it("modules à venir : avertissement et aucun bouton d'action factice", async () => {
+    const c = await render("/biolab", [{ path: "/biolab", element: <ComingSoonPage module="biolab" /> }]);
+    const t = text(c);
+    expect(t).toContain(fr.placeholders.biolab.title);
+    expect(t).toContain(fr.placeholders.disclaimer);
+    expect(c.querySelectorAll("button").length).toBe(0);
+  });
+
+  it("page introuvable", async () => {
+    const c = await render("/nimporte-quoi", [{ path: "*", element: <NotFoundPage /> }]);
+    expect(text(c)).toContain(fr.errors.notFound);
+  });
+});
