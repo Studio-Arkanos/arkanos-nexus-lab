@@ -58,7 +58,7 @@ export default function HomePage() {
       n.key === "elements"
         ? `${elementRepository.all().length} éléments`
         : n.key === "molecules"
-          ? `${moleculeRepository.all().length} molécules · 2D/3D`
+          ? `${moleculeRepository.all().length} molécules · Atelier 2D/3D · RDKit`
           : n.key === "library"
             ? "Données, projets, historique"
             : d.status.comingSoon,
@@ -106,9 +106,9 @@ export default function HomePage() {
         <Link to="/elements" className="btn">
           <Icon name="atom" size={16} /> {d.home.quickElements}
         </Link>
-        <span className="btn" aria-disabled="true" title={d.home.quickMoleculeHint}>
-          <Icon name="molecule" size={16} /> {d.home.quickMolecule} <Badge tone="am">{d.status.comingSoon}</Badge>
-        </span>
+        <Link to="/molecules/atelier" className="btn" title={d.home.quickMoleculeHint}>
+          <Icon name="molecule" size={16} /> {d.home.quickMolecule}
+        </Link>
       </div>
 
       <div className="grid-2">

@@ -6,6 +6,37 @@ Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont 
 
 _Rien pour l'instant._
 
+## [0.5.0] — 2026-11-15 — Phase 2 Molecule Studio : RDKit.js en Web Worker, éditeur 2D, imports/exports, PubChem optionnel
+
+### Ajouté
+- **Paquets extraits du socle Phase 2** (ADR-0009) :
+  - `@nexus-lab/chemistry` (`0.1.0`) : analyse de formule (`formula-v1`), masse molaire & **composition massique (%)** (`mass-v1`, `mass-composition-v1`), couches électroniques, parseur + sérialiseur SDF/MOL V2000 (`serializeSdfV2000`), géométrie 3D et palette partagée `elementColors` (9 tests).
+  - `@nexus-lab/test-fixtures` (`0.1.0`) : jeux de référence sourcés PubChem / NIST / COD (masses molaires, masses exactes, MOL V3000, cas d'erreur structurels, géométries expérimentales) (2 tests).
+  - `@nexus-lab/data-sources` (`0.1.0`) : contrat `ScientificDataProvider`, cache en mémoire et **`PubChemDataProvider`** (pause ≥ 250 ms entre requêtes, timeout 9 s, `AbortSignal`, cache local daté 30 jours, mode hors ligne strict) (3 tests).
+  - `@nexus-lab/molecular-engine` (`0.1.0`) : moteur **`rdkit-js 1.0.0`** (niveau `L2`, adossé à `@rdkit/rdkit@2026.9.2` BSD-3-Clause), `nexus-mass 1.1.0` (pourcentages massiques), `nexus-structure-check 1.0.0` (`parser-v2`, `validator-v2`), exécuteurs Worker / direct avec annulation (`AbortSignal`) et adaptation du thème SVG (`themeRdkitSvgDark`) (5 tests).
+- **Web Worker RDKit.js + précache PWA** : `apps/web/src/scientific/rdkit.worker.ts` exécute RDKit WASM hors du fil principal (aucun code JS RDKit sur le thread UI navigateur) ; `RDKit_minimal.wasm` pré-caché dans Workbox (`maximumFileSizeToCacheInBytes: 10 Mio`).
+- **Molecule Studio (`/molecules/atelier`)** :
+  - **Éditeur moléculaire 2D interactif** (`MoleculeEditor.tsx`) utilisable au clavier, à la souris et au tactile (cibles ≥ 44 px) : atomes (accès rapide 10 éléments + liste des 118 éléments), liaisons (simple/double/triple/aromatique), charges formelles, sélection/déplacement, gomme, annuler/rétablir, alignement 2D CoordGen RDKit, modèles de départ (Éthanol, Benzène, Acide acétique, Acide (S)-lactique, Eau).
+  - **Analyse en continu** (L1 + L2 en Worker avec debounce et bouton d'annulation) : formule brute (notation de Hill), masse molaire conventionnelle, **masse exacte monoisotopique** (`CalcExactMolWt`), **composition massique (%)**, stéréochimie CIP `(R)/(S)` et `(E)/(Z)`, descripteurs 2D RDKit (TPSA, CLogP, HBD/HBA, liaisons rotatives, cycles, fraction sp³), identifiants canoniques (SMILES, InChI, InChIKey) et prévisualisation SVG sécurisée (`<img src="data:image/svg+xml;charset=utf-8,...">`, zéro `dangerouslySetInnerHTML`).
+  - **Import & Exports** : import texte ou fichier (`.mol`, `.sdf`, `.smi`, `.smiles`, ≤ 2 Mio) aux formats SMILES et MOL/SDF (V2000 et V3000) avec refus explicite d'InChI ; exports locaux **`.mol` (V2000)**, **`.svg`** et **`.png`** ; sauvegarde directe dans les notes d'un projet local.
+  - **Recherche PubChem en ligne optionnelle** : recherche manuelle par nom ou CID, respect du mode hors ligne, enregistrement dans IndexedDB `v3` (`pubchemCache`) avec date de récupération et chargement dans l'atelier.
+- **Documentation & déploiement** : [`docs/DEPLOYMENT_CSP.md`](docs/DEPLOYMENT_CSP.md) (politique CSP avec `'wasm-unsafe-eval'`, `worker-src 'self'`, `img-src 'self' data: blob:`, note explicite sur `3Dmol.js` et Nginx/statique) et **ADR-0009**.
+
+### Modifié
+- **`MolarMassCalculator`** : colonne `% massique` alimentée par `nexus-mass 1.1.0`.
+- **`MoleculeDetailPage`** : bouton « Ouvrir dans l'atelier », ligne « Composition massique (%) » calculée (`mass-composition-v1`), et stéréochimie CIP `(R)/(S)` / `(E)/(Z)` calculée en direct via `rdkit-js` (L2).
+- **`MoleculeLibraryPage`, `HomePage`, `LibraryPage`, `SettingsPage`, `app/modules.ts`** : activation de `/molecules/atelier`, `molecules` promu `2.0.0` (phase 2), `rdkit-js` vérifié opérationnel à l'exécution, licences RDKit MinimalLib affichées.
+- **IndexedDB `v3`** (`apps/web/src/storage/db.ts`) : ajout non destructif du store `pubchemCache` (`by-query`, `by-cachedAt`), migration testée.
+- **Versions** : racine (`nexus-lab`) et `@nexus-lab/web` → `0.5.0` ; nouveaux paquets `chemistry`, `data-sources`, `molecular-engine`, `test-fixtures` → `0.1.0`.
+
+### Limites explicites conservées
+- Entrée `InChI=...` non prise en charge (RDKit MinimalLib ne parse pas InChI ; sortie `InChI` / `InChIKey` produite) ; aucune génération locale de conformères 3D (ETKDG/MMFF absents de MinimalLib).
+
+### Vérifié dans cet environnement
+- `pnpm -r typecheck` : 8/8 paquets sans erreur.
+- `pnpm -r test` : **141/141** tests passants dans 20 fichiers (`simulation-contracts` 8, `one-id-client` 4, `chemistry` 9, `test-fixtures` 2, `data-sources` 3, `molecular-engine` 5, `web` 110).
+- `pnpm build` : succès (Vite 8.3.8, `PWA v2.0.0`, 90 entrées précachées / 9 251,72 KiB dont `RDKit_minimal.wasm` et `rdkit.worker`).
+
 ## [0.4.1] — 2026-11-15 — Dépôt GitHub, intégration continue et régularisation des ADR
 
 Lot de régularisation documentaire et d'intégration continue suite à la mise sur GitHub de l'historique complet `0.1.0 → 0.4.0` (PR #1 sur `main`, tags `v0.3.0` et `v0.4.0`). Aucun changement fonctionnel dans l'application.

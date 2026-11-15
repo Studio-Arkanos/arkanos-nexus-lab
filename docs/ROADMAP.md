@@ -49,16 +49,16 @@ Reste à faire pour clore formellement la phase 1 : vérification manuelle sur u
 - Schéma 2 des fiches : `sdf3dOrigin`, bloc `geometry` ; H₂ et NaCl construits à partir de mesures NIST / COD ; palette partagée 2D/3D ; 103 tests.
 - **Non fait, volontairement** : génération de conformères locale (OpenChemLib évalué puis retiré), surfaces/orbitales, recherche PubChem en ligne (toujours désactivée).
 
-## Phase 2 — Molecule Studio (en cours, P1)
+## Phase 2 — Molecule Studio ✅ livré en 0.5.0 (2026-11-15)
 
-0. Prérequis d'architecture : premier moteur coûteux ⇒ exécution en **Web Worker** (`EngineContext.signal`, statuts `pending/running/cancelled`), extraction de `packages/molecular-engine` et `packages/chemistry`, jeux de tests de référence (`packages/test-fixtures`) avec source, unité, arrondi.
-
-1. Intégration de **RDKit.js** (WASM, BSD-3) dans un Web Worker : SMILES/InChI → structure, génération de coordonnées 2D, validation de valence, stéréochimie de base. `MoleculeParser`/`MoleculeValidator` gardent leurs signatures ; les `unsupported` actuels deviennent des résultats.
-2. Éditeur moléculaire simple (atomes, liaisons, charges) sur mobile et desktop, avec validation en continu.
-3. Import de fichiers MOL/SDF/SMILES (validation stricte, taille bornée) ; export MOL/SVG/PNG.
-4. Recherche PubChem en ligne **optionnelle** (nom → CID → fiche), cache local daté, état hors ligne explicite, respect des quotas.
-5. Propriétés calculées localement supplémentaires (masse exacte, composition massique) avec versions de modèle.
-6. Guide de déploiement + en-têtes de sécurité (CSP) ; décision 3Dmol vs alternative selon la CSP.
+- ✅ **Architecture et extraction de paquets** : `@nexus-lab/chemistry`, `@nexus-lab/test-fixtures`, `@nexus-lab/data-sources`, `@nexus-lab/molecular-engine`, avec exécution asynchrone de **RDKit.js (`@rdkit/rdkit@2026.9.2`, BSD-3)** en **Web Worker** (`rdkit.worker.ts`) et prise en charge de `AbortSignal` (`pending / running / cancelled`), sans chargement JS RDKit sur le fil principal navigateur.
+- ✅ **Moteur `rdkit-js 1.0.0` (niveau L2)** : parsing SMILES et MOL/SDF (V2000 et V3000), validation chimique (valence, aromaticité, journaux RDKit), génération/alignement de coordonnées 2D (CoordGen), descripteurs 2D (TPSA, CLogP, HBD/HBA, rotatives, cycles, fraction sp³), stéréochimie CIP `(R)/(S)` et `(E)/(Z)`, masse exacte monoisotopique (`CalcExactMolWt`) et rendu vectoriel SVG adapté au thème sombre ; entrée `InChI=...` et conformères 3D ETKDG explicitement marqués `unsupported: true`.
+- ✅ **Éditeur moléculaire interactif (`/molecules/atelier`)** : ajout/édition d'atomes (10 éléments rapides + sélecteur des 118 éléments), liaisons (simple/double/triple/aromatique), charges formelles, sélection/déplacement, gomme, annuler/rétablir, modèles de départ et validation continue en arrière-plan.
+- ✅ **Imports / Exports & Projets** : import fichier ou texte SMILES / MOL / SDF (≤ 2 Mio, validation stricte) ; exports `.mol` (V2000), `.svg` et `.png` ; enregistrement de la fiche et du MOL V2000 dans les notes d'un projet local.
+- ✅ **Recherche PubChem en ligne optionnelle (`PubChemDataProvider`)** : recherche manuelle par nom ou CID, limite de débit (≥ 250 ms), cache local daté 30 jours dans IndexedDB `v3` (`pubchemCache`), mode hors ligne strict.
+- ✅ **Composition massique (`mass-composition-v1`, `nexus-mass 1.1.0`)** dans le calculateur, les fiches molécules et Molecule Studio ; stéréochimie CIP L2 affichée dans les fiches molécules.
+- ✅ **Guide de déploiement & CSP (`docs/DEPLOYMENT_CSP.md`)**, ADR-0009, **141 tests passants** (`typecheck` 8/8, PWA 90 entrées dont `RDKit_minimal.wasm` pré-caché).
+- **Non fait, volontairement** : génération locale de conformères 3D (absente de RDKit MinimalLib) et parsing `InChI=...` en entrée ; vérification visuelle en navigateur réel sur téléphone et ordinateur (même procédure §6 du README).
 
 ## Phase 3 — Reaction Engine et Virtual Lab (P2)
 

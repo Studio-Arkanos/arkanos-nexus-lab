@@ -16,6 +16,7 @@ import PeriodicTablePage from "@/features/atoms/PeriodicTablePage";
 import ElementDetailPage from "@/features/atoms/ElementDetailPage";
 import ElementComparePage from "@/features/atoms/ElementComparePage";
 import MoleculeLibraryPage from "@/features/molecules/MoleculeLibraryPage";
+import MoleculeStudioPage from "@/features/molecules/MoleculeStudioPage";
 import MoleculeDetailPage from "@/features/molecules/MoleculeDetailPage";
 import ProjectsPage from "@/features/projects/ProjectsPage";
 import ProjectDetailPage from "@/features/projects/ProjectDetailPage";
@@ -78,12 +79,13 @@ async function render(path: string, routes: Array<{ path: string; element: React
 const text = (el: HTMLElement) => el.textContent ?? "";
 
 describe("rendu des pages (fumée)", () => {
-  it("accueil : modules et état du stockage", async () => {
+  it("accueil : modules, atelier moléculaire actif et modules futurs annoncés « À venir »", async () => {
     const c = await render("/", [{ path: "/", element: <HomePage /> }]);
     expect(text(c)).toContain(fr.home.welcome);
     expect(text(c)).toContain(fr.home.modules);
     expect(text(c)).toContain(fr.nav.elements);
-    // aucune fonction fictive : « Construire une molécule » est marquée « À venir »
+    expect(c.querySelector("a[href='/molecules/atelier']")).not.toBeNull();
+    // les modules de phase 3+ restent marqués « À venir » sans bouton factice
     expect(text(c)).toContain(fr.status.comingSoon);
   });
 
@@ -120,7 +122,8 @@ describe("rendu des pages (fumée)", () => {
     const t = text(c);
     expect(t).toContain("Eau");
     expect(t).toContain("Caféine");
-    expect(c.querySelectorAll("a[href^='/molecules/']").length).toBe(30);
+    expect(c.querySelectorAll("a.mol-card[href^='/molecules/']").length).toBe(30);
+    expect(c.querySelector("a[href='/molecules/atelier']")).not.toBeNull();
   });
 
   it("fiche molécule (eau) : 2D par défaut sans WebGL, 3D à la demande avec repli explicite, identifiants et provenance", async () => {
@@ -128,8 +131,11 @@ describe("rendu des pages (fumée)", () => {
     const t = text(c);
     expect(t).toContain(fr.molecules.sheet);
     expect(t).toContain("H2O");
+    expect(t).toContain("11,19 %");
+    expect(t).toContain("88,81 %");
     expect(t).toContain("XLYOFNOQVPJJNP-UHFFFAOYSA-N"); // InChIKey de l'eau (PubChem CID 962)
     expect(t).toContain("PubChem");
+    expect(t).toContain(fr.molecules.stereoNone);
     // Environnement sans WebGL → profil Essentiel → la fiche s'ouvre en 2D, sans message d'erreur.
     expect(c.querySelector("svg.viewer2d")).not.toBeNull();
     expect(c.querySelector("[data-testid='viewer3d-fallback']")).toBeNull();
@@ -217,6 +223,8 @@ describe("rendu des pages (fumée)", () => {
     expect(t).toContain(fr.settings.modulesEngines);
     expect(t).toContain("nexus-mass");
     expect(t).toContain("rdkit-js");
+    expect(t).toContain(fr.settings.engineAvailable);
+    expect(t).toContain("equation-balancer");
     expect(t).toContain(fr.settings.engineUnavailable);
     expect(t).toContain(fr.settings.moduleStatus.planned);
   });
@@ -237,13 +245,59 @@ describe("rendu des pages (fumée)", () => {
     }
     const t = text(c);
     expect(t).toContain("18,015");
+    expect(t).toContain("88,81");
     expect(t).toContain(fr.calculation.show);
     const btn = Array.from(c.querySelectorAll("button")).find((b) => b.textContent === fr.calculation.show)!;
     await act(async () => btn.click());
     const t2 = text(c);
-    expect(t2).toContain("nexus-mass v1.0.0");
+    expect(t2).toContain("nexus-mass v1.1.0");
     expect(t2).toContain(fr.calculation.limitations);
     expect(t2).toContain("sha256");
+  });
+
+  it("atelier moléculaire : éditeur 2D, analyse RDKit L2 et onglets Import / PubChem", async () => {
+    const c = await render("/molecules/atelier", [{ path: "/molecules/atelier", element: <MoleculeStudioPage /> }]);
+    // Laisse le debounce (180ms) et le moteur RDKit.js exécuter l'analyse sur l'éthanol de départ
+    for (let i = 0; i < 8; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 45));
+      });
+    }
+    const t = text(c);
+    expect(t).toContain(fr.molecules.studio.title);
+    expect(t).toContain("C2H6O");
+    expect(t).toContain("LFQSCWFLJHTTHZ-UHFFFAOYSA-N"); // InChIKey de l'éthanol
+    expect(t).toContain(fr.molecules.studio.exportMol);
+    expect(t).toContain(fr.molecules.studio.exportSvg);
+    expect(t).toContain(fr.molecules.studio.exportPng);
+    expect(t).toContain(fr.molecules.studio.tabImport);
+    expect(t).toContain(fr.molecules.studio.tabPubchem);
+
+    // Changement vers le modèle Acide (S)-lactique → vérifie la détection CIP (S)
+    const lacticBtn = Array.from(c.querySelectorAll("button")).find((b) => b.textContent === "Acide (S)-lactique")!;
+    expect(lacticBtn).toBeDefined();
+    await act(async () => lacticBtn.click());
+    for (let i = 0; i < 8; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 45));
+      });
+    }
+    const tLactic = text(c);
+    expect(tLactic).toContain("C3H6O3");
+    expect(tLactic).toContain("(S)");
+
+    // Onglet Import → vérifie le refus explicite d'une entrée InChI
+    const importTab = Array.from(c.querySelectorAll("button")).find((b) => b.textContent === fr.molecules.studio.tabImport)!;
+    await act(async () => importTab.click());
+    const ta = c.querySelector("#imp-text") as HTMLTextAreaElement;
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+      setter.call(ta, "InChI=1S/H2O/h1H2");
+      ta.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const impBtn = Array.from(c.querySelectorAll("button")).find((b) => b.textContent?.includes(fr.molecules.studio.importApply))!;
+    await act(async () => impBtn.click());
+    expect(text(c)).toContain("InChI non prise en charge");
   });
 
   it("modules à venir : avertissement et aucun bouton d'action factice", async () => {

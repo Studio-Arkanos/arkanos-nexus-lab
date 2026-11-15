@@ -25,7 +25,7 @@ describe("MoleculeParser", () => {
     expect(r.ok).toBe(true);
     if (r.ok) expect(r.value.atoms.length).toBe(3);
   });
-  it("refuse explicitement SMILES / InChI / V3000 (non pris en charge, pas d'estimation)", () => {
+  it("parseur synchrone L1 : refuse explicitement SMILES / InChI / V3000 (pris en charge en L2 par rdkit-js pour SMILES/V3000)", () => {
     const smiles = parseMolecule("CCO", "smiles");
     expect(smiles.ok).toBe(false);
     if (!smiles.ok) expect(smiles.unsupported).toBe(true);

@@ -12,3 +12,4 @@ Format : *Contexte → Décision → Conséquences*. Une ADR n'est jamais modifi
 | [0006](0006-profils-de-performance.md) | Profils de performance Essentiel / Standard / Avancé et dégradation gracieuse | acceptée (point 3 remplacé par [ADR-0007](0007-visualiseur-3d.md)) | 2026-11-14 |
 | [0007](0007-visualiseur-3d.md) | Visualiseur 3D : adaptateur 3Dmol.js, structures construites à partir de mesures, repli 2D non permanent | acceptée | 2026-11-14 |
 | [0008](0008-gouvernance-adr-ci-et-versions-correctives.md) | Régularisation des ADR, intégration continue et versionnement des lots Drive | acceptée | 2026-11-15 |
+| [0009](0009-rdkit-web-worker-et-molecule-studio.md) | RDKit.js en Web Worker, extraction des paquets Phase 2 et Molecule Studio | acceptée | 2026-11-15 |

@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { RDKIT_ENGINE_ID, type RdkitAnalysisOutput, type RdkitEngineInput, type RdkitStereoAnalysis } from "@nexus-lab/molecular-engine";
 import { Icon } from "@/components/Icon";
 import { Badge, CopyButton, EmptyState, Formula, Loading, Notice, Panel, Prop, SourceList, StatusBadge } from "@/components/ui";
 import { fmtNumber, useDict } from "@/i18n";
 import { elementRepository } from "@/scientific/elementRepository";
+import { engineRegistry } from "@/scientific/engines/registry";
 import { molarMass } from "@/scientific/mass";
 import { moleculeRepository } from "@/scientific/moleculeRepository";
 import { bondOrderSummary, parseSdf } from "@/scientific/sdf";
@@ -47,6 +49,36 @@ export default function MoleculeDetailPage() {
   }, [id]);
 
   const rec = state.kind === "ready" ? state.rec : null;
+  const [stereoAnalysis, setStereoAnalysis] = useState<{ status: "loading" | "ready" | "unavailable"; stereo: RdkitStereoAnalysis | null }>({
+    status: "loading",
+    stereo: null,
+  });
+
+  useEffect(() => {
+    if (!rec) return;
+    const input = rec.smiles ? { text: rec.smiles, format: "smiles" as const } : rec.structures.sdf2d ? { text: rec.structures.sdf2d, format: "sdf" as const } : null;
+    if (!input) {
+      setStereoAnalysis({ status: "unavailable", stereo: null });
+      return;
+    }
+    const engine = engineRegistry.get<RdkitEngineInput, RdkitAnalysisOutput>(RDKIT_ENGINE_ID);
+    if (!engine) {
+      setStereoAnalysis({ status: "unavailable", stereo: null });
+      return;
+    }
+    const ctrl = new AbortController();
+    setStereoAnalysis({ status: "loading", stereo: null });
+    void engine.run(input, { signal: ctrl.signal }).then((res) => {
+      if (ctrl.signal.aborted) return;
+      if (res.ok && res.value.stereo) {
+        setStereoAnalysis({ status: "ready", stereo: res.value.stereo });
+      } else {
+        setStereoAnalysis({ status: "unavailable", stereo: null });
+      }
+    });
+    return () => ctrl.abort();
+  }, [rec]);
+
   const parsed2d = useMemo(() => (rec?.structures.sdf2d ? parseSdf(rec.structures.sdf2d) : null), [rec]);
   const parsed3d = useMemo(() => (rec?.structures.sdf3d ? parseSdf(rec.structures.sdf3d) : null), [rec]);
   const localMass = useMemo(() => (rec?.formula ? molarMass(rec.formula, elementRepository.symbolMap()) : null), [rec]);
@@ -115,6 +147,9 @@ export default function MoleculeDetailPage() {
             </div>
           </div>
           <div className="row">
+            <Link to={`/molecules/atelier?molecule=${rec.id}`} className="btn">
+              <Icon name="molecule" size={17} /> {d.molecules.openInStudio}
+            </Link>
             <AddToProjectButton kind="molecule" refId={rec.id} label={rec.nameFr} />
             <a className="btn" href={`https://pubchem.ncbi.nlm.nih.gov/compound/${rec.cid}`} target="_blank" rel="noopener noreferrer">
               {d.molecules.pubchemLink} <Icon name="external" size={15} />
@@ -178,6 +213,19 @@ export default function MoleculeDetailPage() {
                 status="computed"
                 note={localMass && !localMass.ok ? localMass.error : d.molecules.molarMassLocalNote}
               />
+              <Prop
+                label={d.molecules.massComposition}
+                value={
+                  localMass && localMass.ok
+                    ? localMass.value.contributions
+                        .map((c) => `${c.symbol} ${fmtNumber(c.massPercent, 2)} %`)
+                        .join(" · ")
+                    : null
+                }
+                status="computed"
+                mono={false}
+                note={d.molecules.massCompositionNote}
+              />
               <Prop label={d.molecules.exactMass} value={rec.exactMass !== null ? fmtNumber(rec.exactMass, 5) : null} unit="u" status="database" />
               <Prop label={d.molecules.monoisotopicMass} value={rec.monoisotopicMass !== null ? fmtNumber(rec.monoisotopicMass, 5) : null} unit="u" status="database" />
               <Prop label={d.molecules.charge} value={rec.charge} status="database" />
@@ -197,7 +245,22 @@ export default function MoleculeDetailPage() {
                 mono={false}
                 note="Ordres de liaison tels qu'écrits dans le SDF PubChem (forme de Kekulé)."
               />
-              <Prop label={d.molecules.stereo} value={null} status="unknown" note={d.molecules.stereoUnavailable} />
+              <Prop
+                label={d.molecules.stereo}
+                value={
+                  stereoAnalysis.status === "ready" && stereoAnalysis.stereo
+                    ? stereoAnalysis.stereo.chiralCenters.length === 0 && stereoAnalysis.stereo.bondStereo.length === 0
+                      ? d.molecules.stereoNone
+                      : [
+                          ...stereoAnalysis.stereo.chiralCenters.map((c) => `Atome #${c.atomIndex + 1} ${c.configuration}`),
+                          ...stereoAnalysis.stereo.bondStereo.map((b) => `Liaison ${b.atomA + 1}-${b.atomB + 1} ${b.configuration}`),
+                        ].join(" · ")
+                    : null
+                }
+                status={stereoAnalysis.status === "ready" ? "computed" : "unknown"}
+                mono={false}
+                note={stereoAnalysis.status === "ready" ? d.molecules.stereoNote : d.molecules.stereoUnavailable}
+              />
             </div>
           </Panel>
 

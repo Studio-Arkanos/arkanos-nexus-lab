@@ -1,0 +1,25 @@
+{
+  "name": "@nexus-lab/data-sources",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fournisseurs de données scientifiques externes (ScientificDataProvider) et client PubChem optionnel avec cache local daté et limitation de débit.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "dependencies": {
+    "@nexus-lab/domain": "workspace:*"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

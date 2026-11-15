@@ -2,16 +2,22 @@
  * Registre des moteurs de calcul de l'application (cahier des charges §3.3, §5.4, §6.2).
  *
  * Règle : un moteur n'apparaît « disponible » que si `isAvailable()` renvoie `true`
- * à l'exécution. Les moteurs prévus (RDKit.js, mécanique moléculaire, équilibrage)
- * sont enregistrés via `plannedEngine()` : ils répondent toujours « non pris en charge »
- * avec des métadonnées complètes, et ne sont jamais présentés comme opérationnels.
+ * à l'exécution. `rdkit-js` est désormais intégré en Web Worker WASM (L2) ;
+ * `equation-balancer` reste prévu (Phase 3) via `plannedEngine()`.
  */
+import {
+  createMassEngine,
+  createRdkitEngine,
+  createStructureEngine,
+  MASS_ENGINE_ID,
+  RDKIT_ENGINE_ID,
+  STRUCTURE_ENGINE_ID,
+} from "@nexus-lab/molecular-engine";
 import { EngineRegistry, plannedEngine } from "@nexus-lab/simulation-contracts";
 import { elementRepository } from "../elementRepository";
-import { createMassEngine, MASS_ENGINE_ID } from "./massEngine";
-import { createStructureEngine, STRUCTURE_ENGINE_ID } from "./structureEngine";
+import { rdkitRunner } from "../rdkitWorkerClient";
 
-export { MASS_ENGINE_ID, STRUCTURE_ENGINE_ID };
+export { MASS_ENGINE_ID, RDKIT_ENGINE_ID, STRUCTURE_ENGINE_ID, rdkitRunner };
 
 const datasetLabel = `${elementRepository.dataset.datasetId} récupéré le ${elementRepository.dataset.retrievedAt.slice(0, 10)}`;
 
@@ -19,15 +25,8 @@ export const engineRegistry = new EngineRegistry()
   .register(createMassEngine(elementRepository.symbolMap(), datasetLabel))
   .register(createStructureEngine(elementRepository.symbolMap()))
   .register(
-    plannedEngine({
-      id: "rdkit-js",
-      version: "0.0.0",
-      name: "RDKit.js (chimio-informatique, WebAssembly)",
-      modelLevel: "L2",
-      capabilities: ["smiles-parse", "valence-check", "stereo-perception", "descriptors-2d", "depiction-svg"],
-      reason: "Prévu en phase 2 : non intégré dans cette version. Aucune approximation n'est fournie à la place.",
-    }),
-    "Phase 2 — intégration dans un Web Worker, derrière les adaptateurs MoleculeParser/MoleculeValidator.",
+    createRdkitEngine(rdkitRunner, elementRepository.symbolMap(), datasetLabel),
+    "Exécuté en Web Worker WASM (SMILES, MOL V2000/V3000, coordonnées 2D, valence, stéréochimie CIP, masse exacte). Entrée InChI non prise en charge.",
   )
   .register(
     plannedEngine({
@@ -41,5 +40,5 @@ export const engineRegistry = new EngineRegistry()
     "Phase 3 — module Réactions.",
   );
 
-/** Identifiants des moteurs réellement exécutables dans cette version (liste fermée, vérifiée par les tests). */
-export const OPERATIONAL_ENGINE_IDS = [MASS_ENGINE_ID, STRUCTURE_ENGINE_ID] as const;
+/** Identifiants des moteurs opérationnels dans cette version. */
+export const OPERATIONAL_ENGINE_IDS = [MASS_ENGINE_ID, STRUCTURE_ENGINE_ID, RDKIT_ENGINE_ID] as const;

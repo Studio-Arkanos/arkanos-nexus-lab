@@ -1,6 +1,6 @@
-# ARCHITECTURE — NEXUS LAB 0.3.0
+# ARCHITECTURE — NEXUS LAB 0.5.0
 
-Document de référence pour la structure du dépôt et les responsabilités de chaque partie. Les décisions structurantes sont consignées dans `docs/ADR/`. Le cahier des charges technique (v1.0) fixe la cible ; ce document décrit **ce qui existe réellement** à la version 0.3.0 et signale explicitement ce qui n'existe pas encore.
+Document de référence pour la structure du dépôt et les responsabilités de chaque partie. Les décisions structurantes sont consignées dans `docs/ADR/`. Le cahier des charges technique (v1.0) fixe la cible ; ce document décrit **ce qui existe réellement** à la version 0.5.0 et signale explicitement ce qui n'existe pas encore.
 
 ## 1. Principes (inchangés depuis 0.1.0, précisés par le cahier des charges §0.2)
 
@@ -12,7 +12,7 @@ Document de référence pour la structure du dépôt et les responsabilités de 
 6. **Modularité** : monorepo pnpm, paquets internes consommés en source, un module = un dossier `features/<module>/` + une entrée dans le registre des modules.
 7. **Chargement différé et appareils modestes** : chaque route et chaque fiche molécule est un chunk ; 3Dmol.js (≈ 574 Ko / 164 Ko gzip) n'est chargé qu'à la demande, après un sondage WebGL non destructif ; profils de performance Essentiel / Standard / Avancé (ADR-0006, ADR-0007).
 
-## 2. Arborescence réelle (0.3.0)
+## 2. Arborescence réelle (0.5.0)
 
 ```
 nexus-lab/
@@ -22,26 +22,32 @@ nexus-lab/
 ├── .npmrc                       # engine-strict, save-exact
 ├── tsconfig.base.json           # strict, ES2022, DOM + WebWorker, résolution bundler
 ├── apps/
-│   └── web/                     # application Web + PWA (@nexus-lab/web 0.3.0) — seule application existante
+│   └── web/                     # application Web + PWA (@nexus-lab/web 0.5.0) — seule application existante
 │       ├── index.html, public/  # coque HTML, favicon, icônes PWA
-│       ├── vite.config.ts       # alias @ → src, @data → ../../scientific-data ; VitePWA ; __APP_VERSION__
+│       ├── vite.config.ts       # alias @ → src, @data → ../../scientific-data ; VitePWA (WASM pré-caché) ; worker ES ; __APP_VERSION__
 │       ├── vitest.config.ts     # happy-dom, fake-indexeddb, doublure virtual:pwa-register
 │       └── src/                 # voir §3
 ├── packages/
 │   ├── domain/                  # @nexus-lab/domain — types partagés (éléments, molécules, provenance, Result, ModuleManifest)
-│   └── simulation-contracts/    # @nexus-lab/simulation-contracts — niveaux L0–L4, CalculationMetadata, ScientificEngine,
-│                                #   EngineRegistry, plannedEngine, utilitaires d'empreinte (8 tests)
+│   ├── one-id-client/           # @nexus-lab/one-id-client — client Arkanos ONE ID sans dépendance (4 tests)
+│   ├── simulation-contracts/    # @nexus-lab/simulation-contracts — niveaux L0–L4, CalculationMetadata, ScientificEngine,
+│   │                            #   EngineRegistry, plannedEngine, utilitaires d'empreinte (8 tests)
+│   ├── chemistry/               # @nexus-lab/chemistry — formula-v1, mass-v1, mass-composition-v1, electrons, SDF V2000 (parse + serialize), geometry3d, elementColors (9 tests)
+│   ├── test-fixtures/           # @nexus-lab/test-fixtures — jeux de référence sourcés PubChem / NIST / COD (2 tests)
+│   ├── data-sources/            # @nexus-lab/data-sources — contrat ScientificDataProvider, PubChemDataProvider avec cache daté & quota (3 tests)
+│   └── molecular-engine/        # @nexus-lab/molecular-engine — rdkit-js 1.0.0 (L2), nexus-mass 1.1.0, nexus-structure-check 1.0.0, runner Worker/direct (5 tests)
 ├── scientific-data/
 │   ├── periodic-table/elements.json           # 118 éléments (PubChem, 2026-11-14)
 │   ├── reference-compounds/index.json         # index des 30 composés
 │   ├── reference-compounds/records/<slug>.json
 │   └── manifests/                             # générés par scripts/build-manifests.mjs (provenance, SHA-256, versions)
-├── scripts/                     # fetch-elements.mjs, fetch-molecules.mjs, build-manifests.mjs, make-icons.py, elements-fr.json
-├── docs/                        # ARCHITECTURE, SCIENTIFIC_MODELS, DATA_SOURCES, SECURITY, ROADMAP, ADR/
+├── scripts/                     # fetch-elements.mjs, fetch-molecules.mjs, build-3d-structures.mjs, build-manifests.mjs, make-icons.py, elements-fr.json
+├── supabase/                    # migrations et rollbacks SQL nexus_lab_*
+├── docs/                        # ARCHITECTURE, SCIENTIFIC_MODELS, DATA_SOURCES, SECURITY, DEPLOYMENT_CSP, ROADMAP, ADR/
 ├── README.md, TECHNICAL_SPEC.md, CONTRIBUTING.md, CHANGELOG.md, LICENSE
 ```
 
-**Non créés volontairement** (cible §3.2 du cahier des charges, voir ADR-0001 et ADR-0005) : `apps/android`, `apps/desktop`, `apps/api`, `packages/{ui, design-system, chemistry, molecular-engine, visualization, data-sources, storage, i18n, test-fixtures}`. Chaque dossier sera créé à la première extraction de code qui le justifie ; le code correspondant vit aujourd'hui dans `apps/web/src` (tableau de correspondance en §6).
+**Non créés volontairement** (cible §3.2 du cahier des charges, voir ADR-0001 et ADR-0005) : `apps/android`, `apps/desktop`, `apps/api`, `packages/{ui, design-system, visualization, storage, i18n}`. Chaque dossier sera créé à la première extraction qui le justifie (tableau de correspondance en §6).
 
 ## 3. Application Web (`apps/web/src`)
 
@@ -62,25 +68,30 @@ src/
 │   └── CalculationMeta.tsx        # bloc « Méthode et limites » affiché sous chaque résultat de moteur
 ├── features/
 │   ├── atoms/                     # PeriodicTablePage (vue auto grille/liste), ElementDetailPage, ElementComparePage, BohrModel, compareStore
-│   ├── molecules/                 # MoleculeLibraryPage, MoleculeDetailPage, Viewer2D (SVG), Viewer3D (état d'interface) + viewer3d/engine3dmol.ts (adaptateur 3Dmol.js : chargement, styles, mesures, cadrage, export, libération),
-│   │                              # MolarMassCalculator (via moteur nexus-mass)
+│   ├── molecules/                 # MoleculeLibraryPage, MoleculeStudioPage (/molecules/atelier) + MoleculeEditor (SVG interactif 2D),
+│   │                              # MoleculeDetailPage (stéréo L2 + composition massique), Viewer2D (SVG), Viewer3D + viewer3d/engine3dmol.ts,
+│   │                              # MolarMassCalculator (via nexus-mass 1.1.0 + % massique)
 │   ├── projects/                  # ProjectsPage, ProjectDetailPage (autosave 900 ms), AddToProjectButton
 │   ├── library/, home/, settings/ # bibliothèque ; tableau de bord (statuts de modules vérifiés) ; paramètres (profil, capacités, modules & moteurs)
 │   └── placeholders/              # ComingSoonPage (simulations, matériaux, biolab, assistant), NotFoundPage
 ├── i18n/                          # fr.ts (source de vérité des libellés), index.ts (useDict, fmtNumber, fmtDate, fmtBytes)
-├── scientific/                    # couche métier, sans React
+├── scientific/                    # couche métier adaptatrice (sans React), adossée aux paquets @nexus-lab/*
 │   ├── elementRepository.ts       # ElementRepository (lit @data/periodic-table/elements.json)
 │   ├── moleculeRepository.ts      # MoleculeRepository (index + import dynamique des fiches @data/reference-compounds/records/*.json)
-│   ├── formula.ts (formula-v1), mass.ts (mass-v1), sdf.ts, electrons.ts
-│   ├── moleculeParser.ts (parser-v1), moleculeValidator.ts (validator-v1), propertyCalculator.ts
+│   ├── {formula,mass,sdf,electrons,geometry3d,elementColors}.ts  # ré-exports de compatibilité vers @nexus-lab/chemistry
+│   ├── {moleculeParser,moleculeValidator}.ts                     # ré-exports vers @nexus-lab/molecular-engine
+│   ├── rdkit.worker.ts            # Web Worker module ES chargeant @rdkit/rdkit + RDKit_minimal.wasm (hors fil principal)
+│   ├── rdkitWorkerClient.ts       # Client Worker navigateur + repli import dynamique paresseux Node/tests
+│   ├── pubchemClient.ts           # Instance PubChemDataProvider (@nexus-lab/data-sources) adossée à pubchemCacheStore
 │   └── engines/
-│       ├── massEngine.ts          # nexus-mass 1.0.0 (L1) : enveloppe mass-v1 + formula-v1 sous le contrat ScientificEngine
-│       ├── structureEngine.ts     # nexus-structure-check 1.0.0 (L1) : enveloppe parser-v1 + validator-v1
-│       └── registry.ts            # EngineRegistry de l'application ; moteurs prévus (rdkit-js, equation-balancer) via plannedEngine
+│       ├── massEngine.ts          # ré-export nexus-mass 1.1.0 (L1)
+│       ├── structureEngine.ts     # ré-export nexus-structure-check 1.0.0 (L1)
+│       └── registry.ts            # EngineRegistry : nexus-mass, nexus-structure-check, rdkit-js 1.0.0 (L2) ; equation-balancer prévu
 ├── services/
 │   ├── network.ts                 # useOnline, detectWebGL, useMediaQuery
+│   ├── oneid.ts                   # Synchronisation Arkanos ONE ID explicite
 │   └── capabilities.ts            # detectCapabilities, recommendProfile, PROFILE_EFFECTS
-├── storage/                       # db.ts (IndexedDB nexus-lab v1), projects.ts, history.ts, settings.ts (normalizePreferences)
+├── storage/                       # db.ts (IndexedDB nexus-lab v3), projects.ts, history.ts, settings.ts, pubchemCache.ts
 ├── styles/                        # tokens.css (palette Arkanos), base.css, components.css
 └── tests/                         # setup, pages.smoke.test.tsx, modules.test.ts, datasets.test.ts
 ```
@@ -101,23 +112,23 @@ scripts/build-manifests.mjs ─────────────────�
                           storage/* (IndexedDB) ◄── projets, historique, préférences (écriture locale uniquement)
 ```
 
-- **Navigation** : `/`, `/elements`, `/elements/comparer`, `/elements/:z`, `/molecules`, `/molecules/:id`, `/bibliotheque`, `/projets`, `/projets/:id`, `/parametres`, `/simulations`, `/materiaux`, `/biolab`, `/assistant`, `*`.
-- **PWA** : `vite-plugin-pwa` (`generateSW`, `registerType: "prompt"`), précache de tous les assets du build (86 entrées ≈ 1,78 Mo), stratégie `NetworkFirst` réservée au domaine PubChem (non utilisée par l'interface dans cette version).
+- **Navigation** : `/`, `/elements`, `/elements/comparer`, `/elements/:z`, `/molecules`, `/molecules/atelier`, `/molecules/:id`, `/bibliotheque`, `/projets`, `/projets/:id`, `/parametres`, `/simulations`, `/materiaux`, `/biolab`, `/assistant`, `*`.
+- **PWA** : `vite-plugin-pwa` (`generateSW`, `registerType: "prompt"`), précache de tous les assets du build dont `RDKit_minimal.wasm` (90 entrées ≈ 9,25 Mio, `maximumFileSizeToCacheInBytes: 10 Mio`), stratégie `NetworkFirst` réservée aux appels PubChem en ligne optionnels.
 - **État** : React local + contextes (préférences, toasts). Sélection du comparateur en `sessionStorage`. Pas de store global (Zustand non introduit : aucun besoin démontré).
 
 ## 5. Moteurs et modules
 
 | Moteur | Version | Niveau | Enveloppe | Disponible |
 |---|---|---|---|---|
-| `nexus-mass` | 1.0.0 | L1 | formula-v1 + mass-v1 | oui |
-| `nexus-structure-check` | 1.0.0 | L1 | parser-v1 + validator-v1 | oui |
-| `rdkit-js` | 0.0.0 | L2 | — (prévu phase 2) | **non** |
+| `nexus-mass` | 1.1.0 | L1 | formula-v1 + mass-v1 + mass-composition-v1 | oui |
+| `nexus-structure-check` | 1.0.0 | L1 | parser-v2 + validator-v2 | oui |
+| `rdkit-js` | 1.0.0 | L2 | `@rdkit/rdkit@2026.9.2` (Web Worker + `AbortSignal`) | oui (si WASM actif) |
 | `equation-balancer` | 0.0.0 | L1 | — (prévu phase 3) | **non** |
 
 | Module | Statut déclaré | Moteurs requis | Prérequis plateforme | Phase |
 |---|---|---|---|---|
 | periodic-table | available | — | — | 1 |
-| molecules | available | nexus-mass, nexus-structure-check | — (3D optionnelle) | 1 |
+| molecules | available (v2.0.0) | nexus-mass, nexus-structure-check (rdkit-js L2 utilisé si WASM présent) | — (3D & WASM vérifiés à l'exécution) | 2 |
 | library | available | — | — | 1 |
 | projects | available | — | indexedDb | 1 |
 | settings | available | — | — | 1 |
@@ -129,28 +140,30 @@ Le statut **effectif** affiché peut être dégradé en `disabled` (moteur ou ca
 
 ## 6. Correspondance avec la cible du cahier des charges (§3.2)
 
-| Paquet cible | Où vit le code aujourd'hui | Extraction prévue |
+| Paquet cible | Où vit le code aujourd'hui | Extraction / État |
 |---|---|---|
-| `packages/domain` | **existe** | — |
-| `packages/simulation-contracts` | **existe** | — |
-| `packages/chemistry` | `apps/web/src/scientific/{formula,mass,electrons,sdf}.ts` | phase 2 (avec les tests de référence) |
-| `packages/molecular-engine` | `apps/web/src/scientific/{moleculeParser,moleculeValidator,engines/*}.ts` | phase 2 (arrivée de RDKit.js en Worker) |
-| `packages/visualization` | `apps/web/src/features/molecules/Viewer2D.tsx`, `Viewer3D.tsx` | phase 2 |
+| `packages/domain` | **existe** | Phase 1 |
+| `packages/one-id-client` | **existe** | `0.4.0` |
+| `packages/simulation-contracts` | **existe** | Phase 1 |
+| `packages/chemistry` | **existe** (`@nexus-lab/chemistry`) | **extrait en `0.5.0`** |
+| `packages/molecular-engine` | **existe** (`@nexus-lab/molecular-engine`) | **extrait en `0.5.0`** |
+| `packages/data-sources` | **existe** (`@nexus-lab/data-sources`) | **extrait en `0.5.0`** |
+| `packages/test-fixtures` | **existe** (`@nexus-lab/test-fixtures`) | **extrait en `0.5.0`** |
+| `packages/visualization` | `apps/web/src/features/molecules/{Viewer2D,Viewer3D,viewer3d/*}.tsx` | phase 4 (coques natives) |
 | `packages/storage` | `apps/web/src/storage/*` | phase 4 (second backend de stockage : Capacitor/Tauri) |
-| `packages/data-sources` | `scripts/fetch-*.mjs` (build time) | phase 2 (recherche PubChem en ligne optionnelle → `ScientificDataProvider`) |
 | `packages/ui`, `design-system` | `apps/web/src/components/*`, `styles/*` | phase 4 (seconde application) |
 | `packages/i18n` | `apps/web/src/i18n/*` | à l'ajout de la locale `en` |
-| `packages/test-fixtures` | fiches `@data/reference-compounds/records/*.json` utilisées directement | phase 2 |
 | `apps/android`, `apps/desktop` | — | phase 4, après build et test réels (ADR-0005) |
 | `apps/api` | — | phase 5, facultatif (§11) |
 
-## 7. Modèle de données local (IndexedDB `nexus-lab`, version 1)
+## 7. Modèle de données local (IndexedDB `nexus-lab`, version 3)
 
 | Store | Clé | Index | Contenu |
 |---|---|---|---|
-| `projects` | `id` | `by-updated` | `Project { schemaVersion:1, id, title, description, notes, items[{id, kind:"element"|"molecule", ref, label, addedAt}], archived, createdAt, updatedAt, log[] }` |
+| `projects` | `id` | `by-updated` | `Project { schemaVersion:1, id, title, description, notes, items[{id, kind:"element"|"molecule", ref, label, addedAt}], ownerId, syncedClientUpdatedAt, archived, createdAt, updatedAt, log[] }` |
 | `history` | `id` (`kind:ref`) | `by-viewed` | `HistoryEntry { kind, ref, label, viewedAt }` |
-| `settings` | `key` | — | `{ key:"preferences", value: Preferences }` — lu via `normalizePreferences()` (champs inconnus ignorés, champs manquants complétés : migration douce) |
+| `settings` | `key` | — | `{ key:"preferences", value: Preferences }` — lu via `normalizePreferences()` (migration douce) |
+| `pubchemCache` | `cacheKey` (`cid:<n>`) | `by-query`, `by-cachedAt` | `CachedCompoundEntry` — cache daté (30 jours) de la recherche PubChem en ligne optionnelle |
 
 Bornes : titre 200, description 4 000, notes 50 000 caractères, 500 éléments par projet, journal de 100 événements. Les erreurs de quota remontent comme `fail("QUOTA")` et sont affichées, jamais silencieuses. Politique de migration de schéma : voir `TECHNICAL_SPEC.md` §5.
 
@@ -161,16 +174,20 @@ Bornes : titre 200, description 4 000, notes 50 000 caractères, 500 éléments 
 - Mobile : vue « Automatique » du tableau périodique = liste sous 720 px (aucun défilement horizontal imposé), grille au-delà.
 - La couleur n'est jamais le seul indicateur (famille en texte et `aria-label`, statut en badge textuel).
 
-## 9. Tests (97 au total, voir `pnpm -r test`)
+## 9. Tests (141 au total, voir `pnpm -r test`)
 
-- `packages/simulation-contracts/src/contracts.test.ts` (8) : empreinte stable, métadonnées complètes, registre, moteur prévu.
-- `apps/web` (89) : formule, masse, éléments, SDF, adaptateurs, **moteurs** (`engines.test.ts`), **modules/profils/préférences** (`modules.test.ts`), **manifestes de données** (`datasets.test.ts`, SHA-256 vérifiés), projets, rendu de toutes les pages.
+- `packages/simulation-contracts` (8) : empreinte stable, métadonnées complètes, registre, moteur prévu.
+- `packages/one-id-client` (4) : session, enveloppe RPC, erreurs réseau/HTTP.
+- `packages/chemistry` (9) : formule, masse molaire, pourcentages massiques, électrons, SDF parse + `serializeSdfV2000`.
+- `packages/test-fixtures` (2) : cohérence des jeux de référence PubChem / NIST / COD.
+- `packages/data-sources` (3) : recherche PubChem, cache local daté, hors ligne strict, débit.
+- `packages/molecular-engine` (5) : `rdkit-js` L2 (SMILES, MOL V2000/V3000, CIP R/S & E/Z, CoordGen 2D, SVG dark, InChI `unsupported`, `AbortSignal`), `nexus-mass 1.1.0`, `nexus-structure-check`.
+- `apps/web` (110) : adaptateurs, moteurs, modules/profils/préférences, manifestes SHA-256, stockage & migrations IndexedDB `v1→v2→v3`, rendu de toutes les pages dont `MoleculeStudioPage` (`/molecules/atelier`).
 
-Ce que les tests **ne couvrent pas** : installation PWA réelle, service worker, rendu WebGL, gestes tactiles, lecteurs d'écran — à vérifier dans un navigateur (procédure dans README).
+Ce que les tests **ne couvrent pas** : installation PWA réelle, exécution réelle du Worker WASM en navigateur complet, rendu WebGL, gestes tactiles, lecteurs d'écran — à vérifier dans un navigateur (procédure dans README).
 
 ## 10. Évolutions prévues
 
-- Web Worker + RDKit.js derrière `MoleculeParser`/`MoleculeValidator` (phase 2) ; le contrat `ScientificEngine` (asynchrone, `AbortSignal`) est déjà en place.
-- `ScientificDataProvider` (§9.2) pour la recherche PubChem en ligne optionnelle, avec cache daté et politique de débit.
-- Extraction progressive des paquets du §6 ; `packages/storage` lors du second backend.
-- Backend FastAPI facultatif (`/api/v1`, §11) uniquement pour calculs distants autorisés ou synchronisation chiffrée ; jamais requis pour les fonctions locales.
+- **Phase 3 (Reaction Engine & Virtual Lab)** : moteur `equation-balancer` en Web Worker réutilisant l'infrastructure existante, scénarios pédagogiques abstraits.
+- **Phase 4** : Materials Lab, BioLab, extraction de `packages/storage` et `packages/ui` lors du portage Android/Desktop.
+- **Phase 5** : Assistant pédagogique local, API FastAPI facultative (`/api/v1`), i18n anglaise.

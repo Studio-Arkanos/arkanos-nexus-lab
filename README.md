@@ -4,7 +4,7 @@
 
 **NEXUS LAB** est le laboratoire scientifique numérique de l'écosystème Arkanos : une application web progressive (PWA), **mobile-first** et **local-first**, en français, pour explorer les éléments chimiques, examiner des molécules et conserver ses recherches dans des projets privés — avec ou sans connexion.
 
-Version actuelle : **0.4.1 — Arkanos ONE ID (sync optionnelle), intégration continue et régularisation ADR** (Phase 2 entamée). Voir [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md) et [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md).
+Version actuelle : **0.5.0 — Phase 2 Molecule Studio : RDKit.js en Web Worker, éditeur 2D, imports/exports, PubChem optionnel et composition massique**. Voir [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md) et [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md).
 
 ## Ce qui fonctionne dans cette version
 
@@ -12,16 +12,17 @@ Version actuelle : **0.4.1 — Arkanos ONE ID (sync optionnelle), intégration c
 |---|---|---|
 | Tableau périodique | ✅ opérationnel | 118 éléments (données PubChem), grille 18 colonnes ou liste (vue « Automatique » : liste sur téléphone), recherche nom/symbole/numéro (accents ignorés), filtres famille / état / période / groupe / bloc, comparateur jusqu'à 4 éléments |
 | Fiche élément | ✅ opérationnel | Identité, propriétés physiques, atomiques et électroniques, configuration électronique, couches (modèle de Bohr pédagogique), provenance et statut de chaque valeur, « donnée indisponible » quand PubChem n'en fournit pas |
-| Bibliothèque moléculaire | ✅ opérationnel | 30 molécules sourcées PubChem, recherche locale (nom, formule, SMILES, InChIKey, CID), catégories, vue 2D (SVG) et **Studio 3D** (3Dmol.js, WebGL) : 30/30 structures en 3D (28 conformères PubChem + H₂ et NaCl construits à partir de mesures NIST/COD), survol, mesures de distances et d'angles, étiquettes, rotation automatique, projection, plein écran, export PNG, clavier ; sans WebGL : 2D avec explication et bouton « Réessayer » |
-| Calculateur de masse molaire | ✅ opérationnel | Moteur `nexus-mass 1.0.0` (niveau L1) : chaque résultat affiche méthode, unités, hypothèses, limites, avertissements, empreinte SHA-256 de l'entrée |
-| Projets | ✅ opérationnel | Création, édition avec sauvegarde automatique, ajout d'éléments/molécules, notes, archivage, duplication, export JSON/Markdown, import validé, persistance IndexedDB v2 ; synchronisation optionnelle via **Arkanos ONE ID** (explicite, local prioritaire) |
-| Bibliothèque / Base de recherche | ✅ opérationnel | Provenance des jeux de données embarqués, références, historique de consultation |
-| Paramètres | ✅ opérationnel | Taille du texte, animations réduites, vue par défaut, style 3D, **profil de performance** (Automatique / Essentiel / Standard / Avancé) avec capacités détectées, **modules et moteurs** avec statut vérifié à l'exécution, stockage, diagnostic, confidentialité, suppression des données locales |
-| PWA / hors ligne | ✅ build de production | Installable, précache de l'application et des données (≈ 1,78 Mio), mise à jour sur demande — à vérifier dans un navigateur réel (§6) |
+| Bibliothèque moléculaire & Fiches | ✅ opérationnel | 30 molécules sourcées PubChem, recherche locale, catégories, composition massique (`mass-composition-v1`), **stéréochimie CIP (R/S, E/Z)** calculée localement par `rdkit-js`, vue 2D (SVG) et **Studio 3D** (3Dmol.js, WebGL) : 30/30 structures en 3D (28 conformères PubChem + H₂ et NaCl construits à partir de mesures NIST/COD), mesures distances/angles, plein écran, export PNG ; sans WebGL : 2D avec explication et bouton « Réessayer » |
+| **Molecule Studio** (`/molecules/atelier`) | ✅ opérationnel | **Éditeur 2D interactif** (atomes, 118 éléments, liaisons simple/double/triple/aromatique, charges, annuler/rétablir, CoordGen 2D), **moteur `rdkit-js 1.0.0` (L2) en Web Worker** avec `AbortSignal` (validation chimique, masse exacte, descripteurs 2D, CIP R/S & E/Z, rendu SVG sombre), import SMILES / MOL / SDF (V2000 & V3000), **exports `.mol`, `.svg`, `.png`**, sauvegarde en projet, et **recherche PubChem en ligne optionnelle** avec cache local daté (IndexedDB `v3`) |
+| Calculateur de masse molaire | ✅ opérationnel | Moteur `nexus-mass 1.1.0` (niveau L1) : masse molaire + **pourcentage massique (%)** par élément, méthode, unités, hypothèses, limites, avertissements, empreinte SHA-256 de l'entrée |
+| Projets | ✅ opérationnel | Création, édition avec sauvegarde automatique, ajout d'éléments/molécules, notes (y compris depuis Molecule Studio), archivage, duplication, export JSON/Markdown, import validé, persistance IndexedDB v3 ; synchronisation optionnelle via **Arkanos ONE ID** (explicite, local prioritaire) |
+| Bibliothèque / Base de recherche | ✅ opérationnel | Provenance des jeux de données embarqués, références (PubChem, IUPAC, 3Dmol.js, RDKit), historique de consultation |
+| Paramètres | ✅ opérationnel | Taille du texte, animations réduites, vue par défaut, style 3D, **profil de performance** (Automatique / Essentiel / Standard / Avancé), **modules et moteurs** avec statut vérifié à l'exécution (`nexus-mass`, `nexus-structure-check`, `rdkit-js` opérationnels ; `equation-balancer` prévu), stockage, diagnostic, confidentialité, suppression des données locales |
+| PWA / hors ligne | ✅ build de production | Installable, précache de l'application, des données et de `RDKit_minimal.wasm` (90 entrées ≈ 9,25 Mio) — à vérifier dans un navigateur réel (§6) |
 | Simulations (réactions, labo virtuel) | 🕒 à venir (phase 3) | Page « À venir » sans fonction factice ; moteur `equation-balancer` enregistré comme **prévu** (indisponible) |
 | Matériaux, BioLab | 🕒 à venir (phase 4) | Pages « À venir » sans fonction factice |
 | Assistant | 🕒 à venir (phase 5) | Page « À venir » sans fonction factice |
-| Éditeur moléculaire, import de fichiers, recherche PubChem en ligne | 🕒 à venir (phase 2) | Moteur `nexus-structure-check` (SDF/MOL V2000) présent ; SMILES/InChI, valence, stéréo → « non pris en charge » ; `rdkit-js` enregistré comme **prévu** |
+| Limites chimiques explicites (L2) | ⚠️ non pris en charge | Entrée `InChI=...` (RDKit MinimalLib ne parse pas InChI ; sortie InChI/InChIKey fournie) et génération locale de conformères 3D (ETKDG/MMFF absents de MinimalLib) |
 | Android (Capacitor), Windows/Linux (Tauri 2) | ⛔ non construits | Aucun build ni test sur appareil réalisé — voir [docs/ADR/0005](docs/ADR/0005-plateformes-natives-non-construites.md) |
 | Langue anglaise | ⛔ non disponible | Mécanisme i18n en place, dictionnaire `en` volontairement vide |
 
@@ -63,11 +64,11 @@ Le service worker (installation PWA, mode hors ligne) n'est actif qu'en **build 
 
 ```bash
 pnpm -r typecheck          # tsc --noEmit (strict) dans chaque paquet
-pnpm -r test               # vitest : contrats (8) + one-id-client (4) + application (106)
+pnpm -r test               # vitest : paquets partagés (31) + application web (110)
 pnpm build
 ```
 
-État au 2026-11-15 (0.4.1) : `typecheck` sans erreur dans les 4 paquets ; **118 tests, 16 fichiers, tous passants** ; `build` réussi (86 entrées précachées, 1 834,01 KiB). Workflow CI associé dans [.github/workflows/ci.yml](.github/workflows/ci.yml).
+État au 2026-11-15 (0.5.0) : `typecheck` sans erreur dans les 8 paquets ; **141 tests, 20 fichiers, tous passants** ; `build` réussi (Vite 8.3.8, `PWA v2.0.0`, 90 entrées précachées dont `RDKit_minimal.wasm`). Workflow CI associé dans [.github/workflows/ci.yml](.github/workflows/ci.yml), guide de déploiement et CSP dans [docs/DEPLOYMENT_CSP.md](docs/DEPLOYMENT_CSP.md).
 
 ## 5. Données scientifiques
 
@@ -98,10 +99,14 @@ nexus-lab/
 ├── packages/domain/          # types partagés (@nexus-lab/domain)
 ├── packages/one-id-client/   # client Arkanos ONE ID sans dépendance (@nexus-lab/one-id-client)
 ├── packages/simulation-contracts/   # niveaux L0–L4, métadonnées, ScientificEngine, registre
+├── packages/chemistry/       # formule, masse & composition %, électrons, SDF V2000 (parse/serialize), géométrie 3D, couleurs
+├── packages/data-sources/    # contrat ScientificDataProvider, PubChemDataProvider (quota & cache daté)
+├── packages/molecular-engine/# rdkit-js 1.0.0 (L2), nexus-mass 1.1.0, nexus-structure-check, exécuteur Worker
+├── packages/test-fixtures/   # jeux de référence sourcés PubChem / NIST / COD
 ├── scientific-data/          # jeux de données versionnés + manifests/
 ├── scripts/                  # récupération PubChem, géométries expérimentales + structures construites, manifestes, icônes
 ├── supabase/                 # migrations et rollbacks SQL nexus_lab_* (déjà appliquées en production)
-├── docs/                     # ARCHITECTURE, SCIENTIFIC_MODELS, DATA_SOURCES, SECURITY, ROADMAP, ADR/
+├── docs/                     # ARCHITECTURE, SCIENTIFIC_MODELS, DATA_SOURCES, SECURITY, DEPLOYMENT_CSP, ROADMAP, ADR/
 ├── TECHNICAL_SPEC.md  CONTRIBUTING.md  CHANGELOG.md  LICENSE (MIT)
 ```
 
@@ -109,7 +114,7 @@ Détails : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Les dossiers de la cibl
 
 ## 8. Confidentialité et sécurité
 
-L'application est **local-first** et **privée par défaut** : sans compte et sans configuration (`apps/web/.env.example`), aucun compte ni backend n'est requis et les projets restent dans le navigateur (IndexedDB). Lorsqu'elle est configurée et activée manuellement dans Paramètres (« Compte Arkanos ONE ID »), la synchronisation reste strictement explicite (la copie locale gagne toujours en cas de conflit). Les autres connexions sortantes possibles sont les liens « Voir sur PubChem » ouverts volontairement par l'utilisateur. Détails : [docs/SECURITY.md](docs/SECURITY.md).
+L'application est **local-first** et **privée par défaut** : sans compte et sans configuration (`apps/web/.env.example`), aucun compte ni backend n'est requis et les projets comme le cache PubChem restent dans le navigateur (IndexedDB v3). Lorsqu'elle est configurée et activée manuellement dans Paramètres (« Compte Arkanos ONE ID »), la synchronisation reste strictement explicite (la copie locale gagne toujours en cas de conflit). La recherche PubChem en ligne dans Molecule Studio ne s'exécute que sur clic explicite et respecte strictement le mode hors ligne (cache local daté uniquement). Détails : [docs/SECURITY.md](docs/SECURITY.md) et [docs/DEPLOYMENT_CSP.md](docs/DEPLOYMENT_CSP.md).
 
 NEXUS LAB est un outil pédagogique et exploratoire : il ne fournit ni protocole, ni quantité, ni condition opératoire, ni conseil médical.
 

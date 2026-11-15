@@ -7,6 +7,7 @@ const PeriodicTablePage = lazy(() => import("@/features/atoms/PeriodicTablePage"
 const ElementDetailPage = lazy(() => import("@/features/atoms/ElementDetailPage"));
 const ElementComparePage = lazy(() => import("@/features/atoms/ElementComparePage"));
 const MoleculeLibraryPage = lazy(() => import("@/features/molecules/MoleculeLibraryPage"));
+const MoleculeStudioPage = lazy(() => import("@/features/molecules/MoleculeStudioPage"));
 const MoleculeDetailPage = lazy(() => import("@/features/molecules/MoleculeDetailPage"));
 const ProjectsPage = lazy(() => import("@/features/projects/ProjectsPage"));
 const ProjectDetailPage = lazy(() => import("@/features/projects/ProjectDetailPage"));
@@ -24,6 +25,7 @@ export function AppRoutes() {
         <Route path="/elements/comparer" element={<ElementComparePage />} />
         <Route path="/elements/:z" element={<ElementDetailPage />} />
         <Route path="/molecules" element={<MoleculeLibraryPage />} />
+        <Route path="/molecules/atelier" element={<MoleculeStudioPage />} />
         <Route path="/molecules/:id" element={<MoleculeDetailPage />} />
         <Route path="/bibliotheque" element={<LibraryPage />} />
         <Route path="/projets" element={<ProjectsPage />} />

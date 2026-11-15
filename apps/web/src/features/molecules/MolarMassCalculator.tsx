@@ -68,6 +68,7 @@ export function MolarMassCalculator() {
                   <th scope="col">n</th>
                   <th scope="col">M (u)</th>
                   <th scope="col">n × M</th>
+                  <th scope="col">% massique</th>
                 </tr>
               </thead>
               <tbody>
@@ -77,6 +78,7 @@ export function MolarMassCalculator() {
                     <td>{c.count}</td>
                     <td>{fmtNumber(c.atomicWeight, 4)}</td>
                     <td>{fmtNumber(c.subtotal, 4)}</td>
+                    <td>{fmtNumber(c.massPercent, 2)} %</td>
                   </tr>
                 ))}
               </tbody>

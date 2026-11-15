@@ -69,7 +69,7 @@ export default function LibraryPage() {
             <p className="mut small">{molIndex.source.notes}</p>
           </div>
           <Notice kind="info">
-            Aucune base massive n'est téléchargée : seules ces données vérifiées sont embarquées et disponibles hors ligne. La recherche distante PubChem (avec cache daté) est prévue en phase 2.
+            Aucune base massive n'est téléchargée : seules ces données vérifiées sont embarquées et disponibles hors ligne. La recherche distante PubChem optionnelle (avec cache local daté dans IndexedDB) est disponible à la demande dans l'atelier moléculaire.
           </Notice>
         </Panel>
 
@@ -92,6 +92,12 @@ export default function LibraryPage() {
                 3Dmol.js — Rego N., Koes D., <em>Bioinformatics</em> 31(8), 2015 · licence BSD-3-Clause ·{" "}
                 <a href="https://3dmol.org/doc/" target="_blank" rel="noopener noreferrer">
                   documentation <Icon name="external" size={11} />
+                </a>
+              </li>
+              <li>
+                RDKit MinimalLib (<code>@rdkit/rdkit</code> 2026.9.2) — Landrum G. et al. · licence BSD-3-Clause ·{" "}
+                <a href="https://www.rdkit.org/" target="_blank" rel="noopener noreferrer">
+                  rdkit.org <Icon name="external" size={11} />
                 </a>
               </li>
             </ul>

@@ -339,6 +339,7 @@ export default function SettingsPage() {
           </p>
           <ul className="small mono" style={{ margin: 0, paddingLeft: 18 }}>
             <li>React, React Router, Vite, vite-plugin-pwa, idb — MIT / ISC</li>
+            <li>RDKit MinimalLib (@rdkit/rdkit) — BSD-3-Clause</li>
             <li>3Dmol.js — BSD-3-Clause</li>
             <li>Polices Orbitron, Rajdhani, Share Tech Mono — SIL OFL 1.1</li>
             <li>Données PubChem (NCBI/NLM) — domaine public, citation demandée</li>
