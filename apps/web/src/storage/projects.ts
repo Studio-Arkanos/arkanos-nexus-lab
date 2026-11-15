@@ -54,6 +54,8 @@ export const projectStore = {
     const p: Project = {
       schemaVersion: 1,
       id: uid(),
+      ownerId: null,
+      syncedClientUpdatedAt: null,
       title: sanitizeText(input.title, MAX_TITLE).trim() || "Projet sans titre",
       description: sanitizeText(input.description ?? "", MAX_DESC),
       notes: sanitizeText(input.notes ?? "", MAX_NOTES),
@@ -125,6 +127,8 @@ export const projectStore = {
     const copy: Project = {
       ...p,
       id: uid(),
+      ownerId: null,
+      syncedClientUpdatedAt: null,
       title: `${p.title} (copie)`.slice(0, MAX_TITLE),
       items: p.items.map((i) => ({ ...i, id: uid() })),
       archived: false,
@@ -153,6 +157,20 @@ export const projectStore = {
     } catch (e) {
       return fail(e instanceof Error ? e.message : "Suppression impossible.");
     }
+  },
+
+  /** Enregistre un projet distant (synchronisation) tel quel, sans journal local. */
+  async upsertRemote(p: Project): Promise<Result<Project>> {
+    return write(p);
+  },
+
+  /** Marque un projet comme synchronisé pour un propriétaire donné. */
+  async markSynced(id: string, ownerId: string, clientUpdatedAt: string): Promise<void> {
+    const p = await this.get(id);
+    if (!p) return;
+    p.ownerId = ownerId;
+    p.syncedClientUpdatedAt = clientUpdatedAt;
+    await write(p);
   },
 
   async search(query: string, includeArchived = false): Promise<Project[]> {
@@ -247,6 +265,8 @@ export function validateProjectImport(
   const project: Project = {
     schemaVersion: 1,
     id: uid(),
+    ownerId: null,
+    syncedClientUpdatedAt: null,
     title,
     description: sanitizeText(s.description, MAX_DESC),
     notes: sanitizeText(s.notes, MAX_NOTES),

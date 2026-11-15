@@ -106,3 +106,44 @@ describe("projectStore (IndexedDB)", () => {
     expect(md).toContain("## Historique");
   });
 });
+
+describe("migration IndexedDB v1 → v2 (ONE ID)", () => {
+  beforeEach(() => {
+    globalThis.indexedDB = new IDBFactory();
+    resetDbForTests();
+  });
+
+  it("conserve les projets existants et les marque non rattachés", async () => {
+    // Base v1 créée « à l'ancienne », avec un projet sans champs ONE ID.
+    const req = indexedDB.open("nexus-lab", 1);
+    await new Promise<void>((resolve, reject) => {
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        const s = db.createObjectStore("projects", { keyPath: "id" });
+        s.createIndex("by-updated", "updatedAt");
+        const h = db.createObjectStore("history", { keyPath: "id" });
+        h.createIndex("by-viewed", "viewedAt");
+        db.createObjectStore("settings", { keyPath: "key" });
+      };
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+    const db1 = req.result;
+    await new Promise<void>((resolve, reject) => {
+      const tx = db1.transaction("projects", "readwrite");
+      tx.objectStore("projects").put({
+        schemaVersion: 1, id: "ancien", title: "Ancien projet", description: "", notes: "",
+        items: [], archived: false, createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z", log: [],
+      });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db1.close();
+    resetDbForTests();
+    const list = await projectStore.list(true);
+    const old = list.find((p) => p.id === "ancien");
+    expect(old?.title).toBe("Ancien projet");
+    expect(old?.ownerId).toBeNull();
+    expect(old?.syncedClientUpdatedAt).toBeNull();
+  });
+});

@@ -1,0 +1,22 @@
+{
+  "name": "@nexus-lab/one-id-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Client Arkanos ONE ID pour NEXUS LAB : authentification Supabase Auth et RPC ONE ID / Nexus (aucune dépendance d'exécution, transport fetch injectable).",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

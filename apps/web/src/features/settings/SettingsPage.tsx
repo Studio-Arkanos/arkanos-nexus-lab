@@ -13,6 +13,7 @@ import { elementRepository } from "@/scientific/elementRepository";
 import { moleculeRepository } from "@/scientific/moleculeRepository";
 import { MASS_MODEL_VERSION } from "@/scientific/mass";
 import { useModules } from "@/app/useModules";
+import OneIdPanel from "./OneIdPanel";
 import type { Capabilities } from "@/services/capabilities";
 
 export default function SettingsPage() {
@@ -66,6 +67,8 @@ export default function SettingsPage() {
       </header>
 
       <div className="grid-2" style={{ alignItems: "start" }}>
+        <OneIdPanel />
+
         <Panel title={d.settings.accessibility} className="stack">
           <div className="field">
             <span id="s-font-scale">{d.settings.fontScale}</span>

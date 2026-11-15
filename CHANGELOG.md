@@ -6,6 +6,21 @@ Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont 
 
 _Rien pour l'instant._
 
+## [0.4.0] — 2026-11-15 — Arkanos ONE ID : compte commun et synchronisation explicite des projets
+
+### Ajouté
+- **Paquet `@nexus-lab/one-id-client`** (sans dépendance d'exécution, `fetch` et magasin de session injectables) : connexion / inscription Supabase Auth, session rafraîchie automatiquement, appels RPC `one_id_*` et `nexus_*` avec déballage de l'enveloppe `{ ok, data, error }`. 4 tests.
+- **Panneau « Compte Arkanos ONE ID »** dans les Paramètres : connexion / création de compte, synchronisation manuelle des projets avec bilan (envoyés / reçus / conflits / ignorés). Sans configuration (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` — voir `apps/web/.env.example`) ou sans compte, l'application reste intégralement locale et hors ligne.
+- **Synchronisation explicite** (`apps/web/src/services/oneid.ts`) : à la première utilisation, `one_id_touch_app('nexus_lab')` crée l'accès `user` ; envoi des projets modifiés, réception des projets distants, **conflit = copie locale conservée, jamais d'écrasement**. Les projets d'un autre compte ne sont jamais touchés.
+- **Base IndexedDB v2** (non destructive) : `ownerId` et `syncedClientUpdatedAt` sur les projets ; les projets v1 existants sont conservés et marqués « non rattachés » (test de migration dédié).
+- Tests : conversion projet ⇄ payload (2), migration v1 → v2 (1) — total **118 tests**.
+
+### Base de données (projet Supabase Arkanos)
+- Migrations `nexus_lab_0001_projects` + `nexus_lab_0002_sync_result` : schéma `nexus_lab` non exposé à PostgREST, table `projects` avec RLS propriétaire, RPC `nexus_projects_list`, `nexus_project_sync` (détection de conflit par horodatage client), `nexus_project_delete` — toutes gardées par `identity.has_app_access('nexus_lab')` et journalisées dans `identity.audit_logs`.
+
+### Modifié
+- Versions : racine, `@nexus-lab/web` → 0.4.0.
+
 ## [0.3.0] — 2026-11-14 — Studio 3D : visualiseur refondu, structures construites à partir de mesures
 
 Réponse à l'audit du visualiseur 3D (repli « 2D de secours » abusif, rendu pauvre, diatomiques affichées comme un trait, H₂ et NaCl sans 3D). Aucune fonctionnalité retirée ; toutes les pages, données et tests existants conservés. ADR-0007.

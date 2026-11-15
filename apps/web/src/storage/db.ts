@@ -6,7 +6,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 
 export const DB_NAME = "nexus-lab";
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 
 export type ProjectItemKind = "element" | "molecule";
 
@@ -27,6 +27,10 @@ export interface ProjectEvent {
 export interface Project {
   schemaVersion: 1;
   id: string;
+  /** ONE ID : propriétaire du projet (null = projet local non rattaché). Ajouté en base v2. */
+  ownerId: string | null;
+  /** Horodatage client de la dernière synchronisation réussie (null = jamais synchronisé). */
+  syncedClientUpdatedAt: string | null;
   title: string;
   description: string;
   notes: string;
@@ -72,7 +76,7 @@ let dbPromise: Promise<IDBPDatabase<NexusDB>> | null = null;
 export function getDb(): Promise<IDBPDatabase<NexusDB>> {
   if (!dbPromise) {
     dbPromise = openDB<NexusDB>(DB_NAME, DB_VERSION, {
-      upgrade(db) {
+      async upgrade(db, oldVersion, _newVersion, tx) {
         if (!db.objectStoreNames.contains("projects")) {
           const s = db.createObjectStore("projects", { keyPath: "id" });
           s.createIndex("by-updated", "updatedAt");
@@ -83,6 +87,20 @@ export function getDb(): Promise<IDBPDatabase<NexusDB>> {
         }
         if (!db.objectStoreNames.contains("settings")) {
           db.createObjectStore("settings", { keyPath: "key" });
+        }
+        // v1 → v2 (ONE ID) : rattachement propriétaire + état de synchronisation.
+        // Migration non destructive : les projets existants deviennent des
+        // projets locaux non rattachés (ownerId null), rien n'est supprimé.
+        if (oldVersion >= 1 && oldVersion < 2 && db.objectStoreNames.contains("projects")) {
+          const store = tx.objectStore("projects");
+          let cursor = await store.openCursor();
+          while (cursor) {
+            const value = cursor.value as Project;
+            if (value.ownerId === undefined || value.syncedClientUpdatedAt === undefined) {
+              await cursor.update({ ...value, ownerId: value.ownerId ?? null, syncedClientUpdatedAt: value.syncedClientUpdatedAt ?? null });
+            }
+            cursor = await cursor.continue();
+          }
         }
       },
     });
