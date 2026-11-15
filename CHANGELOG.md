@@ -6,6 +6,26 @@ Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont 
 
 _Rien pour l'instant._
 
+## [0.4.1] — 2026-11-15 — Dépôt GitHub, intégration continue et régularisation des ADR
+
+Lot de régularisation documentaire et d'intégration continue suite à la mise sur GitHub de l'historique complet `0.1.0 → 0.4.0` (PR #1 sur `main`, tags `v0.3.0` et `v0.4.0`). Aucun changement fonctionnel dans l'application.
+
+### Ajouté
+- **Workflow CI GitHub Actions** (`.github/workflows/ci.yml`) : sur `push` / `pull_request` vers `main` et déclenchement manuel, vérification sur Node 20 avec pnpm `10.34.9` (`pnpm install --frozen-lockfile`, `pnpm -r typecheck`, `pnpm -r test`, `pnpm build`).
+- **ADR-0008** (`docs/ADR/0008-gouvernance-adr-ci-et-versions-correctives.md`) : consigne les décisions de régularisation des ADR, d'intégration continue, de versionnement SemVer obligatoire pour chaque lot Drive et d'adoption de `main` comme branche principale unique.
+
+### Modifié
+- **Registre `docs/ADR/README.md`** : ajout de l'ADR-0007 et de l'ADR-0008, mention du remplacement partiel de l'ADR-0006.
+- **ADR-0006 (`docs/ADR/0006-profils-de-performance.md`)** : texte d'origine du point 3 rétabli (conformément à la règle d'immutabilité du registre) avec mention de traçabilité en en-tête vers l'ADR-0007.
+- **`README.md`** : mise à jour vers la version `0.4.1` (URL du dépôt GitHub, mention de la synchronisation optionnelle Arkanos ONE ID, chiffres de vérification actualisés).
+- **Versions** : racine (`nexus-lab`) et `@nexus-lab/web` → `0.4.1` (`@nexus-lab/domain` `0.3.0`, `@nexus-lab/simulation-contracts` `0.2.0`, `@nexus-lab/one-id-client` `0.1.0` inchangés).
+
+### Vérifié dans cet environnement
+- `pnpm install --frozen-lockfile` : 5 projets du workspace, 394 paquets, verrou intact.
+- `pnpm -r typecheck` : 4/4 paquets sans erreur (`domain`, `one-id-client`, `simulation-contracts`, `web`).
+- `pnpm -r test` : **118/118** tests passants dans 16 fichiers (`simulation-contracts` 8, `one-id-client` 4, `web` 106).
+- `pnpm build` : succès (Vite 8.3.8, 130 modules, `PWA v2.0.0`, 86 entrées précachées / 1834,01 KiB).
+
 ## [0.4.0] — 2026-11-15 — Arkanos ONE ID : compte commun et synchronisation explicite des projets
 
 ### Ajouté

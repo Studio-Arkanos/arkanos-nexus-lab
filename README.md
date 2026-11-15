@@ -4,7 +4,7 @@
 
 **NEXUS LAB** est le laboratoire scientifique numérique de l'écosystème Arkanos : une application web progressive (PWA), **mobile-first** et **local-first**, en français, pour explorer les éléments chimiques, examiner des molécules et conserver ses recherches dans des projets privés — avec ou sans connexion.
 
-Version actuelle : **0.3.0 — Studio 3D : visualiseur refondu, structures construites à partir de mesures (H₂, NaCl)** (Phase 2 entamée). Voir [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md) et [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md).
+Version actuelle : **0.4.1 — Arkanos ONE ID (sync optionnelle), intégration continue et régularisation ADR** (Phase 2 entamée). Voir [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md) et [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md).
 
 ## Ce qui fonctionne dans cette version
 
@@ -14,7 +14,7 @@ Version actuelle : **0.3.0 — Studio 3D : visualiseur refondu, structures const
 | Fiche élément | ✅ opérationnel | Identité, propriétés physiques, atomiques et électroniques, configuration électronique, couches (modèle de Bohr pédagogique), provenance et statut de chaque valeur, « donnée indisponible » quand PubChem n'en fournit pas |
 | Bibliothèque moléculaire | ✅ opérationnel | 30 molécules sourcées PubChem, recherche locale (nom, formule, SMILES, InChIKey, CID), catégories, vue 2D (SVG) et **Studio 3D** (3Dmol.js, WebGL) : 30/30 structures en 3D (28 conformères PubChem + H₂ et NaCl construits à partir de mesures NIST/COD), survol, mesures de distances et d'angles, étiquettes, rotation automatique, projection, plein écran, export PNG, clavier ; sans WebGL : 2D avec explication et bouton « Réessayer » |
 | Calculateur de masse molaire | ✅ opérationnel | Moteur `nexus-mass 1.0.0` (niveau L1) : chaque résultat affiche méthode, unités, hypothèses, limites, avertissements, empreinte SHA-256 de l'entrée |
-| Projets | ✅ opérationnel | Création, édition avec sauvegarde automatique, ajout d'éléments/molécules, notes, archivage, duplication, export JSON/Markdown, import validé, persistance IndexedDB |
+| Projets | ✅ opérationnel | Création, édition avec sauvegarde automatique, ajout d'éléments/molécules, notes, archivage, duplication, export JSON/Markdown, import validé, persistance IndexedDB v2 ; synchronisation optionnelle via **Arkanos ONE ID** (explicite, local prioritaire) |
 | Bibliothèque / Base de recherche | ✅ opérationnel | Provenance des jeux de données embarqués, références, historique de consultation |
 | Paramètres | ✅ opérationnel | Taille du texte, animations réduites, vue par défaut, style 3D, **profil de performance** (Automatique / Essentiel / Standard / Avancé) avec capacités détectées, **modules et moteurs** avec statut vérifié à l'exécution, stockage, diagnostic, confidentialité, suppression des données locales |
 | PWA / hors ligne | ✅ build de production | Installable, précache de l'application et des données (≈ 1,78 Mio), mise à jour sur demande — à vérifier dans un navigateur réel (§6) |
@@ -36,12 +36,12 @@ Principe directeur : **aucune fonctionnalité fictive**. Chaque valeur scientifi
 ## 2. Installation
 
 ```bash
-git clone <votre-dépôt> nexus-lab
+git clone https://github.com/Studio-Arkanos/arkanos-nexus-lab.git nexus-lab
 cd nexus-lab
 corepack enable            # installe le pnpm épinglé ; sans droits système :
 #   corepack enable --install-directory ~/.local/bin && export PATH=~/.local/bin:$PATH
 pnpm -v                    # 10.34.9
-pnpm install               # respecte pnpm-lock.yaml
+pnpm install --frozen-lockfile
 ```
 
 ## 3. Lancement
@@ -63,11 +63,11 @@ Le service worker (installation PWA, mode hors ligne) n'est actif qu'en **build 
 
 ```bash
 pnpm -r typecheck          # tsc --noEmit (strict) dans chaque paquet
-pnpm -r test               # vitest : contrats (8) + application (103)
+pnpm -r test               # vitest : contrats (8) + one-id-client (4) + application (106)
 pnpm build
 ```
 
-État au 2026-11-14 (0.3.0) : `typecheck` sans erreur dans les 3 paquets ; **111 tests, 14 fichiers, tous passants** ; `build` réussi (86 entrées précachées, 1 824 Kio).
+État au 2026-11-15 (0.4.1) : `typecheck` sans erreur dans les 4 paquets ; **118 tests, 16 fichiers, tous passants** ; `build` réussi (86 entrées précachées, 1 834,01 KiB). Workflow CI associé dans [.github/workflows/ci.yml](.github/workflows/ci.yml).
 
 ## 5. Données scientifiques
 
@@ -93,11 +93,14 @@ Ordre obligatoire : `data:molecules` → `data:structures` → `data:manifests`.
 
 ```
 nexus-lab/
+├── .github/workflows/        # intégration continue (ci.yml : Node 20, pnpm 10.34.9)
 ├── apps/web/                 # application Web + PWA (@nexus-lab/web)
 ├── packages/domain/          # types partagés (@nexus-lab/domain)
+├── packages/one-id-client/   # client Arkanos ONE ID sans dépendance (@nexus-lab/one-id-client)
 ├── packages/simulation-contracts/   # niveaux L0–L4, métadonnées, ScientificEngine, registre
 ├── scientific-data/          # jeux de données versionnés + manifests/
 ├── scripts/                  # récupération PubChem, géométries expérimentales + structures construites, manifestes, icônes
+├── supabase/                 # migrations et rollbacks SQL nexus_lab_* (déjà appliquées en production)
 ├── docs/                     # ARCHITECTURE, SCIENTIFIC_MODELS, DATA_SOURCES, SECURITY, ROADMAP, ADR/
 ├── TECHNICAL_SPEC.md  CONTRIBUTING.md  CHANGELOG.md  LICENSE (MIT)
 ```
@@ -106,7 +109,7 @@ Détails : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Les dossiers de la cibl
 
 ## 8. Confidentialité et sécurité
 
-Aucun compte, aucun suivi, aucun backend : les projets restent dans le navigateur (IndexedDB). Les seules connexions sortantes possibles sont les liens « Voir sur PubChem » ouverts volontairement par l'utilisateur. Détails : [docs/SECURITY.md](docs/SECURITY.md).
+L'application est **local-first** et **privée par défaut** : sans compte et sans configuration (`apps/web/.env.example`), aucun compte ni backend n'est requis et les projets restent dans le navigateur (IndexedDB). Lorsqu'elle est configurée et activée manuellement dans Paramètres (« Compte Arkanos ONE ID »), la synchronisation reste strictement explicite (la copie locale gagne toujours en cas de conflit). Les autres connexions sortantes possibles sont les liens « Voir sur PubChem » ouverts volontairement par l'utilisateur. Détails : [docs/SECURITY.md](docs/SECURITY.md).
 
 NEXUS LAB est un outil pédagogique et exploratoire : il ne fournit ni protocole, ni quantité, ni condition opératoire, ni conseil médical.
 
