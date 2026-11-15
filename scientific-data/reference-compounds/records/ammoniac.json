@@ -1,0 +1,61 @@
+{
+ "schemaVersion": 2,
+ "id": "ammoniac",
+ "cid": 222,
+ "nameFr": "Ammoniac",
+ "title": "Ammonia",
+ "iupacName": "azane",
+ "category": "inorganique",
+ "formula": "H3N",
+ "molecularWeight": 17.031,
+ "exactMass": 17.0265491,
+ "monoisotopicMass": 17.0265491,
+ "smiles": "N",
+ "connectivitySmiles": "N",
+ "inchi": "InChI=1S/H3N/h1H3",
+ "inchikey": "QGZKDVFQNNGYKY-UHFFFAOYSA-N",
+ "charge": 0,
+ "xlogp": -0.7,
+ "tpsa": 1,
+ "hBondDonorCount": 1,
+ "hBondAcceptorCount": 1,
+ "rotatableBondCount": 0,
+ "heavyAtomCount": 1,
+ "structures": {
+  "sdf2d": "222\n  -OEChem-11142609332D\n\n  4  3  0     0  0  0  0  0  0999 V2000\n    2.5369    0.1550    0.0000 N   0  0  0  0  0  0  0  0  0  0  0  0\n    3.0739    0.4650    0.0000 H   0  0  0  0  0  0  0  0  0  0  0  0\n    2.0000    0.4650    0.0000 H   0  0  0  0  0  0  0  0  0  0  0  0\n    2.5369   -0.4650    0.0000 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  1  0  0  0  0\n  1  4  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n222\n\n> <PUBCHEM_COMPOUND_CANONICALIZED>\n1\n\n> <PUBCHEM_CACTVS_COMPLEXITY>\n0\n\n> <PUBCHEM_CACTVS_HBOND_ACCEPTOR>\n1\n\n> <PUBCHEM_CACTVS_HBOND_DONOR>\n1\n\n> <PUBCHEM_CACTVS_ROTATABLE_BOND>\n0\n\n> <PUBCHEM_CACTVS_SUBSKEYS>\nAAADcQACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==\n\n> <PUBCHEM_IUPAC_OPENEYE_NAME>\nammonia\n\n> <PUBCHEM_IUPAC_CAS_NAME>\nammonia\n\n> <PUBCHEM_IUPAC_NAME_MARKUP>\nazane\n\n> <PUBCHEM_IUPAC_NAME>\nazane\n\n> <PUBCHEM_IUPAC_SYSTEMATIC_NAME>\nazane\n\n> <PUBCHEM_IUPAC_TRADITIONAL_NAME>\nammonia\n\n> <PUBCHEM_IUPAC_INCHI>\nInChI=1S/H3N/h1H3\n\n> <PUBCHEM_IUPAC_INCHIKEY>\nQGZKDVFQNNGYKY-UHFFFAOYSA-N\n\n> <PUBCHEM_XLOGP3_AA>\n-0.7\n\n> <PUBCHEM_EXACT_MASS>\n17.026549100\n\n> <PUBCHEM_MOLECULAR_FORMULA>\nH3N\n\n> <PUBCHEM_MOLECULAR_WEIGHT>\n17.031\n\n> <PUBCHEM_SMILES>\nN\n\n> <PUBCHEM_CONNECTIVITY_SMILES>\nN\n\n> <PUBCHEM_CACTVS_TPSA>\n1\n\n> <PUBCHEM_MONOISOTOPIC_WEIGHT>\n17.026549100\n\n> <PUBCHEM_TOTAL_CHARGE>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n1\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n-1\n\n> <PUBCHEM_COORDINATE_TYPE>\n1\n5\n255\n\n$$$$\n",
+  "sdf3d": "222\n  -OEChem-11142609333D\n\n  4  3  0     0  0  0  0  0  0999 V2000\n    0.0000    0.0000    0.0000 N   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.4417    0.2906    0.8711 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.7256    0.6896   -0.1907 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.4875   -0.8701    0.2089 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  1  0  0  0  0\n  1  4  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n222\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n4\n1 -1.08\n2 0.36\n3 0.36\n4 0.36\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n1\n1 1 cation\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n1\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000000DE00000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n5.074\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n260 1 18410856563934756871\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n15.6\n0.51\n0.51\n0.51\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n14.89\n\n> <PUBCHEM_SHAPE_VOLUME>\n15.6\n\n> <PUBCHEM_COORDINATE_TYPE>\n10\n5\n2\n\n$$$$\n",
+  "sdf3dOrigin": "pubchem-conformer"
+ },
+ "provenance": [
+  {
+   "id": "pubchem-cid-222-properties",
+   "provider": "PubChem (NCBI/NLM)",
+   "recordId": "CID 222",
+   "title": "PubChem Compound — propriétés calculées",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/compound/222",
+   "apiUrl": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/222/property/MolecularFormula,MolecularWeight,ExactMass,MonoisotopicMass,IUPACName,Title,SMILES,ConnectivitySMILES,InChI,InChIKey,Charge,XLogP,TPSA,HBondDonorCount,HBondAcceptorCount,RotatableBondCount,HeavyAtomCount/JSON",
+   "retrievedAt": "2026-11-14T14:33:05.887Z",
+   "license": "Domaine public — citation demandée",
+   "notes": "MolecularWeight, ExactMass, XLogP, TPSA, compteurs : valeurs calculées par PubChem (statut « base de données »)."
+  },
+  {
+   "id": "pubchem-cid-222-sdf2d",
+   "provider": "PubChem (NCBI/NLM)",
+   "recordId": "CID 222",
+   "title": "Structure 2D (SDF, coordonnées de dessin)",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/222/SDF",
+   "retrievedAt": "2026-11-14T14:33:05.887Z",
+   "license": "Domaine public — citation demandée"
+  },
+  {
+   "id": "pubchem-cid-222-sdf3d",
+   "provider": "PubChem (NCBI/NLM)",
+   "recordId": "CID 222",
+   "title": "Conformère 3D (SDF) — géométrie calculée par PubChem",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/222/SDF?record_type=3d",
+   "retrievedAt": "2026-11-14T14:33:05.887Z",
+   "license": "Domaine public — citation demandée",
+   "notes": "Conformère théorique généré par PubChem ; ce n'est pas une structure expérimentale."
+  }
+ ]
+}

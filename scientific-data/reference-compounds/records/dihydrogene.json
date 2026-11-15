@@ -1,0 +1,84 @@
+{
+ "schemaVersion": 2,
+ "id": "dihydrogene",
+ "cid": 783,
+ "nameFr": "Dihydrogène",
+ "title": "Hydrogen",
+ "iupacName": "molecular hydrogen",
+ "category": "inorganique",
+ "formula": "H2",
+ "molecularWeight": 2.016,
+ "exactMass": 2.0156500638,
+ "monoisotopicMass": 2.0156500638,
+ "smiles": "[HH]",
+ "connectivitySmiles": "[HH]",
+ "inchi": "InChI=1S/H2/h1H",
+ "inchikey": "UFHFLCQGNIYNRP-UHFFFAOYSA-N",
+ "charge": 0,
+ "xlogp": 0,
+ "tpsa": 0,
+ "hBondDonorCount": 0,
+ "hBondAcceptorCount": 0,
+ "rotatableBondCount": 0,
+ "heavyAtomCount": 0,
+ "structures": {
+  "sdf2d": "783\n  -OEChem-11142609332D\n\n  2  1  0     0  0  0  0  0  0999 V2000\n    2.0000    0.0000    0.0000 H   0  0  0  0  0  0  0  0  0  0  0  0\n    3.0000    0.0000    0.0000 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n783\n\n> <PUBCHEM_COMPOUND_CANONICALIZED>\n1\n\n> <PUBCHEM_CACTVS_COMPLEXITY>\n0\n\n> <PUBCHEM_CACTVS_HBOND_ACCEPTOR>\n0\n\n> <PUBCHEM_CACTVS_HBOND_DONOR>\n0\n\n> <PUBCHEM_CACTVS_ROTATABLE_BOND>\n0\n\n> <PUBCHEM_CACTVS_SUBSKEYS>\nAAADcQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==\n\n> <PUBCHEM_IUPAC_OPENEYE_NAME>\nmolecular hydrogen\n\n> <PUBCHEM_IUPAC_CAS_NAME>\nmolecular hydrogen\n\n> <PUBCHEM_IUPAC_NAME_MARKUP>\nmolecular hydrogen\n\n> <PUBCHEM_IUPAC_NAME>\nmolecular hydrogen\n\n> <PUBCHEM_IUPAC_SYSTEMATIC_NAME>\nmolecular hydrogen\n\n> <PUBCHEM_IUPAC_TRADITIONAL_NAME>\nmolecular hydrogen\n\n> <PUBCHEM_IUPAC_INCHI>\nInChI=1S/H2/h1H\n\n> <PUBCHEM_IUPAC_INCHIKEY>\nUFHFLCQGNIYNRP-UHFFFAOYSA-N\n\n> <PUBCHEM_XLOGP3_AA>\n0\n\n> <PUBCHEM_EXACT_MASS>\n2.0156500638\n\n> <PUBCHEM_MOLECULAR_FORMULA>\nH2\n\n> <PUBCHEM_MOLECULAR_WEIGHT>\n2.016\n\n> <PUBCHEM_SMILES>\n[HH]\n\n> <PUBCHEM_CONNECTIVITY_SMILES>\n[HH]\n\n> <PUBCHEM_CACTVS_TPSA>\n0\n\n> <PUBCHEM_MONOISOTOPIC_WEIGHT>\n2.0156500638\n\n> <PUBCHEM_TOTAL_CHARGE>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n0\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n-1\n\n> <PUBCHEM_COORDINATE_TYPE>\n1\n5\n255\n\n$$$$\n",
+  "sdf3d": "dihydrogene — NEXUS LAB, géométrie construite à partir de re (NIST)\n  NEXUSLAB26111400003D\nre = 0.74144 A (X ¹Σg⁺), NIST WebBook C1333740\n  2  1  0  0  0  0  0  0  0  0999 V2000\n   -0.3707    0.0000    0.0000 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.3707    0.0000    0.0000 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\nM  END\n> <NEXUS_LAB_ORIGIN>\nnexus-diatomic-from-measured-re\n\n> <NEXUS_LAB_RE_ANGSTROM>\n0.74144\n\n> <NEXUS_LAB_SOURCE>\nhttps://webbook.nist.gov/cgi/cbook.cgi?ID=C1333740&Mask=1000\n\n$$$$\n",
+  "sdf3dOrigin": "nexus-diatomic-from-measured-re"
+ },
+ "provenance": [
+  {
+   "id": "pubchem-cid-783-properties",
+   "provider": "PubChem (NCBI/NLM)",
+   "recordId": "CID 783",
+   "title": "PubChem Compound — propriétés calculées",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/compound/783",
+   "apiUrl": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/783/property/MolecularFormula,MolecularWeight,ExactMass,MonoisotopicMass,IUPACName,Title,SMILES,ConnectivitySMILES,InChI,InChIKey,Charge,XLogP,TPSA,HBondDonorCount,HBondAcceptorCount,RotatableBondCount,HeavyAtomCount/JSON",
+   "retrievedAt": "2026-11-14T14:32:59.303Z",
+   "license": "Domaine public — citation demandée",
+   "notes": "MolecularWeight, ExactMass, XLogP, TPSA, compteurs : valeurs calculées par PubChem (statut « base de données »)."
+  },
+  {
+   "id": "pubchem-cid-783-sdf2d",
+   "provider": "PubChem (NCBI/NLM)",
+   "recordId": "CID 783",
+   "title": "Structure 2D (SDF, coordonnées de dessin)",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/783/SDF",
+   "retrievedAt": "2026-11-14T14:32:59.303Z",
+   "license": "Domaine public — citation demandée"
+  },
+  {
+   "id": "nist-webbook-C1333740-diatomic-constants",
+   "provider": "NIST Chemistry WebBook, SRD 69 — « Constants of diatomic molecules »",
+   "recordId": "C1333740",
+   "title": "Constantes de la molécule diatomique HH — re = 0.74144 Å (X ¹Σg⁺)",
+   "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C1333740&Mask=1000",
+   "documentationUrl": "https://webbook.nist.gov/chemistry/",
+   "retrievedAt": "2026-11-14T22:20:00.000Z",
+   "license": "Données du NIST (U.S. Secretary of Commerce) — consultation libre, citation demandée",
+   "notes": "Huber, K. P. ; Herzberg, G. (données collectées jusqu'en novembre 1976). re : distance internucléaire d'équilibre de l'état électronique fondamental (Å). Valeur relevée manuellement dans le tableau « Constants of diatomic molecules » (ligne de l'état X).",
+   "verification": "unverified"
+  },
+  {
+   "id": "nist-webbook-C1333740-structure-3d-nexus",
+   "provider": "NEXUS LAB (construction géométrique)",
+   "recordId": "CID 783",
+   "title": "Structure 3D construite : deux atomes sur l'axe x à ±re/2",
+   "retrievedAt": "2026-11-14T22:20:00.000Z",
+   "license": "MIT (fichier généré par scripts/build-3d-structures.mjs)",
+   "notes": "PubChem ne fournit pas de conformère 3D pour cette entrée. La géométrie affichée n'est pas un calcul de chimie quantique : c'est la distance expérimentale re appliquée à une molécule linéaire à deux atomes.",
+   "transformations": [
+    "Placement des deux atomes à (−re/2, 0, 0) et (+re/2, 0, 0) ; ordre de liaison repris de la structure 2D PubChem."
+   ],
+   "verification": "automated"
+  }
+ ],
+ "geometry": {
+  "kind": "diatomic",
+  "status": "measured",
+  "sourceId": "nist-webbook-C1333740-diatomic-constants",
+  "internuclearDistance_A": 0.74144,
+  "electronicState": "X ¹Σg⁺",
+  "note": "Distance internucléaire d'équilibre re de l'état électronique fondamental (spectroscopie), telle que publiée par le NIST (compilation Huber & Herzberg)."
+ }
+}

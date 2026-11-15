@@ -1,0 +1,118 @@
+# SCIENTIFIC_MODELS — méthodes, hypothèses et limites (NEXUS LAB 0.3.0)
+
+Chaque valeur affichée porte un **statut** :
+
+| Statut | Signification dans NEXUS LAB |
+|---|---|
+| `measured` (Mesuré) | Valeur expérimentale avec conditions documentées. **Aucune valeur de cette version n'est marquée ainsi** : nous ne disposons pas des conditions de mesure originales. |
+| `database` (Base de données) | Valeur reprise telle quelle d'une base externe (PubChem), avec date de récupération. Peut provenir de mesures ou de calculs de la base. |
+| `computed` (Calculé) | Valeur calculée par NEXUS LAB avec un modèle versionné décrit ci-dessous. |
+| `illustrative` (Illustratif) | Schéma pédagogique sans prétention quantitative. |
+| `unknown` (Inconnu) | Donnée indisponible ou analyse non prise en charge. |
+
+Rien n'est estimé par défaut : quand un calcul n'est pas pris en charge, l'adaptateur renvoie `Result.unsupported = true` (ou le moteur un `EngineResult` de statut `unsupported`) et l'interface affiche « non pris en charge dans cette version ».
+
+Depuis 0.2.0, tout calcul visible passe par un **moteur** conforme au contrat `ScientificEngine` (`@nexus-lab/simulation-contracts`) et porte un **niveau** : `L0` visualisation/illustration, `L1` calcul déterministe simple, `L2` chimio-informatique, `L3` modèle physique simplifié, `L4` calcul avancé ou distant. Le résultat est accompagné de métadonnées (moteur, version, méthode, unités, hypothèses, limites, avertissements, empreinte SHA-256 de l'entrée, durée) affichées dans le bloc « Méthode et limites ».
+
+---
+
+## 1. Propriétés élémentaires (statut `database`)
+
+Source unique : table périodique PubChem (`/rest/pug/periodictable/JSON`, récupérée le 2026-11-14). Champs repris sans transformation numérique : masse atomique, électronégativité (Pauling), rayon atomique (pm), énergie d'ionisation (eV), affinité électronique (eV), états d'oxydation, état standard, points de fusion/ébullition (K), masse volumique (g/cm³), année de découverte, configuration électronique, famille (`GroupBlock`).
+
+Hypothèses et limites :
+- Une cellule vide chez PubChem devient `null` → « donnée indisponible ». Aucune valeur n'est complétée depuis une autre source.
+- Les masses atomiques PubChem sont des valeurs conventionnelles ; pour les éléments sans isotope stable, PubChem donne la masse de l'isotope le plus stable (entier ou décimal) — nous l'affichons telle quelle, avec la chaîne brute (`atomicWeightRaw`).
+- Les configurations suffixées « (predicted) » chez PubChem sont marquées *prédite* dans la fiche.
+- Le rayon atomique PubChem est un rayon de van der Waals (pm) ; l'étiquette le précise.
+- Les conditions (pression, allotrope) des points de changement d'état et des masses volumiques ne sont pas fournies par l'endpoint ; elles ne sont donc pas affichées et les valeurs restent `database`, jamais `measured`.
+
+## 2. Groupe, période, bloc (statut `computed`, déterministe)
+
+Calculés dans `scripts/fetch-elements.mjs` à partir du numéro atomique selon la convention IUPAC du tableau à 18 colonnes : La (57) et Ac (89) en groupe 3 ; Ce–Lu et Th–Lr en bloc f **sans numéro de groupe** (`group: null`). Ce choix est une convention d'affichage, pas une donnée mesurée.
+
+## 3. Couches électroniques et modèle de Bohr (statut `illustrative`)
+
+`src/scientific/electrons.ts` développe la configuration électronique publiée (cœurs de gaz nobles inclus) et somme les électrons par nombre quantique principal *n*. Le schéma `BohrModel` dessine ces effectifs sur des cercles concentriques.
+
+Limites explicites (affichées sous le schéma) :
+- il ne s'agit pas d'orbites réelles ni d'une représentation quantique ;
+- le nombre de neutrons indiqué est `round(masse atomique) − Z`, valeur **indicative** (isotope moyen, pas un isotope réel) ;
+- le nombre d'électrons de valence (`valenceElectronsApprox`) suit une règle simple par bloc (s/p : électrons de la couche externe ; d : ns + (n−1)d ; f : non calculé) et est marqué approximatif.
+
+## 4. Analyse de formule brute (`formula-v1`, statut `computed`)
+
+`parseFormula` accepte : symboles d'éléments, indices, parenthèses/crochets imbriqués, hydrates (`CuSO4·5H2O` ou `CuSO4.5H2O`), charges explicites sous les formes `X 3+`, `X^3+`, `X+3` (PubChem) ou `X+`/`X-`. La forme `NH4+` avec chiffre collé avant le signe (`SO42-`) est **refusée comme ambiguë** plutôt qu'interprétée.
+
+## 5. Masse molaire (`mass-v1`, statut `computed`)
+
+`M = Σ (n_i × A_i)` où `A_i` est la masse atomique PubChem de l'élément. Résultat arrondi à 3 décimales, unité g/mol, contributions détaillées affichées dans le calculateur.
+- Si la masse atomique d'un élément est absente du jeu de données (`null`), le calcul renvoie « non pris en charge » — pas d'approximation.
+- Éléments **sans masse atomique standard IUPAC** (Tc, Pm, Po, At, Rn, Fr, Ra, Ac, et Z ≥ 93) : PubChem fournit la masse d'un isotope particulier (ex. Tc 96,906 ; Og 295,216). Le moteur `nexus-mass` utilise cette valeur **et émet un avertissement** : le résultat n'est pas une masse molaire moyenne d'une composition isotopique naturelle.
+- La charge éventuelle (ex. `SO4 2-`) est ignorée (masse des électrons négligée) et signalée dans les avertissements.
+- Les écarts avec la valeur PubChem (`MolecularWeight`) sont attendus à la 2ᵉ–3ᵉ décimale (conventions d'arrondi/d'incertitude). Les deux valeurs sont affichées avec leur statut respectif.
+- Isotopes, masse exacte et monoisotopique : non calculés localement (affichés depuis PubChem en `database`).
+
+## 6. Structures moléculaires
+
+### 6.1 Analyse SDF (`parser-v1`)
+`parseSdf` lit le bloc de connectivité MOL V2000 (premier enregistrement) : atomes (symbole, coordonnées, charge, avec priorité au bloc `M  CHG`), liaisons (ordre 1–3, 4 = aromatique selon la convention MOL). Non pris en charge : V3000, stéréo-parité, enregistrements multiples, formats SMILES/InChI/XYZ/PDB/MOL2/CML (→ `unsupported`).
+
+### 6.2 Vue 2D (statut `database` pour les coordonnées)
+`Viewer2D` projette les **coordonnées de dessin fournies par PubChem** : aucune géométrie n'est calculée. Conventions : hydrogènes portés par un carbone masqués, hydrogènes des hétéroatomes repliés dans l'étiquette (OH, NH₂), carbones implicites. Les liaisons sont dessinées selon l'ordre écrit dans le fichier (forme de Kekulé pour les aromatiques : alternance simple/double, pas de cercle aromatique).
+
+### 6.3 Vue 3D — trois origines de structure (`structures.sdf3dOrigin`, schéma 2)
+- **`pubchem-conformer`** (28 fiches, statut `computed`) : géométrie théorique **calculée par PubChem** (ni cristallographique ni spectroscopique).
+- **`nexus-diatomic-from-measured-re`** (H₂, statut `measured` pour re, `computed` pour la structure) : deux atomes placés sur l'axe x à ±re/2, re = 0,74144 Å (NIST Chemistry WebBook, « Constants of diatomic molecules », Huber & Herzberg 1979, état fondamental X ¹Σg⁺). Géométrie idéale à l'équilibre : pas de vibration, pas d'incertitude propagée.
+- **`nexus-unit-cell-from-measured-lattice`** (NaCl) : bloc 3×3×3 sites (27 ions : 14 Na⁺, 13 Cl⁻) de la structure halite, construit à partir de a = 5,6401 Å mesuré par diffraction (COD 9003308, Fm‑3m, 298,15 K, pression ambiante). Les 54 traits relient les premiers voisins Na⁺–Cl⁻ à a/2 = 2,82005 Å ; **ce ne sont pas des liaisons covalentes**. À l'état solide, NaCl n'existe pas sous forme de molécules : le bloc affiché est un extrait de réseau, pas une « molécule ». Rayons ioniques de Shannon (1976, coordinence VI : Na⁺ 1,02 Å, Cl⁻ 1,81 Å) pour le style « espace rempli ».
+
+Les structures construites sont générées par `scripts/build-3d-structures.mjs` (paramètres sourcés dans `scripts/experimental-geometries.json`), annoncées comme telles (badge, note, bloc « Géométrie expérimentale ») et tracées dans `provenance`. Quatre diatomiques (HCl, N₂, O₂, CO) gardent leur conformère PubChem et affichent, en regard, la distance internucléaire mesurée (NIST) et la longueur de liaison du conformère (statut `computed`).
+
+Rendu par 3Dmol.js (BSD‑3) : styles boules-bâtons / espace rempli / filaire ; rayons de van der Waals de 3Dmol.js, palette NEXUS LAB (`elementColors.ts`, dérivée des conventions CPK, contraste ≥ 3:1 vérifié par test, partagée avec la vue 2D). **Mesures interactives** : distance entre 2 atomes et angle entre 3 atomes, calculées sur les coordonnées affichées (`geometry3d.ts`) — elles portent donc le statut de la structure (calculée pour un conformère, idéale pour une structure construite) et ne sont pas des mesures expérimentales. Cadrage : facteur de zoom déterministe (`framing()`) corrigeant la demi-hauteur minimale de 5 Å imposée par 3Dmol.js. Effets visuels (occlusion ambiante, contours) purement esthétiques, sans signification physique.
+
+### 6.4 Validation structurelle (`validator-v1`)
+`validateStructure` vérifie la cohérence du fichier : présence d'atomes, symboles connus, indices de liaison valides, pas d'auto-liaison ni de doublon, ordres de liaison reconnus, nombre de fragments connexes. **Aucune règle de valence, d'aromaticité ou de stéréochimie n'est appliquée** : `validateValence` et `analyzeStereo` renvoient « non pris en charge » (moteur chimio-informatique prévu en phase 2).
+
+### 6.5 Propriétés PubChem calculées (statut `database`)
+XLogP, TPSA, donneurs/accepteurs de liaison H, liaisons rotatives, nombre d'atomes lourds sont des **descripteurs calculés par PubChem** ; NEXUS LAB ne les recalcule pas et les présente comme « base de données ». Ils ne sont pas des propriétés mesurées.
+
+## 7. Moteurs enregistrés (0.2.0)
+
+| Moteur | Version | Niveau | Enveloppe | Entrée | Disponible | Métadonnées |
+|---|---|---|---|---|---|---|
+| `nexus-mass` | 1.0.0 | L1 | formula-v1 + mass-v1 | `{ formula }` | oui | méthode `M = Σ nᵢ·Aᵢ`, unités g/mol et u, hypothèses (masses PubChem, indices entiers, pas d'isotopes), limites (3 décimales, pas d'incertitude, masse exacte non calculée), avertissements (charge ignorée, éléments sans masse standard) |
+| `nexus-structure-check` | 1.0.0 | L1 | parser-v1 + validator-v1 | `{ text, format? }` | oui | limites : V2000 uniquement, aucune valence/aromaticité/stéréo, cohérence ≠ plausibilité chimique |
+| `rdkit-js` | 0.0.0 | L2 | — | — | **non (prévu phase 2)** | `run()` → `unsupported`, aucune approximation |
+| `equation-balancer` | 0.0.0 | L1 | — | — | **non (prévu phase 3)** | idem |
+
+Règle : un moteur n'apparaît « opérationnel » dans l'interface que si `isAvailable()` renvoie `true` à l'exécution (test `engines.test.ts`).
+
+## 8. Profils de performance (convention NEXUS LAB, ADR-0006)
+
+Les seuils ne sont pas des grandeurs scientifiques mais des conventions d'ingénierie, documentées pour être ajustées à partir de mesures réelles :
+
+- **Essentiel** si WebGL absent, mémoire annoncée ≤ 2 Go, ≤ 2 cœurs annoncés, économiseur de données actif ou WebAssembly indisponible ;
+- **Avancé** si WebGL2 présent, mémoire annoncée ≥ 8 Go et ≥ 8 cœurs annoncés ;
+- **Standard** sinon. Une information non exposée par le navigateur (`null`) ne pénalise pas l'appareil.
+
+Effets implémentés (`PROFILE_EFFECTS`) : en profil **Essentiel**, la fiche molécule s'ouvre en 2D (3D disponible à la demande), sans anticrénelage ni effets (occlusion ambiante, contours) ; en Standard et Avancé, 3D automatique avec anticrénelage et effets. Aucun autre effet n'est revendiqué (ADR‑0006, ADR‑0007).
+
+## 9. Ce que NEXUS LAB 0.3.0 ne fait pas
+
+- Pas de génération de conformères locale, pas de surfaces moléculaires, d'orbitales ni de trajectoires ; les mesures 3D ne sont pas des mesures expérimentales (voir §6.3).
+- Pas de prédiction de propriétés (solubilité, pKa, toxicité, réactivité), pas d'équilibrage d'équations, pas de thermodynamique, pas de cinétique, pas de simulation d'expérience, pas de données biologiques. Ces modules sont planifiés (`ROADMAP.md`) et seront documentés ici avec leurs modèles et versions le jour où ils existeront.
+- Aucune information opératoire (quantités, conditions, procédures) n'est — ni ne sera — fournie ; voir `SECURITY.md`.
+
+## 10. Versions de modèles et de moteurs
+
+| Modèle / moteur | Version | Fichier |
+|---|---|---|
+| Analyse de formule | formula-v1 | `apps/web/src/scientific/formula.ts` |
+| Masse molaire | mass-v1 | `apps/web/src/scientific/mass.ts` |
+| Analyse SDF | parser-v1 | `apps/web/src/scientific/sdf.ts`, `moleculeParser.ts` |
+| Validation structurelle | validator-v1 | `apps/web/src/scientific/moleculeValidator.ts` |
+| Couches électroniques | déduites de la configuration PubChem | `apps/web/src/scientific/electrons.ts` |
+| Moteur masse molaire | nexus-mass 1.0.0 | `apps/web/src/scientific/engines/massEngine.ts` |
+| Moteur contrôle structurel | nexus-structure-check 1.0.0 | `apps/web/src/scientific/engines/structureEngine.ts` |
+
+Versions indépendantes de celle de l'application (SemVer, cahier des charges §14) : un changement de résultat pour une même entrée exige une version majeure du moteur, une entrée dans `CHANGELOG.md` et la mise à jour de ce document. Les jeux de données ont leur propre version (date de récupération, voir `DATA_SOURCES.md`).

@@ -1,0 +1,81 @@
+{
+ "schemaVersion": 2,
+ "id": "chlorure-d-hydrogene",
+ "cid": 313,
+ "nameFr": "Chlorure d'hydrogène",
+ "title": "Hydrochloric Acid",
+ "iupacName": "chlorane",
+ "category": "inorganique",
+ "formula": "ClH",
+ "molecularWeight": 36.46,
+ "exactMass": 35.9766777,
+ "monoisotopicMass": 35.9766777,
+ "smiles": "Cl",
+ "connectivitySmiles": "Cl",
+ "inchi": "InChI=1S/ClH/h1H",
+ "inchikey": "VEXZGXHMUGYJMC-UHFFFAOYSA-N",
+ "charge": 0,
+ "xlogp": 0.8,
+ "tpsa": 0,
+ "hBondDonorCount": 1,
+ "hBondAcceptorCount": 0,
+ "rotatableBondCount": 0,
+ "heavyAtomCount": 1,
+ "structures": {
+  "sdf2d": "313\n  -OEChem-11142609332D\n\n  2  1  0     0  0  0  0  0  0999 V2000\n    2.0000    0.0000    0.0000 Cl  0  0  0  0  0  0  0  0  0  0  0  0\n    3.0000    0.0000    0.0000 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n313\n\n> <PUBCHEM_COMPOUND_CANONICALIZED>\n1\n\n> <PUBCHEM_CACTVS_COMPLEXITY>\n0\n\n> <PUBCHEM_CACTVS_HBOND_ACCEPTOR>\n0\n\n> <PUBCHEM_CACTVS_HBOND_DONOR>\n1\n\n> <PUBCHEM_CACTVS_ROTATABLE_BOND>\n0\n\n> <PUBCHEM_CACTVS_SUBSKEYS>\nAAADcQAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==\n\n> <PUBCHEM_IUPAC_OPENEYE_NAME>\nhydrogen chloride\n\n> <PUBCHEM_IUPAC_CAS_NAME>\nchlorane\n\n> <PUBCHEM_IUPAC_NAME_MARKUP>\nchlorane\n\n> <PUBCHEM_IUPAC_NAME>\nchlorane\n\n> <PUBCHEM_IUPAC_SYSTEMATIC_NAME>\nchlorane\n\n> <PUBCHEM_IUPAC_TRADITIONAL_NAME>\nhydrogen chloride\n\n> <PUBCHEM_IUPAC_INCHI>\nInChI=1S/ClH/h1H\n\n> <PUBCHEM_IUPAC_INCHIKEY>\nVEXZGXHMUGYJMC-UHFFFAOYSA-N\n\n> <PUBCHEM_XLOGP3_AA>\n0.8\n\n> <PUBCHEM_EXACT_MASS>\n35.9766777\n\n> <PUBCHEM_MOLECULAR_FORMULA>\nClH\n\n> <PUBCHEM_MOLECULAR_WEIGHT>\n36.46\n\n> <PUBCHEM_SMILES>\nCl\n\n> <PUBCHEM_CONNECTIVITY_SMILES>\nCl\n\n> <PUBCHEM_CACTVS_TPSA>\n0\n\n> <PUBCHEM_MONOISOTOPIC_WEIGHT>\n35.9766777\n\n> <PUBCHEM_TOTAL_CHARGE>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n1\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n-1\n\n> <PUBCHEM_COORDINATE_TYPE>\n1\n5\n255\n\n$$$$\n",
+  "sdf3d": "313\n  -OEChem-11142609333D\n\n  2  1  0     0  0  0  0  0  0999 V2000\n    0.0000    0.0000    0.0000 Cl  0  0  0  0  0  0  0  0  0  0  0  0\n    0.6058   -0.2053   -1.1384 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n313\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n2\n1 -0.46\n2 0.46\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n1\n1 1 anion\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n1\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000013900000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n5.074\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n260 1 18410856563934756871\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n22.45\n0.65\n0.65\n0.65\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n21.43\n\n> <PUBCHEM_SHAPE_VOLUME>\n22.4\n\n> <PUBCHEM_COORDINATE_TYPE>\n10\n5\n2\n\n$$$$\n",
+  "sdf3dOrigin": "pubchem-conformer"
+ },
+ "provenance": [
+  {
+   "id": "pubchem-cid-313-properties",
+   "provider": "PubChem (NCBI/NLM)",
+   "recordId": "CID 313",
+   "title": "PubChem Compound — propriétés calculées",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/compound/313",
+   "apiUrl": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/313/property/MolecularFormula,MolecularWeight,ExactMass,MonoisotopicMass,IUPACName,Title,SMILES,ConnectivitySMILES,InChI,InChIKey,Charge,XLogP,TPSA,HBondDonorCount,HBondAcceptorCount,RotatableBondCount,HeavyAtomCount/JSON",
+   "retrievedAt": "2026-11-14T14:33:12.539Z",
+   "license": "Domaine public — citation demandée",
+   "notes": "MolecularWeight, ExactMass, XLogP, TPSA, compteurs : valeurs calculées par PubChem (statut « base de données »)."
+  },
+  {
+   "id": "pubchem-cid-313-sdf2d",
+   "provider": "PubChem (NCBI/NLM)",
+   "recordId": "CID 313",
+   "title": "Structure 2D (SDF, coordonnées de dessin)",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/313/SDF",
+   "retrievedAt": "2026-11-14T14:33:12.539Z",
+   "license": "Domaine public — citation demandée"
+  },
+  {
+   "id": "pubchem-cid-313-sdf3d",
+   "provider": "PubChem (NCBI/NLM)",
+   "recordId": "CID 313",
+   "title": "Conformère 3D (SDF) — géométrie calculée par PubChem",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/313/SDF?record_type=3d",
+   "retrievedAt": "2026-11-14T14:33:12.539Z",
+   "license": "Domaine public — citation demandée",
+   "notes": "Conformère théorique généré par PubChem ; ce n'est pas une structure expérimentale."
+  },
+  {
+   "id": "nist-webbook-C7647010-diatomic-constants",
+   "provider": "NIST Chemistry WebBook, SRD 69 — « Constants of diatomic molecules »",
+   "recordId": "C7647010",
+   "title": "Constantes de la molécule diatomique HCl — re = 1.274552 Å (X ¹Σ⁺)",
+   "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7647010&Mask=1000",
+   "documentationUrl": "https://webbook.nist.gov/chemistry/",
+   "retrievedAt": "2026-11-14T22:20:00.000Z",
+   "license": "Données du NIST (U.S. Secretary of Commerce) — consultation libre, citation demandée",
+   "notes": "Huber, K. P. ; Herzberg, G. (données collectées jusqu'en novembre 1976). re : distance internucléaire d'équilibre de l'état électronique fondamental (Å). Valeur relevée manuellement dans le tableau « Constants of diatomic molecules » (ligne de l'état X).",
+   "verification": "unverified"
+  }
+ ],
+ "geometry": {
+  "kind": "diatomic",
+  "status": "measured",
+  "sourceId": "nist-webbook-C7647010-diatomic-constants",
+  "internuclearDistance_A": 1.274552,
+  "electronicState": "X ¹Σ⁺",
+  "note": "Distance internucléaire d'équilibre re de l'état électronique fondamental (spectroscopie), telle que publiée par le NIST (compilation Huber & Herzberg)."
+ }
+}

@@ -1,0 +1,1 @@
+-- Rollback correctif : réappliquer supabase/migrations/nexus_lab_0001_projects.sql

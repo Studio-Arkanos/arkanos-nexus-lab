@@ -1,0 +1,101 @@
+{
+ "schemaVersion": 2,
+ "id": "chlorure-de-sodium",
+ "cid": 5234,
+ "nameFr": "Chlorure de sodium",
+ "title": "Sodium Chloride",
+ "iupacName": "sodium chloride",
+ "category": "sel-ionique",
+ "formula": "ClNa",
+ "molecularWeight": 58.44,
+ "exactMass": 57.958622,
+ "monoisotopicMass": 57.958622,
+ "smiles": "[Na+].[Cl-]",
+ "connectivitySmiles": "[Na+].[Cl-]",
+ "inchi": "InChI=1S/ClH.Na/h1H;/q;+1/p-1",
+ "inchikey": "FAPWRFPIFSIZLT-UHFFFAOYSA-M",
+ "charge": 0,
+ "xlogp": null,
+ "tpsa": 0,
+ "hBondDonorCount": 0,
+ "hBondAcceptorCount": 1,
+ "rotatableBondCount": 0,
+ "heavyAtomCount": 2,
+ "structures": {
+  "sdf2d": "5234\n  -OEChem-11142609332D\n\n  2  0  0     0  0  0  0  0  0999 V2000\n    3.0000    0.0000    0.0000 Cl  0  5  0  0  0  0  0  0  0  0  0  0\n    2.0000    0.0000    0.0000 Na  0  3  0  0  0  0  0  0  0  0  0  0\nM  CHG  2   1  -1   2   1\nM  END\n> <PUBCHEM_COMPOUND_CID>\n5234\n\n> <PUBCHEM_COMPOUND_CANONICALIZED>\n1\n\n> <PUBCHEM_CACTVS_COMPLEXITY>\n2\n\n> <PUBCHEM_CACTVS_HBOND_ACCEPTOR>\n1\n\n> <PUBCHEM_CACTVS_HBOND_DONOR>\n0\n\n> <PUBCHEM_CACTVS_ROTATABLE_BOND>\n0\n\n> <PUBCHEM_CACTVS_SUBSKEYS>\nAAADcQAAACAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==\n\n> <PUBCHEM_IUPAC_OPENEYE_NAME>\nsodium chloride\n\n> <PUBCHEM_IUPAC_CAS_NAME>\nsodium chloride\n\n> <PUBCHEM_IUPAC_NAME_MARKUP>\nsodium chloride\n\n> <PUBCHEM_IUPAC_NAME>\nsodium chloride\n\n> <PUBCHEM_IUPAC_SYSTEMATIC_NAME>\nsodium chloride\n\n> <PUBCHEM_IUPAC_TRADITIONAL_NAME>\nsodium chloride\n\n> <PUBCHEM_IUPAC_INCHI>\nInChI=1S/ClH.Na/h1H;/q;+1/p-1\n\n> <PUBCHEM_IUPAC_INCHIKEY>\nFAPWRFPIFSIZLT-UHFFFAOYSA-M\n\n> <PUBCHEM_EXACT_MASS>\n57.9586220\n\n> <PUBCHEM_MOLECULAR_FORMULA>\nClNa\n\n> <PUBCHEM_MOLECULAR_WEIGHT>\n58.44\n\n> <PUBCHEM_SMILES>\n[Na+].[Cl-]\n\n> <PUBCHEM_CONNECTIVITY_SMILES>\n[Na+].[Cl-]\n\n> <PUBCHEM_CACTVS_TPSA>\n0\n\n> <PUBCHEM_MONOISOTOPIC_WEIGHT>\n57.9586220\n\n> <PUBCHEM_TOTAL_CHARGE>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n2\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n-1\n\n> <PUBCHEM_NONSTANDARDBOND>\n1  2  7\n\n> <PUBCHEM_COORDINATE_TYPE>\n1\n5\n255\n\n$$$$\n",
+  "sdf3d": "chlorure-de-sodium — NEXUS LAB, maille conventionnelle construite à partir de a (COD 9003308)\n  NEXUSLAB26111400003D\na = 5.6401 A, Fm-3m (n° 225), T = 298.15 K ; traits = contacts premiers voisins (a/2), pas des liaisons covalentes\n 27 54  0  0  0  0  0  0  0  0999 V2000\n   -2.8201   -2.8201   -2.8201 Na  0  3  0  0  0  0  0  0  0  0  0  0\n   -2.8201   -2.8201    0.0000 Cl  0  5  0  0  0  0  0  0  0  0  0  0\n   -2.8201   -2.8201    2.8201 Na  0  3  0  0  0  0  0  0  0  0  0  0\n   -2.8201    0.0000   -2.8201 Cl  0  5  0  0  0  0  0  0  0  0  0  0\n   -2.8201    0.0000    0.0000 Na  0  3  0  0  0  0  0  0  0  0  0  0\n   -2.8201    0.0000    2.8201 Cl  0  5  0  0  0  0  0  0  0  0  0  0\n   -2.8201    2.8201   -2.8201 Na  0  3  0  0  0  0  0  0  0  0  0  0\n   -2.8201    2.8201    0.0000 Cl  0  5  0  0  0  0  0  0  0  0  0  0\n   -2.8201    2.8201    2.8201 Na  0  3  0  0  0  0  0  0  0  0  0  0\n    0.0000   -2.8201   -2.8201 Cl  0  5  0  0  0  0  0  0  0  0  0  0\n    0.0000   -2.8201    0.0000 Na  0  3  0  0  0  0  0  0  0  0  0  0\n    0.0000   -2.8201    2.8201 Cl  0  5  0  0  0  0  0  0  0  0  0  0\n    0.0000    0.0000   -2.8201 Na  0  3  0  0  0  0  0  0  0  0  0  0\n    0.0000    0.0000    0.0000 Cl  0  5  0  0  0  0  0  0  0  0  0  0\n    0.0000    0.0000    2.8201 Na  0  3  0  0  0  0  0  0  0  0  0  0\n    0.0000    2.8201   -2.8201 Cl  0  5  0  0  0  0  0  0  0  0  0  0\n    0.0000    2.8201    0.0000 Na  0  3  0  0  0  0  0  0  0  0  0  0\n    0.0000    2.8201    2.8201 Cl  0  5  0  0  0  0  0  0  0  0  0  0\n    2.8201   -2.8201   -2.8201 Na  0  3  0  0  0  0  0  0  0  0  0  0\n    2.8201   -2.8201    0.0000 Cl  0  5  0  0  0  0  0  0  0  0  0  0\n    2.8201   -2.8201    2.8201 Na  0  3  0  0  0  0  0  0  0  0  0  0\n    2.8201    0.0000   -2.8201 Cl  0  5  0  0  0  0  0  0  0  0  0  0\n    2.8201    0.0000    0.0000 Na  0  3  0  0  0  0  0  0  0  0  0  0\n    2.8201    0.0000    2.8201 Cl  0  5  0  0  0  0  0  0  0  0  0  0\n    2.8201    2.8201   -2.8201 Na  0  3  0  0  0  0  0  0  0  0  0  0\n    2.8201    2.8201    0.0000 Cl  0  5  0  0  0  0  0  0  0  0  0  0\n    2.8201    2.8201    2.8201 Na  0  3  0  0  0  0  0  0  0  0  0  0\n  1 10  1  0  0  0  0\n  1  4  1  0  0  0  0\n  1  2  1  0  0  0  0\n  2 11  1  0  0  0  0\n  2  5  1  0  0  0  0\n  2  3  1  0  0  0  0\n  3 12  1  0  0  0  0\n  3  6  1  0  0  0  0\n  4 13  1  0  0  0  0\n  4  7  1  0  0  0  0\n  4  5  1  0  0  0  0\n  5 14  1  0  0  0  0\n  5  8  1  0  0  0  0\n  5  6  1  0  0  0  0\n  6 15  1  0  0  0  0\n  6  9  1  0  0  0  0\n  7 16  1  0  0  0  0\n  7  8  1  0  0  0  0\n  8 17  1  0  0  0  0\n  8  9  1  0  0  0  0\n  9 18  1  0  0  0  0\n 10 19  1  0  0  0  0\n 10 13  1  0  0  0  0\n 10 11  1  0  0  0  0\n 11 20  1  0  0  0  0\n 11 14  1  0  0  0  0\n 11 12  1  0  0  0  0\n 12 21  1  0  0  0  0\n 12 15  1  0  0  0  0\n 13 22  1  0  0  0  0\n 13 16  1  0  0  0  0\n 13 14  1  0  0  0  0\n 14 23  1  0  0  0  0\n 14 17  1  0  0  0  0\n 14 15  1  0  0  0  0\n 15 24  1  0  0  0  0\n 15 18  1  0  0  0  0\n 16 25  1  0  0  0  0\n 16 17  1  0  0  0  0\n 17 26  1  0  0  0  0\n 17 18  1  0  0  0  0\n 18 27  1  0  0  0  0\n 19 22  1  0  0  0  0\n 19 20  1  0  0  0  0\n 20 23  1  0  0  0  0\n 20 21  1  0  0  0  0\n 21 24  1  0  0  0  0\n 22 25  1  0  0  0  0\n 22 23  1  0  0  0  0\n 23 26  1  0  0  0  0\n 23 24  1  0  0  0  0\n 24 27  1  0  0  0  0\n 25 26  1  0  0  0  0\n 26 27  1  0  0  0  0\nM  CHG  8  1  1  2 -1  3  1  4 -1  5  1  6 -1  7  1  8 -1\nM  CHG  8  9  1 10 -1 11  1 12 -1 13  1 14 -1 15  1 16 -1\nM  CHG  8 17  1 18 -1 19  1 20 -1 21  1 22 -1 23  1 24 -1\nM  CHG  3 25  1 26 -1 27  1\nM  END\n> <NEXUS_LAB_ORIGIN>\nnexus-unit-cell-from-measured-lattice\n\n> <NEXUS_LAB_LATTICE_A_ANGSTROM>\n5.6401\n\n> <NEXUS_LAB_SOURCE>\nhttps://www.crystallography.net/cod/9003308.cif\n\n$$$$\n",
+  "sdf3dOrigin": "nexus-unit-cell-from-measured-lattice"
+ },
+ "provenance": [
+  {
+   "id": "pubchem-cid-5234-properties",
+   "provider": "PubChem (NCBI/NLM)",
+   "recordId": "CID 5234",
+   "title": "PubChem Compound — propriétés calculées",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/compound/5234",
+   "apiUrl": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/5234/property/MolecularFormula,MolecularWeight,ExactMass,MonoisotopicMass,IUPACName,Title,SMILES,ConnectivitySMILES,InChI,InChIKey,Charge,XLogP,TPSA,HBondDonorCount,HBondAcceptorCount,RotatableBondCount,HeavyAtomCount/JSON",
+   "retrievedAt": "2026-11-14T14:33:14.427Z",
+   "license": "Domaine public — citation demandée",
+   "notes": "MolecularWeight, ExactMass, XLogP, TPSA, compteurs : valeurs calculées par PubChem (statut « base de données »)."
+  },
+  {
+   "id": "pubchem-cid-5234-sdf2d",
+   "provider": "PubChem (NCBI/NLM)",
+   "recordId": "CID 5234",
+   "title": "Structure 2D (SDF, coordonnées de dessin)",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/5234/SDF",
+   "retrievedAt": "2026-11-14T14:33:14.427Z",
+   "license": "Domaine public — citation demandée"
+  },
+  {
+   "id": "cod-9003308-halite-lattice",
+   "provider": "Crystallography Open Database (COD)",
+   "recordId": "COD 9003308 (AMCSD 0003397)",
+   "title": "Halite — a = 5.6401 Å, Fm-3m (n° 225)",
+   "url": "https://www.crystallography.net/cod/9003308.html",
+   "apiUrl": "https://www.crystallography.net/cod/9003308.cif",
+   "documentationUrl": "https://www.crystallography.net/cod/",
+   "retrievedAt": "2026-11-14T22:20:00.000Z",
+   "license": "COD : données du domaine public (CC0) — citation de l'article d'origine demandée",
+   "notes": "Walker, D. ; Verma, P. K. ; Cranswick, L. M. D. ; Jones, R. L. ; Clark, S. M. ; Buhre, S. (2004). Halite-sylvite thermoelasticity. American Mineralogist, 89, 204–210.",
+   "verification": "unverified"
+  },
+  {
+   "id": "shannon-1976-ionic-radii",
+   "provider": "Shannon (1976), via Database of Ionic Radii (Imperial College London)",
+   "title": "Rayons ioniques effectifs (coordinence VI) : Na 1.02 Å, Cl 1.81 Å",
+   "url": "http://abulafia.mt.ic.ac.uk/shannon/",
+   "retrievedAt": "2026-11-14T22:20:00.000Z",
+   "license": "Valeurs publiées (Acta Cryst. A32, 751–767) — citation demandée",
+   "notes": "Shannon, R. D. (1976). Revised effective ionic radii and systematic studies of interatomic distances in halides and chalcogenides. Acta Crystallographica, A32, 751–767. Coordinence : VI (octaédrique, comme dans la halite). Utilisés uniquement pour la représentation « espace rempli » de la maille.",
+   "verification": "unverified"
+  },
+  {
+   "id": "cod-9003308-structure-3d-nexus",
+   "provider": "NEXUS LAB (construction géométrique)",
+   "recordId": "CID 5234",
+   "title": "Structure 3D construite : maille conventionnelle (27 sites) de type NaCl",
+   "retrievedAt": "2026-11-14T22:20:00.000Z",
+   "license": "MIT (fichier généré par scripts/build-3d-structures.mjs)",
+   "notes": "PubChem ne fournit pas de conformère 3D pour ce composé ionique, qui n'existe pas sous forme de molécule NaCl à l'état solide. La maille affichée est une géométrie idéale (positions de Wyckoff 4a/4b, sans agitation thermique). Les traits relient les premiers voisins Na⁺–Cl⁻ (a/2) et ne représentent pas des liaisons covalentes.",
+   "transformations": [
+    "27 sites aux positions (i, j, k)·a/2 pour i, j, k ∈ {0, 1, 2}, centrés sur l'origine ; parité de i+j+k → espèce ionique ; charges formelles +1/−1 ; 54 contacts premiers voisins écrits comme liaisons d'ordre 1."
+   ],
+   "verification": "automated"
+  }
+ ],
+ "geometry": {
+  "kind": "crystal-unit-cell",
+  "status": "measured",
+  "sourceId": "cod-9003308-halite-lattice",
+  "latticeParameter_A": 5.6401,
+  "nearestNeighbourDistance_A": 2.82005,
+  "spaceGroup": "Fm-3m (n° 225)",
+  "temperature_K": 298.15,
+  "ionicRadii_A": {
+   "Na": 1.02,
+   "Cl": 1.81
+  },
+  "note": "Paramètre de maille a mesuré par diffraction (Halite, T = 298.15 K, P = 0 kbar). La distance premier voisin a/2 est déduite de a (calcul trivial, pas une mesure indépendante)."
+ }
+}
