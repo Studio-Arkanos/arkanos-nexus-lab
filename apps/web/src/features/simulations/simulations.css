@@ -1,0 +1,197 @@
+.sim-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.sim-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  background: var(--bg1);
+  color: var(--mut);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.sim-tab[aria-selected="true"] {
+  border-color: var(--cy);
+  color: var(--tx);
+  background: rgba(53, 224, 255, 0.08);
+}
+
+.rxn-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.rxn-input {
+  flex: 1 1 320px;
+  font-family: var(--fm);
+  font-size: 1rem;
+}
+
+.rxn-result-eq {
+  padding: 16px;
+  border-radius: var(--r);
+  border: 1px solid rgba(53, 224, 255, 0.35);
+  background: rgba(53, 224, 255, 0.05);
+  font-size: 1.25rem;
+  font-weight: 600;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.rxn-eq-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.rxn-coeff {
+  color: var(--cy);
+  font-family: var(--fm);
+  font-weight: 700;
+}
+
+.rxn-arrow {
+  color: var(--am);
+  margin: 0 6px;
+  font-weight: 700;
+}
+
+.rxn-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.rxn-table th,
+.rxn-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line2);
+  text-align: left;
+}
+
+.rxn-table th {
+  color: var(--mut);
+  font-weight: 600;
+}
+
+.rxn-examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.rxn-example-btn {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: var(--r);
+  border: 1px solid var(--line2);
+  background: var(--bg1);
+  color: var(--tx);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rxn-example-btn:hover {
+  border-color: var(--cy);
+}
+
+.vlab-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .vlab-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.vlab-exp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vlab-exp-btn {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: var(--r);
+  border: 1px solid var(--line2);
+  background: var(--bg1);
+  color: var(--tx);
+  cursor: pointer;
+}
+
+.vlab-exp-btn--active {
+  border-color: var(--cy);
+  background: rgba(53, 224, 255, 0.08);
+}
+
+.vlab-stage {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+@media (max-width: 720px) {
+  .vlab-stage {
+    grid-template-columns: 1fr;
+  }
+}
+
+.vlab-apparatus-box,
+.vlab-chart-box {
+  background: var(--bg0);
+  border: 1px solid var(--line2);
+  border-radius: var(--r);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.vlab-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.vlab-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vlab-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+}
+
+.vlab-metric {
+  border: 1px solid var(--line2);
+  border-radius: var(--r);
+  padding: 10px 12px;
+  background: var(--bg1);
+}

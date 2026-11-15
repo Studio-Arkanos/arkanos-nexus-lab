@@ -135,20 +135,46 @@ describe("moteur rdkit-js L2 (dans le registre de l'application)", () => {
   });
 });
 
+describe("moteurs de la phase 3 (equation-balancer et virtual-lab)", () => {
+  it("équilibre une équation redox via equation-balancer et retourne des métadonnées complètes", async () => {
+    const balancer = engineRegistry.get("equation-balancer");
+    expect(balancer).not.toBeNull();
+    expect(await balancer!.isAvailable()).toBe(true);
+    const res = await balancer!.run({ equation: "Fe + O2 -> Fe2O3" });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect((res.value as { balancedEquation: string }).balancedEquation).toBe("4 Fe + 3 O2 -> 2 Fe2O3");
+    expect(isCompleteMetadata(res.metadata)).toBe(true);
+  });
+
+  it("exécute virtual-lab de façon déterministe avec métadonnées complètes", async () => {
+    const vlab = engineRegistry.get("virtual-lab");
+    expect(vlab).not.toBeNull();
+    expect(await vlab!.isAvailable()).toBe(true);
+    const res = await vlab!.run({
+      experimentId: "aqueous-dilution",
+      params: { c1: 1.0, v1Ml: 20, v2Ml: 200 },
+    });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(isCompleteMetadata(res.metadata)).toBe(true);
+  });
+});
+
 describe("registre des moteurs de l'application", () => {
-  it("annonce les moteurs réellement opérationnels (nexus-mass, nexus-structure-check, rdkit-js) et les prévus", async () => {
+  it("annonce les moteurs réellement opérationnels et les moteurs prévus (Phase 4+)", async () => {
     const manifests = await engineRegistry.manifests();
     const available = manifests.filter((m) => m.available).map((m) => m.id).sort();
     expect(available).toEqual([...OPERATIONAL_ENGINE_IDS].sort());
-    expect(available).toContain("rdkit-js");
+    expect(available).toEqual(expect.arrayContaining(["rdkit-js", "equation-balancer", "virtual-lab"]));
     const planned = manifests.filter((m) => !m.available);
-    expect(planned.map((m) => m.id)).toEqual(expect.arrayContaining(["equation-balancer"]));
+    expect(planned.map((m) => m.id)).toEqual(expect.arrayContaining(["crystal-lattice-solver"]));
   });
 
   it("un moteur prévu renvoie unsupported avec des métadonnées complètes", async () => {
-    const eq = engineRegistry.get("equation-balancer");
-    expect(eq).not.toBeNull();
-    const r = await eq!.run({ equation: "H2 + O2 -> H2O" });
+    const crystal = engineRegistry.get("crystal-lattice-solver");
+    expect(crystal).not.toBeNull();
+    const r = await crystal!.run({ formula: "NaCl" });
     expect(r.ok).toBe(false);
     if (r.ok) return;
     expect(r.unsupported).toBe(true);

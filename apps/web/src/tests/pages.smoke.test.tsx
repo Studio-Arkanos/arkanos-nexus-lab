@@ -22,6 +22,7 @@ import ProjectsPage from "@/features/projects/ProjectsPage";
 import ProjectDetailPage from "@/features/projects/ProjectDetailPage";
 import LibraryPage from "@/features/library/LibraryPage";
 import SettingsPage from "@/features/settings/SettingsPage";
+import SimulationsPage from "@/features/simulations/SimulationsPage";
 import ComingSoonPage from "@/features/placeholders/ComingSoonPage";
 import NotFoundPage from "@/features/placeholders/NotFoundPage";
 
@@ -225,8 +226,41 @@ describe("rendu des pages (fumée)", () => {
     expect(t).toContain("rdkit-js");
     expect(t).toContain(fr.settings.engineAvailable);
     expect(t).toContain("equation-balancer");
+    expect(t).toContain("virtual-lab");
+    expect(t).toContain("crystal-lattice-solver");
     expect(t).toContain(fr.settings.engineUnavailable);
     expect(t).toContain(fr.settings.moduleStatus.planned);
+  });
+
+  it("simulations : équilibreur BigInt, garde-fou sécurité et laboratoire virtuel (5 expériences)", async () => {
+    const c = await render("/simulations", [{ path: "/simulations", element: <SimulationsPage /> }]);
+    for (let i = 0; i < 6; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 25));
+      });
+    }
+    const t = text(c);
+    expect(t).toContain(fr.simulations.title);
+    expect(t).toContain(fr.simulations.reactions.distinctionNotice);
+    expect(t).toContain("MnO");
+    expect(t).toContain("Charge totale (q)");
+    expect(t).toContain("17");
+
+    // Passage sur l'onglet Laboratoire Virtuel
+    const vlabTab = Array.from(c.querySelectorAll("button[role='tab']")).find((b) =>
+      b.textContent?.includes(fr.simulations.tabVirtualLab),
+    ) as HTMLButtonElement | undefined;
+    expect(vlabTab).toBeDefined();
+    await act(async () => vlabTab!.click());
+    for (let i = 0; i < 6; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 25));
+      });
+    }
+    const tv = text(c);
+    expect(tv).toContain(fr.simulations.virtualLab.disclaimerBanner);
+    expect(tv).toContain("Masse, volume et masse volumique");
+    expect(tv).toContain("Changement d'état de l'eau pure");
   });
 
   it("calculateur de masse molaire : résultat via le moteur nexus-mass avec métadonnées", async () => {

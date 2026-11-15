@@ -1,4 +1,4 @@
-# SCIENTIFIC_MODELS — méthodes, hypothèses et limites (NEXUS LAB 0.5.0)
+# SCIENTIFIC_MODELS — méthodes, hypothèses et limites (NEXUS LAB 0.6.0)
 
 Chaque valeur affichée porte un **statut** :
 
@@ -85,18 +85,35 @@ Deux niveaux distincts coexistent et ne sont jamais confondus :
 ### 6.5 Propriétés PubChem calculées (statut `database`)
 Sur les fiches de la bibliothèque embarquée et lors d'une recherche PubChem optionnelle, XLogP, TPSA, donneurs/accepteurs H, liaisons rotatives et atomes lourds affichés depuis PubChem restent marqués `database`. Dans Molecule Studio, les descripteurs calculés en temps réel par RDKit.js portent le statut `computed` (niveau L2) avec les métadonnées du calcul.
 
-## 7. Moteurs enregistrés (0.5.0)
+## 7. Réactions chimiques (`equation-balancer 1.0.0`, L1) et laboratoire virtuel (`virtual-lab 1.0.0`, L1/L3)
+
+### 7.1 Équilibrage matriciel exact (`equation-balancer`, niveau L1)
+- **Méthode** : résolution du système linéaire homogène de conservation `A · x = 0` par élimination de Gauss-Jordan (RREF) sur les rationnels exacts **`Q(BigInt)`**, suivi d'une réduction aux plus petits entiers strictement positifs via PPCM/PGCD `BigInt`. Les lignes couvrent chaque élément présent ainsi que la charge électrique globale dès qu'une espèce ionique (ou `e-`) est présente.
+- **Garanties** : vérification indépendante post-calcul (`avant === après` pour chaque élément et pour la charge totale) ; calcul de la masse molaire stœchiométrique par mole d'avancement `ξ = 1 mol`.
+- **Limites explicites** : vérifie **uniquement** la conservation algébrique ; une équation équilibrée ne prouve ni la faisabilité expérimentale, ni la spontanéité thermodynamique (`ΔG°`), ni la cinétique. Les systèmes impossibles (`nullité = 0`), sous-déterminés (`nullité > 1`) ou mal orientés (coefficient négatif) renvoient une erreur explicite ; aucune heuristique hasardeuse n'est utilisée.
+
+### 7.2 Laboratoire virtuel (`virtual-lab`, niveaux L1 / L3)
+Cinq expériences prédéfinies et déterministes (aucune consigne opératoire ni préparation réelle) :
+1. **`density-identification` (L1)** : `m = ρ × V` avec constantes à 20 °C (eau `0,9982`, éthanol `0,789`, glycérol `1,261`, huile modèle `0,920` g/mL ; sources CRC/PubChem). Sans dilatation thermique.
+2. **`aqueous-dilution` (L1)** : `C₂ = C₁ × (V₁ / V₂)` sur un traceur coloré abstrait inoffensif. Suppose l'additivité idéale des volumes.
+3. **`ph-pedagogical` (L3)** : `pH = -log₁₀([H₃O⁺])` ou `14 + log₁₀([OH⁻])` à `25 °C` (`Ke = 10⁻¹⁴`). Restreint au domaine dilué `[10⁻⁶ ; 10⁻¹] mol/L`, coefficient d'activité `γ = 1` ; non applicable aux acides/bases faibles sans `pKa`.
+4. **`phase-change-water` (L3)** : courbe `T = f(Q)` isobare à `1 atm` (`c_glace = 2,09 J/g·K`, `L_fus = 333,5 J/g`, `c_eau = 4,184 J/g·K`, `L_vap = 2257 J/g`, `c_vapeur = 2,01 J/g·K`), illustrant les paliers isothermes `0 °C` et `100 °C`. Enceinte adiabatique idéale sans perte thermique.
+5. **`mass-conservation` (L1)** : comparaison bilan masse en système fermé (`Δm = 0,00 g`) vs système ouvert avec perte de `CO₂(g)` modèle (sans poussée d'Archimède de l'air).
+
+## 8. Moteurs enregistrés (0.6.0)
 
 | Moteur | Version | Niveau | Enveloppe / Implémentation | Entrée | Disponible | Métadonnées clés |
 |---|---|---|---|---|---|---|
 | `nexus-mass` | 1.1.0 | L1 | formula-v1 + mass-v1 + mass-composition-v1 | `{ formula }` | oui | méthode `M = Σ nᵢ·Aᵢ` et `% massique`, unités g/mol et %, avertissements charge / éléments sans masse standard IUPAC |
 | `nexus-structure-check` | 1.0.0 | L1 | parser-v2 + validator-v2 | `{ text, format? }` | oui | limites : V2000 uniquement, aucune valence/aromaticité/stéréo (assurée par L2) |
 | `rdkit-js` | 1.0.0 | L2 | `@rdkit/rdkit@2026.9.2` (Web Worker + `AbortSignal`) | `{ text, format?, regenerateCoords? }` | oui (si WASM actif) | SMILES & MOL V2000/V3000, CoordGen 2D, valence, CIP R/S & E/Z, masse exacte, descripteurs 2D ; entrée InChI et 3D ETKDG non prises en charge |
-| `equation-balancer` | 0.0.0 | L1 | — | — | **non (prévu phase 3)** | `run()` → `unsupported`, aucune approximation |
+| `equation-balancer` | 1.0.0 | L1 | `rref-bigint-nullspace-v1` (Web Worker + `AbortSignal`) | `{ equation }` | oui | conservation éléments + charge exacte BigInt, garde-fou sécurité ; n'évalue ni thermodynamique ni cinétique |
+| `virtual-lab` | 1.0.0 | L3 | `virtual-lab-v1` (Web Worker + `AbortSignal`) | `{ experimentId, params }` | oui | 5 expériences virtuelles reproductibles, graphiques & exports CSV/JSON ; modèles idéalisés |
+| `crystal-lattice-solver` | 0.0.0 | L2 | — | — | **non (prévu phase 4)** | `run()` → `unsupported`, aucune approximation |
 
 Règle : un moteur n'apparaît « opérationnel » dans l'interface que si `isAvailable()` renvoie `true` à l'exécution (test `engines.test.ts`).
 
-## 8. Profils de performance (convention NEXUS LAB, ADR-0006)
+## 9. Profils de performance (convention NEXUS LAB, ADR-0006)
 
 Les seuils ne sont pas des grandeurs scientifiques mais des conventions d'ingénierie, documentées pour être ajustées à partir de mesures réelles :
 
@@ -106,13 +123,13 @@ Les seuils ne sont pas des grandeurs scientifiques mais des conventions d'ingén
 
 Effets implémentés (`PROFILE_EFFECTS`) : en profil **Essentiel**, la fiche molécule s'ouvre en 2D (3D disponible à la demande), sans anticrénelage ni effets (occlusion ambiante, contours) ; en Standard et Avancé, 3D automatique avec anticrénelage et effets. Aucun autre effet n'est revendiqué (ADR‑0006, ADR‑0007).
 
-## 9. Ce que NEXUS LAB 0.5.0 ne fait pas
+## 10. Ce que NEXUS LAB 0.6.0 ne fait pas
 
 - Pas de génération de conformères 3D locale (ETKDG/MMFF absents de RDKit MinimalLib), pas d'import `InChI=...` en entrée, pas de surfaces moléculaires, d'orbitales ni de trajectoires ; les mesures 3D ne sont pas des mesures expérimentales (voir §6.3).
-- Pas de prédiction de solubilité expérimentale, de pKa, de toxicité ni de réactivité ; pas encore d'équilibrage d'équations, de thermodynamique, de cinétique, de simulation d'expérience ni de données biologiques. Ces modules sont planifiés (`ROADMAP.md`) et seront documentés ici avec leurs modèles et versions le jour où ils existeront.
-- Aucune information opératoire (quantités, conditions, procédures) n'est — ni ne sera — fournie ; voir `SECURITY.md`.
+- Pas de prédiction thermodynamique (`ΔG°`, `ΔH°`), de cinétique chimique, de solubilité expérimentale ou de réactivité réelle ; pas encore de matériaux cristallins avancés (Phase 4) ni de BioLab (Phase 4). Ces modules sont planifiés (`ROADMAP.md`) et seront documentés ici avec leurs modèles et versions le jour où ils existeront.
+- Aucune information opératoire (quantités pratiques, conditions de synthèse, procédures) n'est — ni ne sera — fournie ; voir `SECURITY.md`.
 
-## 10. Versions de modèles et de moteurs
+## 11. Versions de modèles et de moteurs
 
 | Modèle / moteur | Version | Fichier |
 |---|---|---|
@@ -124,5 +141,7 @@ Effets implémentés (`PROFILE_EFFECTS`) : en profil **Essentiel**, la fiche mol
 | Moteur masse molaire & composition | nexus-mass 1.1.0 | `packages/molecular-engine/src/engines/massEngine.ts` |
 | Moteur contrôle structurel | nexus-structure-check 1.0.0 | `packages/molecular-engine/src/engines/structureEngine.ts` |
 | Moteur chimio-informatique L2 | rdkit-js 1.0.0 (`@rdkit/rdkit@2026.9.2`) | `packages/molecular-engine/src/engines/rdkitEngine.ts`, `packages/molecular-engine/src/rdkitCore.ts` |
+| Équilibreur matriciel exact | equation-balancer 1.0.0 | `packages/reaction-engine/src/balancerEngine.ts` |
+| Simulateur laboratoire virtuel | virtual-lab 1.0.0 | `packages/reaction-engine/src/virtualLabEngine.ts` |
 
 Versions indépendantes de celle de l'application (SemVer, cahier des charges §14) : un changement de résultat pour une même entrée exige une version majeure du moteur, une entrée dans `CHANGELOG.md` et la mise à jour de ce document. Les jeux de données ont leur propre version (date de récupération, voir `DATA_SOURCES.md`).

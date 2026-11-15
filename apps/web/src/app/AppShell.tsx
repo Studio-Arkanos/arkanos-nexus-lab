@@ -19,7 +19,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: "/", key: "home", icon: "home", available: true, primary: true },
   { to: "/elements", key: "elements", icon: "atom", available: true, primary: true },
   { to: "/molecules", key: "molecules", icon: "molecule", available: true, primary: true },
-  { to: "/simulations", key: "simulations", icon: "flask", available: false },
+  { to: "/simulations", key: "simulations", icon: "flask", available: true },
   { to: "/materiaux", key: "materials", icon: "cube", available: false },
   { to: "/biolab", key: "biolab", icon: "dna", available: false },
   { to: "/bibliotheque", key: "library", icon: "book", available: true, primary: true },

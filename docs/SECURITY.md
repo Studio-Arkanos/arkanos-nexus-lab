@@ -1,12 +1,13 @@
-# SECURITY — règles de sécurité et validation des entrées (NEXUS LAB 0.5.0)
+# SECURITY — règles de sécurité et validation des entrées (NEXUS LAB 0.6.0)
 
 ## 1. Sécurité par conception (contenu)
 
 NEXUS LAB est un outil pédagogique. Les règles suivantes s'appliquent à l'interface, aux données embarquées, aux moteurs, aux imports/exports et à tout futur assistant ou backend :
 
-- **Jamais** de recette, de quantité, de condition opératoire (température, pression, durée, concentration), d'étape de synthèse, de purification ou de concentration, d'instruction de manipulation ou d'élimination.
+- **Jamais** de recette, de quantité pratique, de condition opératoire (température, pression, durée, concentration), d'étape de synthèse, de purification ou de concentration, d'instruction de manipulation ou d'élimination.
 - **Jamais** de données sur des substances dangereuses ou réglementées au-delà de leur identité chimique publique ; aucune donnée de toxicité, de dosage ou d'administration ; aucun conseil médical.
-- Les futurs modules (réactions, laboratoire virtuel, BioLab) n'offriront que des **scénarios prédéfinis et abstraits** : pas d'expérimentation libre de composés sur des organismes, pas de procédure de modification génétique.
+- **Reaction Engine & Virtual Lab (Phase 3)** : garde-fou explicite dans `packages/reaction-engine/src/safety.ts` bloquant dès le parsing toute espèce explosive, toxique ou réglementée ainsi que toute requête opératoire (`synthèse`, `recette`, `protocole`, `purifier`, `concentrer`, …) ; distinction permanente entre équilibrage mathématique et faisabilité expérimentale ; avertissements explicites contre toute transposition réelle des valeurs simulées.
+- Les futurs modules (BioLab, assistant) n'offriront que des **scénarios prédéfinis et abstraits** : pas d'expérimentation libre de composés sur des organismes, pas de procédure de modification génétique.
 - La bibliothèque moléculaire est une **liste fermée** de 30 composés courants (eau, gaz atmosphériques, hydrocarbures simples, biomolécules, médicaments grand public identifiés par leur seule fiche PubChem). Toute extension passe par une revue de la liste `LIBRARY` dans `scripts/fetch-molecules.mjs`.
 - Les textes d'interface rappellent ces limites (bandeau de sécurité dans Paramètres › À propos, notices « ne constitue pas une validation expérimentale »).
 

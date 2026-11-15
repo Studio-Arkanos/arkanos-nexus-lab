@@ -7,6 +7,7 @@ import { APP_VERSION } from "@/app/version";
 import { clearAppCaches, storageEstimate, type Preferences } from "@/storage/settings";
 import { exportProjectBundle, projectStore } from "@/storage/projects";
 import { historyStore } from "@/storage/history";
+import { labReportsStore } from "@/storage/labReports";
 import { isIndexedDbAvailable } from "@/storage/db";
 import { detectWebGL } from "@/services/network";
 import { elementRepository } from "@/scientific/elementRepository";
@@ -360,6 +361,7 @@ export default function SettingsPage() {
             setConfirmWipe(false);
             const r = await projectStore.removeAll();
             await historyStore.clear();
+            await labReportsStore.clear();
             await clearAppCaches();
             if (r.ok) toast.push(d.settings.deleteAllDone, "ok");
             else toast.push(r.error, "error");

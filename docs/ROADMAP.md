@@ -60,11 +60,14 @@ Reste à faire pour clore formellement la phase 1 : vérification manuelle sur u
 - ✅ **Guide de déploiement & CSP (`docs/DEPLOYMENT_CSP.md`)**, ADR-0009, **141 tests passants** (`typecheck` 8/8, PWA 90 entrées dont `RDKit_minimal.wasm` pré-caché).
 - **Non fait, volontairement** : génération locale de conformères 3D (absente de RDKit MinimalLib) et parsing `InChI=...` en entrée ; vérification visuelle en navigateur réel sur téléphone et ordinateur (même procédure §6 du README).
 
-## Phase 3 — Reaction Engine et Virtual Lab (P2)
+## Phase 3 — Reaction Engine et Virtual Lab ✅ livré en 0.6.0 (2026-11-15)
 
-- Équilibrage d'équations (méthode matricielle, conservation atomes/charges) ; distinction explicite « équation équilibrée ≠ réaction observée ».
-- Base de réactions pédagogiques **prédéfinies**, sourcées, sans conditions opératoires.
-- Laboratoire virtuel : scénarios abstraits (dissolution, changement d'état, mélange idéal) avec modèles versionnés et hypothèses affichées.
+- ✅ **Paquet `@nexus-lab/reaction-engine`** (`packages/reaction-engine/`, 7 tests) et isolation Web Worker (`reaction.worker.ts` + `reactionWorkerClient.ts`).
+- ✅ **Garde-fou sécurité par conception (`safety.ts`)** : blocage explicite des termes opératoires et substances dangereuses/réglementées avant tout calcul.
+- ✅ **Moteur `equation-balancer 1.0.0` (niveau L1)** : résolution exacte par élimination de Gauss-Jordan rationnelle (`BigInt`), conservation des atomes et de la charge électrique globale, masses molaires stœchiométriques (118 éléments), explication étape par étape, calculateur stœchiométrique théorique (`ξ`), catalogue pédagogique de 14 réactions sûres, et distinction explicite « équation équilibrée ≠ réaction observée / faisabilité thermodynamique ».
+- ✅ **Moteur `virtual-lab 1.0.0` (niveaux L1/L3)** : 5 expériences numériques sûres et prédéfinies (masse volumique, dilution abstraite, pH modèle à 25 °C, changement d'état isobare de l'eau, conservation de la masse en système fermé vs ouvert), instruments SVG interactifs, graphiques XY, tableaux reproductibles, journal local des comptes rendus (`labReportsStore`) et exports **CSV** / **JSON**.
+- ✅ **`SimulationsPage` (`/simulations`)** promu module `available` (`1.0.0`) ; ADR-0010, `TECHNICAL_SPEC.md` mis à jour vers `0.6.0`, **151 tests passants** (`typecheck` 9/9, PWA 94 entrées dont `reaction.worker`).
+- **Non fait, volontairement** : évaluation thermodynamique (`ΔG°`, constantes d'équilibre) et cinétique ; vérifications manuelles en navigateur réel (procédure §6 du README).
 
 ## Phase 4 — Materials Lab et BioLab (P2) · coques natives
 

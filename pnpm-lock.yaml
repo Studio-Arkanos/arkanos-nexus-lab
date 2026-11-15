@@ -37,6 +37,9 @@ importers:
       '@nexus-lab/one-id-client':
         specifier: workspace:*
         version: link:../../packages/one-id-client
+      '@nexus-lab/reaction-engine':
+        specifier: workspace:*
+        version: link:../../packages/reaction-engine
       '@nexus-lab/simulation-contracts':
         specifier: workspace:*
         version: link:../../packages/simulation-contracts
@@ -149,6 +152,28 @@ importers:
 
   packages/one-id-client:
     devDependencies:
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 4.1.12
+        version: 4.1.12(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(terser@5.51.2))
+
+  packages/reaction-engine:
+    dependencies:
+      '@nexus-lab/chemistry':
+        specifier: workspace:*
+        version: link:../chemistry
+      '@nexus-lab/domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@nexus-lab/simulation-contracts':
+        specifier: workspace:*
+        version: link:../simulation-contracts
+    devDependencies:
+      '@nexus-lab/test-fixtures':
+        specifier: workspace:*
+        version: link:../test-fixtures
       typescript:
         specifier: 5.9.3
         version: 5.9.3

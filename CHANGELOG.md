@@ -6,6 +6,36 @@ Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont 
 
 _Rien pour l'instant._
 
+## [0.6.0] — 2026-11-15 — Phase 3 Reaction Engine & Virtual Lab : équilibrage matriciel exact (BigInt) et laboratoire virtuel
+
+### Ajouté
+- **Paquet `@nexus-lab/reaction-engine`** (`0.1.0`, ADR-0010) :
+  - **Garde-fou sécurité par conception (`safety.ts`)** : bloque avant tout calcul les requêtes à caractère opératoire (`synthèse`, `recette`, `protocole`, `purifier`, `concentrer`, …) ainsi que les substances dangereuses ou réglementées.
+  - **Parseur d'équations chimiques (`equationParser.ts`)** : flèches `->`, `→`, `<->`, `=`, états `(s)/(l)/(g)/(aq)`, espèces neutres, ioniques (`Fe^2+`, `MnO4^-`, `SO4^2-`) et électrons (`e-`), borné à 500 caractères et 12 espèces.
+  - **Moteur `equation-balancer 1.0.0` (niveau `L1`)** : équilibrage matriciel exact par élimination de Gauss-Jordan rationnelle (`BigInt`, sans arrondi flottant), vérification indépendante élément par élément et de la charge électrique totale, calcul des masses molaires stœchiométriques sur les 118 éléments, explication étape par étape, refus explicite des équations impossibles ou sous-déterminées (`nullité ≠ 1`) et **distinction explicite équilibre mathématique ≠ faisabilité thermodynamique/expérimentale**.
+  - **Répertoire pédagogique (`CURATED_REACTIONS`)** : 14 transformations scolaires sûres et sourcées (combinaison, décomposition, acido-basique, oxydoréduction, précipitation, combustion théorique, changement d'état physique).
+  - **Moteur `virtual-lab 1.0.0` (niveaux `L1` / `L3`)** : 5 expériences virtuelles reproductibles et sûres (`density-identification`, `aqueous-dilution`, `ph-pedagogical`, `phase-change-water`, `mass-conservation`) avec génération de séries XY, tableaux de mesures et export CSV (`virtualLabToCsv`).
+- **Web Worker Phase 3** (`apps/web/src/scientific/reaction.worker.ts` + `reactionWorkerClient.ts`) : exécution isolée hors fil principal navigateur avec support d'`AbortSignal` et repli direct sans Worker pour Vitest/Node.
+- **Page `SimulationsPage` (`/simulations`)** :
+  - **Onglet Équilibreur & Réactions** : saisie d'équation, catalogue filtrable par catégorie, tableau de conservation atomes/charges, calculateur stœchiométrique théorique (`ξ`), étapes de résolution, historique de session, `CalculationMeta` et enregistrement dans le journal.
+  - **Onglet Laboratoire Virtuel** : 5 expériences avec objectifs/modèle/limites visibles, schémas vectoriels SVG des instruments (`VirtualApparatusSvg`), graphique SVG `VirtualChartSvg`, tableau de mesures, observations personnelles, exports **CSV** et **JSON** et enregistrement dans le journal (`labReportsStore`).
+- **Journal local `labReportsStore`** (`apps/web/src/storage/labReports.ts`) persisté dans IndexedDB v3 (`settings.lab_reports_v1`), affiché sur l'accueil (`HomePage`) et effacé proprement lors de la réinitialisation complète dans Paramètres.
+- **Documentation & ADR** : **ADR-0010**, refonte complète de **`TECHNICAL_SPEC.md` (`0.3.0 → 0.6.0`)**, mise à jour de `docs/{ARCHITECTURE,SCIENTIFIC_MODELS,SECURITY,ROADMAP}.md`, `README.md`, `CHANGELOG.md`.
+
+### Modifié
+- **`apps/web/src/app/{AppShell,routes,modules}.ts`** : module `simulations` promu `available` (`1.0.0`, phase 3) dans la navigation et le registre des modules.
+- **`apps/web/src/scientific/engines/registry.ts`** : `equation-balancer 1.0.0` et `virtual-lab 1.0.0` enregistrés comme opérationnels ; `crystal-lattice-solver` (Phase 4 — Materials Lab) enregistré comme moteur `planned`.
+- **Versions** : racine (`nexus-lab`) et `@nexus-lab/web` → `0.6.0` ; nouveau paquet `@nexus-lab/reaction-engine` → `0.1.0`.
+
+### Limites explicites conservées
+- L'équilibreur ne détermine ni la spontanéité thermodynamique (`ΔG°`) ni la cinétique chimique.
+- Les expériences du laboratoire virtuel reposent sur des modèles pédagogiques idéalisés (aucune consigne opératoire ni transposition à une manipulation réelle).
+
+### Vérifié dans cet environnement
+- `pnpm -r typecheck` : 9/9 paquets sans erreur.
+- `pnpm -r test` : **151/151** tests passants dans 21 fichiers (`simulation-contracts` 8, `one-id-client` 4, `chemistry` 9, `test-fixtures` 2, `data-sources` 3, `molecular-engine` 5, `reaction-engine` 7, `web` 113).
+- `pnpm build` : succès (Vite 8.3.8, `PWA v2.0.0`, 94 entrées précachées / 9 361,47 KiB dont `reaction.worker`, `rdkit.worker` et `RDKit_minimal.wasm`).
+
 ## [0.5.0] — 2026-11-15 — Phase 2 Molecule Studio : RDKit.js en Web Worker, éditeur 2D, imports/exports, PubChem optionnel
 
 ### Ajouté

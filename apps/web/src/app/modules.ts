@@ -9,7 +9,7 @@
  */
 import type { ModuleManifest, ModuleStatus, PlatformRequirement } from "@nexus-lab/domain";
 import type { EngineManifest } from "@nexus-lab/simulation-contracts";
-import { MASS_ENGINE_ID, STRUCTURE_ENGINE_ID } from "@/scientific/engines/registry";
+import { EQUATION_BALANCER_ID, MASS_ENGINE_ID, STRUCTURE_ENGINE_ID, VIRTUAL_LAB_ENGINE_ID } from "@/scientific/engines/registry";
 import type { Capabilities } from "@/services/capabilities";
 
 export const MODULES: readonly ModuleManifest[] = [
@@ -102,13 +102,22 @@ export const MODULES: readonly ModuleManifest[] = [
   {
     id: "simulations",
     labelKey: "simulations",
-    version: "0.0.0",
-    status: "planned",
-    capabilities: [],
-    requiresEngines: ["equation-balancer"],
-    requiresPlatform: ["wasm"],
+    version: "1.0.0",
+    status: "available",
+    capabilities: [
+      "equation-balancer-bigint",
+      "element-charge-conservation",
+      "curated-reactions-catalog",
+      "virtual-lab-5-experiments",
+      "csv-json-export",
+    ],
+    requiresEngines: [EQUATION_BALANCER_ID, VIRTUAL_LAB_ENGINE_ID],
+    requiresPlatform: [],
     dependsOn: ["molecules"],
-    limits: ["Non disponible dans cette version."],
+    limits: [
+      "L'équilibrage vérifie uniquement la conservation des atomes et des charges (aucune évaluation thermodynamique/cinétique).",
+      "Les 5 expériences virtuelles sont des modèles idéalisés et prédéfinis à visée pédagogique ; aucune consigne opératoire.",
+    ],
     route: "/simulations",
     phase: 3,
   },
