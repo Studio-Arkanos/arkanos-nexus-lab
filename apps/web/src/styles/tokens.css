@@ -1,0 +1,84 @@
+/* ============================================================
+   NEXUS LAB — design tokens
+   Hérités de la charte ARKANOS.SYS (palette nuit / cyan / ambre,
+   Orbitron · Rajdhani · Share Tech Mono) dans une déclinaison sobre :
+   pas de scanlines, pas de grille animée, pas de glitch — la sensation
+   « technologie avancée » vient de la visualisation scientifique.
+   ============================================================ */
+:root {
+  /* Fonds */
+  --bg: #04060d;
+  --bg2: #0a101f;
+  --pan: #0b1223;
+  --pan2: #0f1a33;
+  --pan-hover: #122040;
+
+  /* Accents (modérés) */
+  --cy: #35e0ff;
+  --cy-dim: #0e7ea3;
+  --cy-soft: rgba(53, 224, 255, 0.12);
+  --am: #ffb454;
+  --am-soft: rgba(255, 180, 84, 0.14);
+  --mg: #ff5d7a;
+  --mg-soft: rgba(255, 93, 122, 0.14);
+  --ok: #5dffa0;
+  --ok-soft: rgba(93, 255, 160, 0.12);
+  --vio: #9d7bff;
+  --vio-soft: rgba(157, 123, 255, 0.14);
+
+  /* Texte */
+  --tx: #dff1ff;
+  --tx-strong: #ffffff;
+  --mut: #7d93b5;
+  --mut2: #4f6283;
+
+  /* Lignes */
+  --line: rgba(53, 224, 255, 0.22);
+  --line2: #16263f;
+
+  /* Typographie */
+  --ft: "Orbitron", "Segoe UI", system-ui, sans-serif;
+  --fb: "Rajdhani", "Segoe UI", system-ui, sans-serif;
+  --fm: "Share Tech Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* Géométrie */
+  --radius: 10px;
+  --radius-sm: 6px;
+  --notch: polygon(
+    0 8px,
+    8px 0,
+    calc(100% - 8px) 0,
+    100% 8px,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    8px 100%,
+    0 calc(100% - 8px)
+  );
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --focus: 0 0 0 3px rgba(53, 224, 255, 0.45);
+
+  /* Dimensions de mise en page */
+  --nav-w: 232px;
+  --nav-w-collapsed: 64px;
+  --bottom-nav-h: 62px;
+  --touch: 44px;
+
+  /* Familles chimiques (couleur + libellé obligatoire ailleurs) */
+  --cat-nonmetal: #5dffa0;
+  --cat-noble-gas: #9d7bff;
+  --cat-alkali: #ff5d7a;
+  --cat-alkaline-earth: #ffb454;
+  --cat-metalloid: #35e0ff;
+  --cat-halogen: #ffe66d;
+  --cat-post-transition: #7fb8ff;
+  --cat-transition: #ff9ecb;
+  --cat-lanthanide: #c7a4ff;
+  --cat-actinide: #ff8f6b;
+  --cat-unknown: #7d93b5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0;
+  }
+}

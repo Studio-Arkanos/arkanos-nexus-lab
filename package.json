@@ -1,0 +1,24 @@
+{
+  "name": "nexus-lab",
+  "private": true,
+  "version": "0.4.0",
+  "description": "NEXUS LAB — laboratoire scientifique numérique de l'écosystème Arkanos (monorepo pnpm).",
+  "license": "MIT",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=20.19.0",
+    "pnpm": ">=10"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @nexus-lab/web dev",
+    "build": "pnpm -r --if-present typecheck && pnpm --filter @nexus-lab/web build",
+    "preview": "pnpm --filter @nexus-lab/web preview",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "data:elements": "node scripts/fetch-elements.mjs",
+    "data:molecules": "node scripts/fetch-molecules.mjs",
+    "data:structures": "node scripts/build-3d-structures.mjs",
+    "data:manifests": "node scripts/build-manifests.mjs",
+    "icons": "python3 scripts/make-icons.py"
+  }
+}

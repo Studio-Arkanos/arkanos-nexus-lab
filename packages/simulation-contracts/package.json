@@ -1,0 +1,22 @@
+{
+  "name": "@nexus-lab/simulation-contracts",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Contrats communs des moteurs scientifiques NEXUS LAB : niveaux de calcul, métadonnées obligatoires, interface ScientificEngine, registre.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

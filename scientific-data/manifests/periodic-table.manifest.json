@@ -1,0 +1,62 @@
+{
+  "manifestVersion": 1,
+  "datasetId": "nexus-lab.elements",
+  "datasetVersion": "2026-11-14",
+  "schemaVersion": 1,
+  "kind": "periodic-table",
+  "recordCount": 118,
+  "units": {
+    "atomicWeight": "u",
+    "atomicRadius_pm": "pm",
+    "ionizationEnergy_eV": "eV",
+    "electronAffinity_eV": "eV",
+    "meltingPoint_K": "K",
+    "boilingPoint_K": "K",
+    "density_g_cm3": "g/cm³"
+  },
+  "source": {
+    "id": "pubchem-periodic-table",
+    "provider": "PubChem (NCBI/NLM)",
+    "title": "PubChem Periodic Table (PUG REST)",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/JSON",
+    "documentationUrl": "https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest",
+    "license": "Domaine public (données gouvernementales américaines) — citation demandée",
+    "retrievedAt": "2026-11-14T14:32:54.354Z"
+  },
+  "transformations": [
+    "Conversion des 17 colonnes PubChem (chaînes) en nombres ; chaîne vide → null (« donnée indisponible »).",
+    "Groupe, période et bloc calculés par NEXUS LAB (convention 18 colonnes ; La/Ac en groupe 3 ; bloc f sans groupe).",
+    "Noms français ajoutés depuis scripts/elements-fr.json (NEXUS LAB).",
+    "Catégorie (famille) dérivée de GroupBlock PubChem."
+  ],
+  "verification": {
+    "status": "automated-checks",
+    "checks": [
+      "scripts/fetch-elements.mjs : 118 lignes reçues, symboles uniques, nom français présent pour chaque Z",
+      "scripts/build-manifests.mjs : numéros atomiques 1..118 uniques, masse atomique numérique strictement positive ou null",
+      "apps/web/src/scientific/elements.test.ts : valeurs de référence connues, cohérence électrons = Z"
+    ],
+    "note": "Aucune revue scientifique humaine indépendante : les valeurs sont celles de PubChem à la date de récupération."
+  },
+  "missingValuesByField": {
+    "electronegativity": 23,
+    "electronAffinity_eV": 61,
+    "group": 28,
+    "cpkHexColor": 10,
+    "boilingPoint_K": 25,
+    "density_g_cm3": 22,
+    "atomicRadius_pm": 19,
+    "ionizationEnergy_eV": 16,
+    "meltingPoint_K": 15,
+    "oxidationStates": 1
+  },
+  "files": [
+    {
+      "path": "periodic-table/elements.json",
+      "bytes": 78068,
+      "sha256": "3c735b5b99dcad30c4fef3e744ff28e0609576319d3338b125fa31768a495b59"
+    }
+  ],
+  "generatedAt": "2026-11-14T22:46:50.580Z",
+  "generator": "scripts/build-manifests.mjs"
+}

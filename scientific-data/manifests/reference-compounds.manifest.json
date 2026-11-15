@@ -1,0 +1,389 @@
+{
+  "manifestVersion": 1,
+  "datasetId": "nexus-lab.molecules.initial-library",
+  "datasetVersion": "2026-11-14",
+  "schemaVersion": 2,
+  "kind": "reference-compounds",
+  "recordCount": 30,
+  "recordsWith3dConformer": 28,
+  "recordsWithout3dConformer": [
+    "chlorure-de-sodium",
+    "dihydrogene"
+  ],
+  "recordsWith3dConstructed": [
+    {
+      "id": "chlorure-de-sodium",
+      "origin": "nexus-unit-cell-from-measured-lattice"
+    },
+    {
+      "id": "dihydrogene",
+      "origin": "nexus-diatomic-from-measured-re"
+    }
+  ],
+  "recordsWithExperimentalGeometry": [
+    {
+      "id": "chlorure-d-hydrogene",
+      "kind": "diatomic",
+      "sourceId": "nist-webbook-C7647010-diatomic-constants"
+    },
+    {
+      "id": "chlorure-de-sodium",
+      "kind": "crystal-unit-cell",
+      "sourceId": "cod-9003308-halite-lattice"
+    },
+    {
+      "id": "diazote",
+      "kind": "diatomic",
+      "sourceId": "nist-webbook-C7727379-diatomic-constants"
+    },
+    {
+      "id": "dihydrogene",
+      "kind": "diatomic",
+      "sourceId": "nist-webbook-C1333740-diatomic-constants"
+    },
+    {
+      "id": "dioxygene",
+      "kind": "diatomic",
+      "sourceId": "nist-webbook-C7782447-diatomic-constants"
+    },
+    {
+      "id": "monoxyde-de-carbone",
+      "kind": "diatomic",
+      "sourceId": "nist-webbook-C630080-diatomic-constants"
+    }
+  ],
+  "source": {
+    "provider": "PubChem (NCBI/NLM)",
+    "documentationUrl": "https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest",
+    "license": "Domaine public — citation demandée",
+    "endpoints": [
+      "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/{cid}/property/.../JSON",
+      "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/{cid}/SDF (2D)",
+      "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/{cid}/SDF?record_type=3d (conformère calculé, absent pour certains composés)"
+    ],
+    "ratePolicy": "Récupération à la construction uniquement (scripts/fetch-molecules.mjs), ≤ 5 requêtes/s, jamais pendant la navigation."
+  },
+  "transformations": [
+    "Sélection fermée de composés (liste LIBRARY de scripts/fetch-molecules.mjs), slugs, noms français et catégories : NEXUS LAB.",
+    "Propriétés et structures : PubChem sans modification de valeur ; statut « database » ; conformères 3D marqués « computed » (géométrie calculée par PubChem).",
+    "Schéma 2 (scripts/build-3d-structures.mjs) : bloc `geometry` sourcé (re NIST WebBook pour 5 diatomiques ; paramètre de maille COD 9003308 pour NaCl) et structure 3D construite par NEXUS LAB uniquement pour les fiches sans conformère PubChem (origine explicite dans `structures.sdf3dOrigin`). Valeurs d'entrée : scripts/experimental-geometries.json (relevé manuel daté)."
+  ],
+  "verification": {
+    "status": "automated-checks",
+    "checks": [
+      "scripts/build-manifests.mjs : chaque entrée de l'index correspond à une fiche (identifiant et CID identiques)",
+      "apps/web/src/scientific/sdf.test.ts et adapters.test.ts : SDF 2D de fiches de référence analysables (parser-v1), formules analysables (formula-v1)",
+      "apps/web/src/scientific/structures3d.test.ts : structures 3D construites analysables, distances conformes aux valeurs sources (re, a/2) à 1e-4 Å près, charges ioniques et comptage des sites"
+    ],
+    "note": "Aucune revue scientifique humaine indépendante."
+  },
+  "files": [
+    {
+      "path": "reference-compounds/index.json",
+      "bytes": 11336,
+      "sha256": "7612077143b826a1dfa0069c54981162109afedc2715c35377ebbf87478b8b7b"
+    },
+    {
+      "id": "acetone",
+      "cid": 180,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/acetone.json",
+      "bytes": 6822,
+      "sha256": "888e6bc07497104c87b561aa57efc09fb970bbb0b815eb02b9564975ed35fbc2"
+    },
+    {
+      "id": "acide-acetique",
+      "cid": 176,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/acide-acetique.json",
+      "bytes": 6546,
+      "sha256": "20b3038efb553db292e1945ffc659603521b7dea04c147426a43d078c9fd10be"
+    },
+    {
+      "id": "acide-ascorbique",
+      "cid": 54670067,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/acide-ascorbique.json",
+      "bytes": 10094,
+      "sha256": "e5f7a3c7a1583b3d43d57e51423bed301c18758764ddb717d142460710a782a2"
+    },
+    {
+      "id": "acide-citrique",
+      "cid": 311,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/acide-citrique.json",
+      "bytes": 10191,
+      "sha256": "764c7d63e5891f5c5dcafac48fc73679c327af40c39c06f160a66fe028b3c57f"
+    },
+    {
+      "id": "ammoniac",
+      "cid": 222,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/ammoniac.json",
+      "bytes": 5474,
+      "sha256": "ae2c6f521ac6c1d7ac79c0fbe8c96e3c350e19a9db673e8e4900ace3e61d1eb7"
+    },
+    {
+      "id": "aspirine",
+      "cid": 2244,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/aspirine.json",
+      "bytes": 10403,
+      "sha256": "a4c719de2dc583f251377d561e21e589af3be487fa08cccdff9a3f516b98bb7a"
+    },
+    {
+      "id": "benzene",
+      "cid": 241,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/benzene.json",
+      "bytes": 7391,
+      "sha256": "75374ee92f2988cdf60281cf3d473edb5fc19b6248417cc9fb956ff67c6da264"
+    },
+    {
+      "id": "cafeine",
+      "cid": 2519,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/cafeine.json",
+      "bytes": 10650,
+      "sha256": "6439c1feceac56a8f903c7b4565560776a6dd18ffb109dee6826059297282e9f"
+    },
+    {
+      "id": "chlorure-d-hydrogene",
+      "cid": 313,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/chlorure-d-hydrogene.json",
+      "bytes": 6380,
+      "sha256": "edaca7b894199a572645617b31cbf28206e4ecbb4348f994fe7a34ecccb3bfeb"
+    },
+    {
+      "id": "chlorure-de-sodium",
+      "cid": 5234,
+      "has3d": true,
+      "sdf3dOrigin": "nexus-unit-cell-from-measured-lattice",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/chlorure-de-sodium.json",
+      "bytes": 10443,
+      "sha256": "2f9f9658168ea41797a64a152d3f5ec0ed4c0bfa9b85d04b05aff4d798f3fb80"
+    },
+    {
+      "id": "cholesterol",
+      "cid": 5997,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/cholesterol.json",
+      "bytes": 23142,
+      "sha256": "bd4eaa8854e623675700ab1d9ed105664aee04d1c98552b408af0a910b891132"
+    },
+    {
+      "id": "diazote",
+      "cid": 947,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/diazote.json",
+      "bytes": 6383,
+      "sha256": "0623371c4d9d14e2646457b262de9e630e875ba0f37661ae8a5c00cde0595b6a"
+    },
+    {
+      "id": "dihydrogene",
+      "cid": 783,
+      "has3d": true,
+      "sdf3dOrigin": "nexus-diatomic-from-measured-re",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/dihydrogene.json",
+      "bytes": 6061,
+      "sha256": "f1a71b42eba57d6f1aed458c395a856d46d2ae161a5a27cf3f284ae3c1873229"
+    },
+    {
+      "id": "dioxyde-de-carbone",
+      "cid": 280,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/dioxyde-de-carbone.json",
+      "bytes": 5420,
+      "sha256": "dfeb8d33d02dd778d185397e44fdce45e541a3e8cb0967fd8fbfdd10f72956aa"
+    },
+    {
+      "id": "dioxygene",
+      "cid": 977,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/dioxygene.json",
+      "bytes": 6372,
+      "sha256": "01952475991036b220a8641e0884852c245e4d06010ce8e369a5decfd98359cf"
+    },
+    {
+      "id": "eau",
+      "cid": 962,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/eau.json",
+      "bytes": 5290,
+      "sha256": "daae34bb3201c64d063e0cfe58dc025ce3b7f24a72a05bc4ec5d28d9ace2d772"
+    },
+    {
+      "id": "ethanol",
+      "cid": 702,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/ethanol.json",
+      "bytes": 6539,
+      "sha256": "4de1e65fa3485f0073619bb0ec6970d6c45f0207192d6f1c23efc89e797170f0"
+    },
+    {
+      "id": "ethene",
+      "cid": 6325,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/ethene.json",
+      "bytes": 5986,
+      "sha256": "d9cbbbfe267da41f074a9a583069c78411b58047bd01dde0028f8cd00a9e11c0"
+    },
+    {
+      "id": "ethyne",
+      "cid": 6326,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/ethyne.json",
+      "bytes": 5613,
+      "sha256": "ade687f73959683398b7c68bba1f85f7c3d777b9b2debba36c202075f5239c35"
+    },
+    {
+      "id": "glucose",
+      "cid": 5793,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/glucose.json",
+      "bytes": 10917,
+      "sha256": "ecb3d08f887d8645d5cf5f1a13543b3e66301da5c4c1f77109d436645ca3cab3"
+    },
+    {
+      "id": "glycine",
+      "cid": 750,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/glycine.json",
+      "bytes": 7105,
+      "sha256": "3aeff5f6f0b636d0ec2d759bc8a5b4b037a258c13818eb99f7415aae4a8610e5"
+    },
+    {
+      "id": "ibuprofene",
+      "cid": 3672,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/ibuprofene.json",
+      "bytes": 13495,
+      "sha256": "5b2000f6b130dba5dd12b098c65ecc2bf6dbedff63babd41fe4173cac39b8a83"
+    },
+    {
+      "id": "methane",
+      "cid": 297,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/methane.json",
+      "bytes": 5634,
+      "sha256": "a1cb35e7a8c1948917f1ae6e9a1d56521c2b084454a066220b7a8826db70f338"
+    },
+    {
+      "id": "methanol",
+      "cid": 887,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/methanol.json",
+      "bytes": 5950,
+      "sha256": "68ad1540fc985dde6011af27335e14d37a4c7c5f09254c181933b1a99e0a33cf"
+    },
+    {
+      "id": "monoxyde-de-carbone",
+      "cid": 281,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/monoxyde-de-carbone.json",
+      "bytes": 6461,
+      "sha256": "4e314c8a20192550485552bad22da6ba807f0a939f8370b5afe33ed857556063"
+    },
+    {
+      "id": "paracetamol",
+      "cid": 1983,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/paracetamol.json",
+      "bytes": 9875,
+      "sha256": "d5ada1342b3888da7477b5b040a6b3bf8b1e3e36cc8b0457425becd9a770b6ef"
+    },
+    {
+      "id": "peroxyde-d-hydrogene",
+      "cid": 784,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/peroxyde-d-hydrogene.json",
+      "bytes": 5605,
+      "sha256": "34fc2faaa43efe64b6db4a531045c1a5e9a8d93095bb950b10a4259373096f62"
+    },
+    {
+      "id": "propane",
+      "cid": 6334,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/propane.json",
+      "bytes": 6876,
+      "sha256": "def4bfcb731caf89273ba1fbd610409a426339284bed642c45811d2ca9c36f65"
+    },
+    {
+      "id": "saccharose",
+      "cid": 5988,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/saccharose.json",
+      "bytes": 16148,
+      "sha256": "43b855b2ecb3bcca9b9f7cd09f1cad4bdc043234bd02b7543b6ee70b8f6251f9"
+    },
+    {
+      "id": "uree",
+      "cid": 1176,
+      "has3d": true,
+      "sdf3dOrigin": "pubchem-conformer",
+      "retrievedAt": null,
+      "path": "reference-compounds/records/uree.json",
+      "bytes": 6473,
+      "sha256": "d2276250a67b28ae15a1b20be808264a07addc9652e8bc04d3f7832c24ddf1c1"
+    }
+  ],
+  "generatedAt": "2026-11-14T22:46:50.585Z",
+  "generator": "scripts/build-manifests.mjs"
+}
