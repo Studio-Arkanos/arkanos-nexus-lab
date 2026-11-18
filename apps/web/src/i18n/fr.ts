@@ -640,6 +640,91 @@ export const fr = {
       savedReport: "Compte rendu d'expérience enregistré.",
     },
   },
+  materials: {
+    kicker: "Module 06 — Phase 4",
+    title: "Materials Lab — Matériaux & Cristallographie",
+    subtitle:
+      "Référentiel sourcé de matériaux (métaux, céramiques, polymères, semi-conducteurs, composites), comparateur et modélisateur 3D de mailles cristallines.",
+    tabCatalog: "Référentiel & Comparateur",
+    tabLattice: "Mailles cristallines 3D",
+    propLabels: {
+      density: "Masse volumique",
+      youngsModulus: "Module d'Young (E)",
+      tensileStrength: "Résistance en traction (Rm)",
+      meltingPoint: "Température de fusion",
+      thermalConductivity: "Conductivité thermique (λ)",
+      electricalResistivity: "Résistivité électrique (ρ)",
+      hardness: "Dureté Vickers (HV)",
+    },
+    catalog: {
+      boundaryNotice:
+        "Règle d'intégrité physique : les propriétés macroscopiques affichées proviennent de sources de référence (CRC, NIST, ASM, MatWeb) avec leurs conditions de mesure. NEXUS LAB n'extrapole jamais de propriétés macroscopiques à partir d'une seule maille cristalline.",
+      listTitle: "Matériaux de référence",
+      searchPlaceholder: "Nom, formule, structure ou usage…",
+      familyFilter: "Famille de matériaux",
+      compareToggle: "Comparer (max 3)",
+      openCrystal3d: "Explorer la maille en 3D",
+      limitsTitle: "Limites et remarques",
+      comparatorTitle: "Comparateur côte à côte",
+      comparatorEmpty: "Cochez jusqu'à 3 matériaux dans la liste pour comparer leurs propriétés et conditions.",
+      colProperty: "Propriété",
+      colStructure: "Structure",
+    },
+    lattice: {
+      nonExtrapolationNotice:
+        "Périmètre strict du solveur L2 : ce module calcule exclusivement la géométrie idéale de la maille (volume, Z, coordinence, distance premier voisin, compacité APF, masse volumique cristallographique) et génère la structure 3D. Il ne calcule ni module élastique, ni dureté, ni conductivité.",
+      presetsTitle: "Préréglages sourcés & paramètres personnalisés",
+      systemLabel: "Système / Réseau cristallin",
+      primaryAtomLabel: "Atome principal (symbole)",
+      primaryMassLabel: "Masse atomique principale (g/mol)",
+      secondaryAtomLabel: "Second ion (symbole)",
+      secondaryMassLabel: "Masse du second ion (g/mol)",
+      metricsTitle: "Grandeurs cristallographiques calculées (L2)",
+      viewerNote:
+        "Vue 3D interactive de la maille conventionnelle (ou repli 2D explicite hors WebGL). L'outil de mesure permet de vérifier les distances premier voisin directement en Ångströms.",
+      saveReportAction: "Journaliser",
+      savedReport: "Calcul cristallographique enregistré dans le journal.",
+    },
+  },
+  biolab: {
+    kicker: "Module 07 — Phase 4",
+    title: "BioLab — Modèles éducatifs du vivant",
+    subtitle:
+      "Atlas cellulaire schématique, double hélice B-ADN pédagogique, biomolécules de référence et 4 simulations abstraites avec hypothèses visibles.",
+    tabAtlas: "Atlas cellulaire & Biomolécules",
+    tabSimulations: "Simulations éducatives (L3)",
+    safetyBanner:
+      "Module strictement pédagogique et abstrait : BioLab n'effectue aucun diagnostic médical, ne fournit aucune posologie ni traitement, ne réalise aucun test de composé sur organisme et exclut tout protocole de culture biologique ou d'ingénierie génétique.",
+    disclosure: {
+      heading: "Fiche de transparence du modèle",
+      phenomenon: "Phénomène représenté",
+      represented: "Variables incluses",
+      ignored: "Variables volontairement ignorées",
+      dataUsed: "Données & constantes",
+      limits: "Limites de validité",
+      illustrationVsPrediction: "Statut (illustration vs prédiction)",
+    },
+    atlas: {
+      cellSectionTitle: "Organisation cellulaire schématique",
+      organellePickerTitle: "Sélectionnez un compartiment / organite",
+      dnaSectionTitle: "Double hélice B-ADN canonique (modèle idéalisé 10 pb)",
+      dnaNotice:
+        "Modèle géométrique purement pédagogique construit à partir des paramètres moyens de diffraction de fibre (pas 3,4 Å, rotation 36°/pb). Ce n'est pas une structure expérimentale déposée à la Protein Data Bank.",
+      biomoleculesTitle: "Biomolécules de référence (3D vérifiée PubChem)",
+      biomoleculesSubtitle:
+        "Consultez dans Molecule Studio la géométrie atomique réelle des métabolites de base embarqués hors ligne.",
+    },
+    sims: {
+      scenariosTitle: "Scénarios abstraits prédéfinis",
+      parametersTitle: "Paramètres contrôlés du modèle",
+      dnaInputLabel: "Brin ADN codant 5'→3' (A, T, G, C uniquement, 3–90 nt)",
+      dnaNoteLabel: "Intitulé pédagogique (facultatif)",
+      dnaNotePlaceholder: "Ex. Exercice code génétique n°1",
+      pathwayLabel: "Voie métabolique scolaire",
+      saveReportAction: "Journaliser",
+      savedReport: "Simulation BioLab enregistrée dans le journal.",
+    },
+  },
   placeholders: {
     simulations: {
       title: "Simulations",

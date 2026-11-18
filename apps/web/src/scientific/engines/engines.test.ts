@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { RDKIT_ENGINE_ID, type RdkitAnalysisOutput, type RdkitEngineInput } from "@nexus-lab/molecular-engine";
-import { isCompleteMetadata, MODEL_LEVELS } from "@nexus-lab/simulation-contracts";
+import { EngineRegistry, isCompleteMetadata, MODEL_LEVELS, plannedEngine } from "@nexus-lab/simulation-contracts";
 import { ETHANOL_V3000_MOL } from "@nexus-lab/test-fixtures";
 import water from "@data/reference-compounds/records/eau.json";
 import { elementRepository } from "../elementRepository";
@@ -161,20 +161,69 @@ describe("moteurs de la phase 3 (equation-balancer et virtual-lab)", () => {
   });
 });
 
+describe("moteurs de la phase 4 (crystal-lattice-solver et biolab-simulator)", () => {
+  it("modélise une maille cristalline CFC du Cuivre via crystal-lattice-solver", async () => {
+    const crystal = engineRegistry.get("crystal-lattice-solver");
+    expect(crystal).not.toBeNull();
+    expect(await crystal!.isAvailable()).toBe(true);
+    const r = await crystal!.run({
+      system: "fcc",
+      a_A: 3.6149,
+      primarySymbol: "Cu",
+      molarMassPrimary_g_mol: 63.546,
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.metadata.modelLevel).toBe("L2");
+    expect(isCompleteMetadata(r.metadata)).toBe(true);
+    expect((r.value as { formulaUnitsZ: number }).formulaUnitsZ).toBe(4);
+  });
+
+  it("exécute biolab-simulator avec garde-fou sécurité et métadonnées complètes", async () => {
+    const bio = engineRegistry.get("biolab-simulator");
+    expect(bio).not.toBeNull();
+    expect(await bio!.isAvailable()).toBe(true);
+    const res = await bio!.run({
+      scenarioId: "central-dogma",
+      params: { codingDna: "ATGGCCGGTTAA" },
+    });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.metadata.modelLevel).toBe("L3");
+    expect(isCompleteMetadata(res.metadata)).toBe(true);
+  });
+});
+
 describe("registre des moteurs de l'application", () => {
-  it("annonce les moteurs réellement opérationnels et les moteurs prévus (Phase 4+)", async () => {
+  it("annonce les 7 moteurs réellement opérationnels", async () => {
     const manifests = await engineRegistry.manifests();
     const available = manifests.filter((m) => m.available).map((m) => m.id).sort();
     expect(available).toEqual([...OPERATIONAL_ENGINE_IDS].sort());
-    expect(available).toEqual(expect.arrayContaining(["rdkit-js", "equation-balancer", "virtual-lab"]));
-    const planned = manifests.filter((m) => !m.available);
-    expect(planned.map((m) => m.id)).toEqual(expect.arrayContaining(["crystal-lattice-solver"]));
+    expect(available).toEqual(
+      expect.arrayContaining([
+        "rdkit-js",
+        "equation-balancer",
+        "virtual-lab",
+        "crystal-lattice-solver",
+        "biolab-simulator",
+      ]),
+    );
   });
 
-  it("un moteur prévu renvoie unsupported avec des métadonnées complètes", async () => {
-    const crystal = engineRegistry.get("crystal-lattice-solver");
-    expect(crystal).not.toBeNull();
-    const r = await crystal!.run({ formula: "NaCl" });
+  it("un moteur prévu dans un registre renvoie unsupported avec des métadonnées complètes", async () => {
+    const demoReg = new EngineRegistry().register(
+      plannedEngine({
+        id: "assistant-planned",
+        version: "0.0.0",
+        name: "Assistant pédagogique",
+        modelLevel: "L4",
+        capabilities: ["pedagogical-qa"],
+        reason: "Prévu en phase 5.",
+      }),
+    );
+    const stub = demoReg.get("assistant-planned");
+    expect(stub).not.toBeNull();
+    const r = await stub!.run({ prompt: "test" });
     expect(r.ok).toBe(false);
     if (r.ok) return;
     expect(r.unsupported).toBe(true);

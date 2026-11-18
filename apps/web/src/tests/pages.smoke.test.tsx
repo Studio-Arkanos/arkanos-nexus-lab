@@ -23,6 +23,8 @@ import ProjectDetailPage from "@/features/projects/ProjectDetailPage";
 import LibraryPage from "@/features/library/LibraryPage";
 import SettingsPage from "@/features/settings/SettingsPage";
 import SimulationsPage from "@/features/simulations/SimulationsPage";
+import MaterialsPage from "@/features/materials/MaterialsPage";
+import BioLabPage from "@/features/biolab/BioLabPage";
 import ComingSoonPage from "@/features/placeholders/ComingSoonPage";
 import NotFoundPage from "@/features/placeholders/NotFoundPage";
 
@@ -228,8 +230,56 @@ describe("rendu des pages (fumée)", () => {
     expect(t).toContain("equation-balancer");
     expect(t).toContain("virtual-lab");
     expect(t).toContain("crystal-lattice-solver");
-    expect(t).toContain(fr.settings.engineUnavailable);
+    expect(t).toContain("biolab-simulator");
     expect(t).toContain(fr.settings.moduleStatus.planned);
+  });
+
+  it("materials lab : 12 matériaux sourcés, comparateur et solveur de maille cristalline L2", async () => {
+    const c = await render("/materiaux", [{ path: "/materiaux", element: <MaterialsPage /> }]);
+    const t = text(c);
+    expect(t).toContain(fr.materials.title);
+    expect(t).toContain("Cuivre");
+    expect(t).toContain("Silice vitreuse");
+    expect(t).toContain(fr.materials.catalog.boundaryNotice);
+
+    // Passage vers l'onglet Mailles cristallines 3D
+    const latticeTab = Array.from(c.querySelectorAll("button[role='tab']")).find((b) =>
+      b.textContent?.includes(fr.materials.tabLattice),
+    ) as HTMLButtonElement | undefined;
+    expect(latticeTab).toBeDefined();
+    await act(async () => latticeTab!.click());
+    for (let i = 0; i < 8; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 40));
+      });
+    }
+    const tl = text(c);
+    expect(tl).toContain(fr.materials.lattice.nonExtrapolationNotice);
+    expect(tl).toContain("0,7405");
+  });
+
+  it("biolab : atlas cellulaire, B-ADN canonique et simulations éducatives L3", async () => {
+    const c = await render("/biolab", [{ path: "/biolab", element: <BioLabPage /> }]);
+    const t = text(c);
+    expect(t).toContain(fr.biolab.title);
+    expect(t).toContain(fr.biolab.safetyBanner);
+    expect(t).toContain("Cellule eucaryote animale");
+    expect(t).toContain(fr.biolab.atlas.dnaNotice);
+
+    // Passage vers l'onglet Simulations éducatives (L3)
+    const simTab = Array.from(c.querySelectorAll("button[role='tab']")).find((b) =>
+      b.textContent?.includes(fr.biolab.tabSimulations),
+    ) as HTMLButtonElement | undefined;
+    expect(simTab).toBeDefined();
+    await act(async () => simTab!.click());
+    for (let i = 0; i < 6; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 25));
+      });
+    }
+    const ts = text(c);
+    expect(ts).toContain("Cinétique enzymatique abstraite");
+    expect(ts).toContain("Michaelis-Menten");
   });
 
   it("simulations : équilibreur BigInt, garde-fou sécurité et laboratoire virtuel (5 expériences)", async () => {
@@ -335,9 +385,9 @@ describe("rendu des pages (fumée)", () => {
   });
 
   it("modules à venir : avertissement et aucun bouton d'action factice", async () => {
-    const c = await render("/biolab", [{ path: "/biolab", element: <ComingSoonPage module="biolab" /> }]);
+    const c = await render("/assistant", [{ path: "/assistant", element: <ComingSoonPage module="assistant" /> }]);
     const t = text(c);
-    expect(t).toContain(fr.placeholders.biolab.title);
+    expect(t).toContain(fr.placeholders.assistant.title);
     expect(t).toContain(fr.placeholders.disclaimer);
     expect(c.querySelectorAll("button").length).toBe(0);
   });

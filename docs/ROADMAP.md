@@ -69,11 +69,12 @@ Reste à faire pour clore formellement la phase 1 : vérification manuelle sur u
 - ✅ **`SimulationsPage` (`/simulations`)** promu module `available` (`1.0.0`) ; ADR-0010, `TECHNICAL_SPEC.md` mis à jour vers `0.6.0`, **151 tests passants** (`typecheck` 9/9, PWA 94 entrées dont `reaction.worker`).
 - **Non fait, volontairement** : évaluation thermodynamique (`ΔG°`, constantes d'équilibre) et cinétique ; vérifications manuelles en navigateur réel (procédure §6 du README).
 
-## Phase 4 — Materials Lab et BioLab (P2) · coques natives
+## Phase 4 — Materials Lab et BioLab ✅ livré en 0.7.0 (2026-11-15) · coques natives différées
 
-- Fiches de matériaux courants (métaux, polymères, céramiques, semi-conducteurs) sourcées ; structures cristallines simplifiées en 3D.
-- BioLab : visualisation de macromolécules publiques (PDB) via 3Dmol ; schémas pédagogiques (cellule, ADN) ; scénarios prédéfinis uniquement ; aucun protocole, aucune manipulation libre.
-- Coques **Android (Capacitor)** et **bureau (Tauri 2)** : création de `apps/android` et `apps/desktop`, extraction de `packages/storage` (second backend) et `packages/ui`, matrice de tests sur appareils réels (dont un Android ARMv7 modeste) **avant toute annonce de compatibilité** (ADR-0005).
+- ✅ **Materials Lab (`/materiaux`, `@nexus-lab/materials-engine`)** : référentiel sourcé de 12 matériaux (métaux, semi-conducteur, céramiques, polymères, composite) avec unités, conditions de mesure et refus des propriétés non définies ; comparateur côte à côte ; solveur cristallographique **`crystal-lattice-solver 1.0.0` (`L2`)** en Web Worker (`sc`, `bcc`, `fcc`, `diamond`, `hcp`, `rocksalt`, rendu 3D / repli 2D, export `.mol`/JSON) sans jamais extrapoler de propriété macroscopique depuis la maille seule.
+- ✅ **BioLab (`/biolab`, `@nexus-lab/biolab-engine`)** : garde-fou sécurité actif (`safety.ts`), atlas de 3 archétypes cellulaires schématiques avec fiche de transparence normalisée (`BioModelDisclosure`), double hélice B-ADN canonique (3D/2D + `.pdb`), liens vers 5 biomolécules PubChem vérifiées, et moteur **`biolab-simulator 1.0.0` (`L3`)** en Web Worker (Michaelis-Menten, osmose van 't Hoff, code génétique 64 codons, bilan respiratoire scolaire, export CSV).
+- ✅ **Tests & PWA** : **164 tests passants** (`typecheck` 11/11, PWA 100 entrées précachées dont `phase4.worker`).
+- ⏸ **Coques Android (Capacitor) et bureau (Tauri 2) non construites (ADR-0005)** : reportées hors de cette version faute d'outillage natif (`cargo`, `rustc`, `sdkmanager`, `ANDROID_HOME` absents de l'environnement de build) ; `packages/storage` et `packages/ui` seront extraits au moment du portage effectif.
 
 ## Phase 5 — NEXUS AI et services facultatifs (P3)
 

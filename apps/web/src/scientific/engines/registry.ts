@@ -12,13 +12,25 @@ import {
   RDKIT_ENGINE_ID,
   STRUCTURE_ENGINE_ID,
 } from "@nexus-lab/molecular-engine";
+import { BIOLAB_ENGINE_ID } from "@nexus-lab/biolab-engine";
+import { CRYSTAL_LATTICE_SOLVER_ID } from "@nexus-lab/materials-engine";
 import { EQUATION_BALANCER_ID, VIRTUAL_LAB_ENGINE_ID } from "@nexus-lab/reaction-engine";
-import { EngineRegistry, plannedEngine } from "@nexus-lab/simulation-contracts";
+import { EngineRegistry } from "@nexus-lab/simulation-contracts";
 import { elementRepository } from "../elementRepository";
+import { createAppBioLabEngine, createAppCrystalLatticeEngine } from "../phase4WorkerClient";
 import { rdkitRunner } from "../rdkitWorkerClient";
 import { createAppBalancerEngine, createAppVirtualLabEngine } from "../reactionWorkerClient";
 
-export { EQUATION_BALANCER_ID, MASS_ENGINE_ID, RDKIT_ENGINE_ID, STRUCTURE_ENGINE_ID, VIRTUAL_LAB_ENGINE_ID, rdkitRunner };
+export {
+  BIOLAB_ENGINE_ID,
+  CRYSTAL_LATTICE_SOLVER_ID,
+  EQUATION_BALANCER_ID,
+  MASS_ENGINE_ID,
+  RDKIT_ENGINE_ID,
+  STRUCTURE_ENGINE_ID,
+  VIRTUAL_LAB_ENGINE_ID,
+  rdkitRunner,
+};
 
 const datasetLabel = `${elementRepository.dataset.datasetId} récupéré le ${elementRepository.dataset.retrievedAt.slice(0, 10)}`;
 
@@ -38,15 +50,12 @@ export const engineRegistry = new EngineRegistry()
     "5 expériences pédagogiques virtuelles déterministes (masse volumique, dilution, pH modèle, changement d'état, conservation de la masse).",
   )
   .register(
-    plannedEngine({
-      id: "crystal-lattice-solver",
-      version: "0.0.0",
-      name: "Modélisateur de mailles cristallines",
-      modelLevel: "L2",
-      capabilities: ["crystal-lattice"],
-      reason: "Prévu en phase 4 (Materials Lab) : non intégré dans cette version.",
-    }),
-    "Phase 4 — module Matériaux.",
+    createAppCrystalLatticeEngine(),
+    "Modélisateur géométrique de mailles cristallines (CS, CC, CFC, Diamant, HC, Halite) avec génération 3D SDF et densité cristallographique théorique en Web Worker.",
+  )
+  .register(
+    createAppBioLabEngine(),
+    "4 modèles biologiques/biochimiques abstraits et strictement éducatifs (cinétique enzymatique, osmose, code génétique, bilan énergétique scolaire) en Web Worker.",
   );
 
 /** Identifiants des moteurs opérationnels dans cette version. */
@@ -56,4 +65,6 @@ export const OPERATIONAL_ENGINE_IDS = [
   RDKIT_ENGINE_ID,
   EQUATION_BALANCER_ID,
   VIRTUAL_LAB_ENGINE_ID,
+  CRYSTAL_LATTICE_SOLVER_ID,
+  BIOLAB_ENGINE_ID,
 ] as const;

@@ -70,9 +70,13 @@ export default function HomePage() {
           ? `${moleculeRepository.all().length} molécules · Atelier 2D/3D · RDKit`
           : n.key === "simulations"
             ? "Équations BigInt · Labo virtuel (5 expériences)"
-            : n.key === "library"
-              ? "Données, projets, historique"
-              : d.status.comingSoon,
+            : n.key === "materials"
+              ? "12 matériaux sourcés · Mailles cristallines 3D"
+              : n.key === "biolab"
+                ? "Atlas cellulaire · 4 modèles éducatifs L3"
+                : n.key === "library"
+                  ? "Données, projets, historique"
+                  : d.status.comingSoon,
   }));
 
   return (
@@ -122,6 +126,12 @@ export default function HomePage() {
         </Link>
         <Link to="/simulations" className="btn">
           <Icon name="flask" size={16} /> {d.home.quickSimulations}
+        </Link>
+        <Link to="/materiaux" className="btn">
+          <Icon name="cube" size={16} /> {d.nav.materials}
+        </Link>
+        <Link to="/biolab" className="btn">
+          <Icon name="dna" size={16} /> {d.nav.biolab}
         </Link>
       </div>
 

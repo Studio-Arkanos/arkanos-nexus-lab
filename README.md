@@ -4,7 +4,7 @@
 
 **NEXUS LAB** est le laboratoire scientifique numérique de l'écosystème Arkanos : une application web progressive (PWA), **mobile-first** et **local-first**, en français, pour explorer les éléments chimiques, examiner des molécules et conserver ses recherches dans des projets privés — avec ou sans connexion.
 
-Version actuelle : **0.6.0 — Phase 3 Reaction Engine & Virtual Lab : équilibrage matriciel exact (BigInt) et laboratoire virtuel**. Voir [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md) et [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md).
+Version actuelle : **0.7.0 — Phase 4 Materials Lab & BioLab éducatif abstrait**. Voir [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md) et [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md).
 
 ## Ce qui fonctionne dans cette version
 
@@ -15,12 +15,13 @@ Version actuelle : **0.6.0 — Phase 3 Reaction Engine & Virtual Lab : équilibr
 | Bibliothèque moléculaire & Fiches | ✅ opérationnel | 30 molécules sourcées PubChem, recherche locale, catégories, composition massique (`mass-composition-v1`), **stéréochimie CIP (R/S, E/Z)** calculée localement par `rdkit-js`, vue 2D (SVG) et **Studio 3D** (3Dmol.js, WebGL) : 30/30 structures en 3D (28 conformères PubChem + H₂ et NaCl construits à partir de mesures NIST/COD), mesures distances/angles, plein écran, export PNG ; sans WebGL : 2D avec explication et bouton « Réessayer » |
 | **Molecule Studio** (`/molecules/atelier`) | ✅ opérationnel | **Éditeur 2D interactif** (atomes, 118 éléments, liaisons simple/double/triple/aromatique, charges, annuler/rétablir, CoordGen 2D), **moteur `rdkit-js 1.0.0` (L2) en Web Worker** avec `AbortSignal` (validation chimique, masse exacte, descripteurs 2D, CIP R/S & E/Z, rendu SVG sombre), import SMILES / MOL / SDF (V2000 & V3000), **exports `.mol`, `.svg`, `.png`**, sauvegarde en projet, et **recherche PubChem en ligne optionnelle** avec cache local daté (IndexedDB `v3`) |
 | **Simulations — Reaction Engine & Virtual Lab** (`/simulations`) | ✅ opérationnel | **Équilibreur matriciel exact (`equation-balancer 1.0.0`, BigInt RREF)** en Web Worker (atomes + charge totale, bilan de masse stœchiométrique, calculateur `ξ`, 14 réactions pédagogiques sûres, garde-fou sécurité par conception, distinction mathématique ≠ faisabilité) + **Laboratoire Virtuel (`virtual-lab 1.0.0`)** : 5 expériences déterministes (masse volumique, dilution abstraite, pH modèle 25 °C, changement d'état de l'eau, conservation de la masse), schémas SVG, graphiques XY, journal local et **exports CSV/JSON** |
+| **Materials Lab** (`/materiaux`) | ✅ opérationnel | **12 matériaux sourcés** (métaux, semi-conducteur, céramiques, polymères, composite) avec conditions, sources et refus des propriétés non définies ; comparateur côte à côte (jusqu'à 3 matériaux) ; **solveur cristallographique `crystal-lattice-solver 1.0.0` (L2)** en Web Worker (`sc`, `bcc`, `fcc`, `diamond`, `hcp`, `rocksalt`) avec rendu 3D / repli 2D, export `.mol`/JSON et aucune extrapolation macroscopique |
+| **BioLab** (`/biolab`) | ✅ opérationnel | **Atlas cellulaire interactif** (eucaryote animale, végétale, procaryote), **double hélice B-ADN canonique** (3D/2D + export `.pdb`), liens vers 5 biomolécules PubChem, et **4 simulations éducatives abstraites (`biolab-simulator 1.0.0`, L3)** en Web Worker (Michaelis-Menten, osmose van 't Hoff, code génétique 64 codons, bilan respiratoire scolaire) avec fiche de transparence systématique et garde-fou strict anti-clinique / anti-protocole |
 | Calculateur de masse molaire | ✅ opérationnel | Moteur `nexus-mass 1.1.0` (niveau L1) : masse molaire + **pourcentage massique (%)** par élément, méthode, unités, hypothèses, limites, avertissements, empreinte SHA-256 de l'entrée |
 | Projets | ✅ opérationnel | Création, édition avec sauvegarde automatique, ajout d'éléments/molécules, notes (y compris depuis Molecule Studio), archivage, duplication, export JSON/Markdown, import validé, persistance IndexedDB v3 ; synchronisation optionnelle via **Arkanos ONE ID** (explicite, local prioritaire) |
-| Bibliothèque / Base de recherche | ✅ opérationnel | Provenance des jeux de données embarqués, références (PubChem, IUPAC, 3Dmol.js, RDKit), historique de consultation |
-| Paramètres | ✅ opérationnel | Taille du texte, animations réduites, vue par défaut, style 3D, **profil de performance** (Automatique / Essentiel / Standard / Avancé), **modules et moteurs** avec statut vérifié à l'exécution (`nexus-mass`, `nexus-structure-check`, `rdkit-js`, `equation-balancer`, `virtual-lab` opérationnels ; `crystal-lattice-solver` prévu), stockage, diagnostic, confidentialité, suppression des données locales |
-| PWA / hors ligne | ✅ build de production | Installable, précache de l'application, des données, des Web Workers et de `RDKit_minimal.wasm` (94 entrées ≈ 9,36 Mio) — à vérifier dans un navigateur réel (§6) |
-| Matériaux, BioLab | 🕒 à venir (phase 4) | Pages « À venir » sans fonction factice ; moteur `crystal-lattice-solver` enregistré comme **prévu** |
+| Bibliothèque / Base de recherche | ✅ opérationnel | Provenance des jeux de données embarqués (118 éléments, 30 molécules, 12 matériaux, modèles BioLab), références, historique de consultation |
+| Paramètres | ✅ opérationnel | Taille du texte, animations réduites, vue par défaut, style 3D, **profil de performance** (Automatique / Essentiel / Standard / Avancé), **7 modules actifs** et **7 moteurs opérationnels** vérifiés à l'exécution (`nexus-mass`, `nexus-structure-check`, `rdkit-js`, `equation-balancer`, `virtual-lab`, `crystal-lattice-solver`, `biolab-simulator`), stockage, diagnostic, confidentialité, suppression des données locales |
+| PWA / hors ligne | ✅ build de production | Installable, précache de l'application, des données, des Web Workers et de `RDKit_minimal.wasm` (100 entrées ≈ 9,55 Mio) — à vérifier dans un navigateur réel (§6) |
 | Assistant | 🕒 à venir (phase 5) | Page « À venir » sans fonction factice |
 | Limites chimiques explicites (L2) | ⚠️ non pris en charge | Entrée `InChI=...` (RDKit MinimalLib ne parse pas InChI ; sortie InChI/InChIKey fournie) et génération locale de conformères 3D (ETKDG/MMFF absents de MinimalLib) |
 | Android (Capacitor), Windows/Linux (Tauri 2) | ⛔ non construits | Aucun build ni test sur appareil réalisé — voir [docs/ADR/0005](docs/ADR/0005-plateformes-natives-non-construites.md) |
@@ -68,7 +69,7 @@ pnpm -r test               # vitest : paquets partagés (38) + application web (
 pnpm build
 ```
 
-État au 2026-11-15 (0.6.0) : `typecheck` sans erreur dans les 9 paquets ; **151 tests, 21 fichiers, tous passants** ; `build` réussi (Vite 8.3.8, `PWA v2.0.0`, 94 entrées précachées dont `reaction.worker`, `rdkit.worker` et `RDKit_minimal.wasm`). Workflow CI associé dans [.github/workflows/ci.yml](.github/workflows/ci.yml), guide de déploiement et CSP dans [docs/DEPLOYMENT_CSP.md](docs/DEPLOYMENT_CSP.md).
+État au 2026-11-15 (0.7.0) : `typecheck` sans erreur dans les 11 paquets ; **164 tests, 23 fichiers, tous passants** ; `build` réussi (Vite 8.3.8, `PWA v2.0.0`, 100 entrées précachées dont `phase4.worker`, `reaction.worker`, `rdkit.worker` et `RDKit_minimal.wasm`). Workflow CI associé dans [.github/workflows/ci.yml](.github/workflows/ci.yml), guide de déploiement et CSP dans [docs/DEPLOYMENT_CSP.md](docs/DEPLOYMENT_CSP.md).
 
 ## 5. Données scientifiques
 
@@ -103,6 +104,8 @@ nexus-lab/
 ├── packages/data-sources/    # contrat ScientificDataProvider, PubChemDataProvider (quota & cache daté)
 ├── packages/molecular-engine/# rdkit-js 1.0.0 (L2), nexus-mass 1.1.0, nexus-structure-check, exécuteur Worker
 ├── packages/reaction-engine/ # safety guard, equation-balancer 1.0.0 (BigInt), catalogue pédagogique, virtual-lab 1.0.0
+├── packages/materials-engine/# 12 matériaux sourcés, crystal-lattice-solver 1.0.0 (L2, mailles 3D SDF V2000)
+├── packages/biolab-engine/   # safety guard, atlas cellulaire, B-ADN canonique, biolab-simulator 1.0.0 (L3)
 ├── packages/test-fixtures/   # jeux de référence sourcés PubChem / NIST / COD
 ├── scientific-data/          # jeux de données versionnés + manifests/
 ├── scripts/                  # récupération PubChem, géométries expérimentales + structures construites, manifestes, icônes

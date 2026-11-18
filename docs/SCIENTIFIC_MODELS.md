@@ -1,4 +1,4 @@
-# SCIENTIFIC_MODELS — méthodes, hypothèses et limites (NEXUS LAB 0.6.0)
+# SCIENTIFIC_MODELS — méthodes, hypothèses et limites (NEXUS LAB 0.7.0)
 
 Chaque valeur affichée porte un **statut** :
 
@@ -100,7 +100,19 @@ Cinq expériences prédéfinies et déterministes (aucune consigne opératoire n
 4. **`phase-change-water` (L3)** : courbe `T = f(Q)` isobare à `1 atm` (`c_glace = 2,09 J/g·K`, `L_fus = 333,5 J/g`, `c_eau = 4,184 J/g·K`, `L_vap = 2257 J/g`, `c_vapeur = 2,01 J/g·K`), illustrant les paliers isothermes `0 °C` et `100 °C`. Enceinte adiabatique idéale sans perte thermique.
 5. **`mass-conservation` (L1)** : comparaison bilan masse en système fermé (`Δm = 0,00 g`) vs système ouvert avec perte de `CO₂(g)` modèle (sans poussée d'Archimède de l'air).
 
-## 8. Moteurs enregistrés (0.6.0)
+## 8. Materials Lab (`crystal-lattice-solver 1.0.0`, L2) et BioLab (`biolab-simulator 1.0.0`, L3)
+
+### 8.1 Materials Lab — Référentiel & cristallographie (`crystal-lattice-solver 1.0.0`, L2)
+- **Référentiel (`CURATED_MATERIALS`)** : 12 matériaux sourcés (`CRC Handbook`, `CODATA 2022`, `COD`, `NIST WebBook`, `ASM/ASTM`). Chaque propriété physique/mécanique/thermique/électrique conserve son unité, ses conditions (température, état recuit, orientation 0° vs 90°) et son statut (`measured`, `database`, `unknown`). Les grandeurs sans objet ou non définies (`null`, ex. point de fusion du diamant à 1 atm, résistivité/dureté isotrope du composite CFRP) et les mailles des solides amorphes/composites (`silice-vitreuse`, `pehd`, `ptfe`, `cfrp-epoxy`) sont marquées indisponibles.
+- **Solveur de mailles (`crystal-lattice-solver`)** : modélise exactement la géométrie idéale de sphères dures pour 6 réseaux (`sc`, `bcc`, `fcc`, `diamond`, `hcp`, `rocksalt`) à partir de `a` (et `c` pour `hcp`) : volume de maille, motifs `Z`, coordinence, distance premier voisin `d_min`, rayon de sphère dure, facteur de compacité `APF`, masse volumique théorique `ρ_th` (constante d'Avogadro CODATA 2022 `6,02214076×10²³ mol⁻¹`), génération SDF V2000 3D et projection 2D.
+- **Règle de non-extrapolation** : aucune grandeur macroscopique (module d'Young, limite d'élasticité, dureté, conductivité, fusion) n'est jamais déduite ou estimée à partir de la maille cristalline seule.
+
+### 8.2 BioLab — Modèles éducatifs abstraits (`biolab-simulator 1.0.0`, L0/L3)
+- **Atlas cellulaire (`CELL_MODELS`, niveau L0)** : 3 archétypes schématiques (`eukaryote-animal`, `eukaryote-plant`, `prokaryote`) accompagnés chacun d'une fiche de transparence normalisée (`BioModelDisclosure` : phénomène, abstraction, variables incluses vs ignorées, limites, illustration vs prédiction).
+- **Double hélice B-ADN canonique (L0)** : modèle géométrique idéalisé de 10 paires de bases (pas hélicoïdal `3,4 Å`, rotation `36°/pb`), explicitement annoncé comme illustration pédagogique et non comme structure PDB cristallographique expérimentale.
+- **Simulateur (`biolab-simulator 1.0.0`, niveau L3)** : 4 modèles déterministes prédéfinis (`enzyme-kinetics` Michaelis-Menten, `membrane-osmosis` van 't Hoff borné, `central-dogma` table standard NCBI `transl_table=1` limitée à 90 nt A/T/G/C, `cellular-respiration` bilans ATP/NADH/CO₂ scolaires). Exclut toute prédiction clinique, posologie, toxicité, culture ou manipulation biologique (`safety.ts`).
+
+## 9. Moteurs enregistrés (0.7.0)
 
 | Moteur | Version | Niveau | Enveloppe / Implémentation | Entrée | Disponible | Métadonnées clés |
 |---|---|---|---|---|---|---|
@@ -109,11 +121,12 @@ Cinq expériences prédéfinies et déterministes (aucune consigne opératoire n
 | `rdkit-js` | 1.0.0 | L2 | `@rdkit/rdkit@2026.9.2` (Web Worker + `AbortSignal`) | `{ text, format?, regenerateCoords? }` | oui (si WASM actif) | SMILES & MOL V2000/V3000, CoordGen 2D, valence, CIP R/S & E/Z, masse exacte, descripteurs 2D ; entrée InChI et 3D ETKDG non prises en charge |
 | `equation-balancer` | 1.0.0 | L1 | `rref-bigint-nullspace-v1` (Web Worker + `AbortSignal`) | `{ equation }` | oui | conservation éléments + charge exacte BigInt, garde-fou sécurité ; n'évalue ni thermodynamique ni cinétique |
 | `virtual-lab` | 1.0.0 | L3 | `virtual-lab-v1` (Web Worker + `AbortSignal`) | `{ experimentId, params }` | oui | 5 expériences virtuelles reproductibles, graphiques & exports CSV/JSON ; modèles idéalisés |
-| `crystal-lattice-solver` | 0.0.0 | L2 | — | — | **non (prévu phase 4)** | `run()` → `unsupported`, aucune approximation |
+| `crystal-lattice-solver` | 1.0.0 | L2 | `crystallographic-bravais-cell-and-sdf-v2000` (Web Worker) | `{ system, a_A, c_A?, ... }` | oui | volume, Z, coordinence, APF, ρ_th CODATA 2022, SDF V2000 ; aucune extrapolation macroscopique |
+| `biolab-simulator` | 1.0.0 | L3 | `biolab-*` (Web Worker + `AbortSignal`) | `{ scenarioId, params }` | oui | 4 scénarios éducatifs abstraits, export CSV, garde-fou sécurité actif |
 
 Règle : un moteur n'apparaît « opérationnel » dans l'interface que si `isAvailable()` renvoie `true` à l'exécution (test `engines.test.ts`).
 
-## 9. Profils de performance (convention NEXUS LAB, ADR-0006)
+## 10. Profils de performance (convention NEXUS LAB, ADR-0006)
 
 Les seuils ne sont pas des grandeurs scientifiques mais des conventions d'ingénierie, documentées pour être ajustées à partir de mesures réelles :
 
@@ -123,13 +136,13 @@ Les seuils ne sont pas des grandeurs scientifiques mais des conventions d'ingén
 
 Effets implémentés (`PROFILE_EFFECTS`) : en profil **Essentiel**, la fiche molécule s'ouvre en 2D (3D disponible à la demande), sans anticrénelage ni effets (occlusion ambiante, contours) ; en Standard et Avancé, 3D automatique avec anticrénelage et effets. Aucun autre effet n'est revendiqué (ADR‑0006, ADR‑0007).
 
-## 10. Ce que NEXUS LAB 0.6.0 ne fait pas
+## 11. Ce que NEXUS LAB 0.7.0 ne fait pas
 
 - Pas de génération de conformères 3D locale (ETKDG/MMFF absents de RDKit MinimalLib), pas d'import `InChI=...` en entrée, pas de surfaces moléculaires, d'orbitales ni de trajectoires ; les mesures 3D ne sont pas des mesures expérimentales (voir §6.3).
-- Pas de prédiction thermodynamique (`ΔG°`, `ΔH°`), de cinétique chimique, de solubilité expérimentale ou de réactivité réelle ; pas encore de matériaux cristallins avancés (Phase 4) ni de BioLab (Phase 4). Ces modules sont planifiés (`ROADMAP.md`) et seront documentés ici avec leurs modèles et versions le jour où ils existeront.
-- Aucune information opératoire (quantités pratiques, conditions de synthèse, procédures) n'est — ni ne sera — fournie ; voir `SECURITY.md`.
+- Pas de prédiction thermodynamique (`ΔG°`, `ΔH°`), de cinétique chimique réelle, de propriétés mécaniques/électriques/thermiques extrapolées d'une maille cristalline, ni de modèle biologique clinique ou expérimental. Le futur assistant (Phase 5) est documenté dans `ROADMAP.md` et sera ajouté ici lorsqu'il existera.
+- Aucune information opératoire (quantités pratiques, conditions de synthèse, procédures, posologies) n'est — ni ne sera — fournie ; voir `SECURITY.md`.
 
-## 11. Versions de modèles et de moteurs
+## 12. Versions de modèles et de moteurs
 
 | Modèle / moteur | Version | Fichier |
 |---|---|---|
@@ -143,5 +156,7 @@ Effets implémentés (`PROFILE_EFFECTS`) : en profil **Essentiel**, la fiche mol
 | Moteur chimio-informatique L2 | rdkit-js 1.0.0 (`@rdkit/rdkit@2026.9.2`) | `packages/molecular-engine/src/engines/rdkitEngine.ts`, `packages/molecular-engine/src/rdkitCore.ts` |
 | Équilibreur matriciel exact | equation-balancer 1.0.0 | `packages/reaction-engine/src/balancerEngine.ts` |
 | Simulateur laboratoire virtuel | virtual-lab 1.0.0 | `packages/reaction-engine/src/virtualLabEngine.ts` |
+| Solveur cristallographique L2 | crystal-lattice-solver 1.0.0 | `packages/materials-engine/src/latticeEngine.ts` |
+| Simulateur BioLab éducatif L3 | biolab-simulator 1.0.0 | `packages/biolab-engine/src/biolabEngine.ts` |
 
 Versions indépendantes de celle de l'application (SemVer, cahier des charges §14) : un changement de résultat pour une même entrée exige une version majeure du moteur, une entrée dans `CHANGELOG.md` et la mise à jour de ce document. Les jeux de données ont leur propre version (date de récupération, voir `DATA_SOURCES.md`).

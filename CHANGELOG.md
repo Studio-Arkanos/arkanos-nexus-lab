@@ -6,6 +6,36 @@ Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont 
 
 _Rien pour l'instant._
 
+## [0.7.0] — 2026-11-15 — Phase 4 Materials Lab & BioLab éducatif abstrait
+
+### Ajouté
+- **Paquet `@nexus-lab/materials-engine`** (`0.1.0`, ADR-0011) :
+  - **Référentiel sourcé de 12 matériaux (`CURATED_MATERIALS`)** : métaux (`cuivre`, `fer-alpha`, `aluminium`, `titane-alpha`), semi-conducteur (`silicium`), céramiques (`diamant`, `nacl-halite`, `oxyde-magnesium`, `silice-vitreuse`), polymères (`pehd`, `ptfe`) et composite (`cfrp-epoxy`). Chaque propriété affiche unité, conditions de mesure, statut (`measured | database | unknown`) et sources bibliographiques (`CRC Handbook`, `CODATA 2022`, `COD`, `NIST WebBook`, `ASM/ASTM`). Les grandeurs non définies (fusion du diamant à 1 atm, résistivité/dureté isotrope du CFRP) et les mailles des solides amorphes/composites restent explicitement `null` / indisponibles.
+  - **Moteur `crystal-lattice-solver 1.0.0` (niveau `L2`)** : modélisation déterministe des 6 systèmes (`sc`, `bcc`, `fcc`, `diamond`, `hcp`, `rocksalt`), calcul exact du volume de maille, motifs par maille `Z`, coordinence, distance premier voisin, rayon de sphère dure, facteur de compacité atomique (APF), masse volumique cristallographique théorique (CODATA 2022 `N_A = 6,02214076×10²³ mol⁻¹`), génération 3D SDF V2000 et projection 2D. Refus explicite d'extrapoler des propriétés macroscopiques (module d'Young, conductivité, dureté) à partir de la maille seule.
+- **Paquet `@nexus-lab/biolab-engine`** (`0.1.0`, ADR-0011) :
+  - **Garde-fou sécurité par conception (`safety.ts`)** : bloque avant exécution toute requête impliquant agents pathogènes, toxines, édition génétique (`CRISPR`, clonage, vecteurs), culture cellulaire, diagnostics cliniques ou posologies.
+  - **Atlas cellulaire & modèles structuraux (`cellModels.ts`)** : 3 schémas interactifs de cellules (`eukaryote-animal`, `eukaryote-plant`, `prokaryote`) accompagnés chacun de leur fiche de transparence normalisée (`BioModelDisclosure` en 7 champs), générateur d'hélice B-ADN canonique idéalisée 10 pb (`buildCanonicalBdnaPdb` + `buildCanonicalBdnaSdf`), et renvois vers 5 biomolécules de référence PubChem vérifiées (`glucose`, `glycine`, `acide-ascorbique`, `cholesterol`, `uree`).
+  - **Moteur `biolab-simulator 1.0.0` (niveau `L3`)** : 4 scénarios pédagogiques abstraits et déterministes (`enzyme-kinetics` Michaelis-Menten + inhibition compétitive, `membrane-osmosis` van 't Hoff, `central-dogma` ADN → ARNm → peptide sur les 64 codons, `cellular-respiration` bilan ATP/NADH/CO₂ aérobie vs fermentations) et export CSV (`biolabToCsv`).
+- **Web Worker Phase 4** (`apps/web/src/scientific/phase4.worker.ts` + `phase4WorkerClient.ts`) isolant `crystal-lattice-solver` et `biolab-simulator` hors fil principal avec `AbortSignal` et repli Node/Vitest.
+- **Page `MaterialsPage` (`/materiaux`)** : onglet *Référentiel & Comparateur* (filtres, fiche sourcée complète, comparateur côte à côte jusqu'à 3 matériaux, export JSON, passerelle « Explorer la maille en 3D ») et onglet *Mailles cristallines 3D* (préréglages sourcés, paramètres personnalisés avec masses PubChem, visualisation 3Dmol.js / repli SVG 2D, export `.mol`, journalisation).
+- **Page `BioLabPage` (`/biolab`)** : onglet *Atlas cellulaire & Biomolécules* (SVG interactif des organites, double hélice B-ADN 3D/2D + export `.pdb`, galerie biomolécules) et onglet *Simulations éducatives (L3)* (curseurs interactifs, graphiques SVG, tableaux, fiche `BioDisclosureCard` systématique, export CSV, journalisation).
+- **Documentation & ADR** : **ADR-0011**, mise à jour de `TECHNICAL_SPEC.md`, `README.md`, `CHANGELOG.md` et `docs/{ARCHITECTURE,SCIENTIFIC_MODELS,DATA_SOURCES,SECURITY,ROADMAP}.md`.
+
+### Modifié
+- **`Viewer3D.tsx`** : prise en charge des badges d'origine personnalisables (`originBadgeText`, `originTitleText`) pour les mailles calculées et le modèle éducatif B-ADN.
+- **`apps/web/src/app/{AppShell,routes,modules}.ts`**, **`HomePage.tsx`**, **`LibraryPage.tsx`**, **`labReports.ts`** : activation de `materials` et `biolab` (`1.0.0`, phase 4), accès rapide depuis l'accueil, extension de `labReportsStore` (`materials` / `biolab`).
+- **`apps/web/src/scientific/engines/registry.ts`** : 7 moteurs opérationnels enregistrés (`crystal-lattice-solver` et `biolab-simulator` promus disponibles).
+- **Versions** : racine (`nexus-lab`) et `@nexus-lab/web` → `0.7.0` ; nouveaux paquets `@nexus-lab/materials-engine` et `@nexus-lab/biolab-engine` → `0.1.0`.
+
+### Limites explicites conservées
+- Coques natives **Android (Capacitor)** et **bureau (Tauri 2)** non construites dans cet environnement faute d'outillage Rust/Android SDK (ADR-0005 toujours en vigueur).
+- Aucune extrapolation de propriétés macroscopiques depuis la maille cristalline ; aucune prédiction biologique clinique, pharmacologique ou expérimentale dans BioLab.
+
+### Vérifié dans cet environnement
+- `pnpm -r typecheck` : **11/11** paquets sans erreur.
+- `pnpm -r test` : **164/164** tests passants dans 23 fichiers (`simulation-contracts` 8, `one-id-client` 4, `chemistry` 9, `test-fixtures` 2, `data-sources` 3, `molecular-engine` 5, `reaction-engine` 7, `materials-engine` 5, `biolab-engine` 6, `web` 117).
+- `pnpm build` : succès (Vite 8.3.8, `PWA v2.0.0`, 100 entrées précachées / 9 553,69 KiB dont `phase4.worker`, `reaction.worker`, `rdkit.worker` et `RDKit_minimal.wasm`).
+
 ## [0.6.0] — 2026-11-15 — Phase 3 Reaction Engine & Virtual Lab : équilibrage matriciel exact (BigInt) et laboratoire virtuel
 
 ### Ajouté

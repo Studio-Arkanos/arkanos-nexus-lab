@@ -1,4 +1,4 @@
-# DATA_SOURCES — sources, licences et provenance (NEXUS LAB 0.5.0)
+# DATA_SOURCES — sources, licences et provenance (NEXUS LAB 0.7.0)
 
 ## 1. Jeux de données embarqués
 
@@ -61,6 +61,9 @@ Conditions d'usage : NIST WebBook — © U.S. Secretary of Commerce, citation de
 - Linstrom P.J., Mallard W.G. (dir.), *NIST Chemistry WebBook, NIST Standard Reference Database Number 69*, National Institute of Standards and Technology, https://doi.org/10.18434/T4D303 — constantes des molécules diatomiques (Huber K.P., Herzberg G., 1979).
 - Gražulis S. et al., *Crystallography Open Database*, J. Appl. Cryst. 42 (2009) 726–729 ; entrée 9003308 : Walker D. et al., Am. Mineral. 89 (2004) 204–210.
 - Shannon R.D., Acta Cryst. A32 (1976) 751–767 — rayons ioniques effectifs.
+- CRC Handbook of Chemistry and Physics / ASM / ASTM / Polymer Data Handbook — constantes physico-chimiques et mécaniques de référence des 12 matériaux (`@nexus-lab/materials-engine`), citées avec conditions de mesure et sans extrapolation cristalline.
+- CODATA 2022 / NIST — constante d'Avogadro SI 2019 (`6,02214076×10²³ mol⁻¹`) et paramètre cristallin de référence du silicium.
+- NCBI Standard Genetic Code (`transl_table=1`) — table universelle des 64 codons utilisée par `@nexus-lab/biolab-engine`.
 
 ## 5. Logiciels tiers embarqués
 

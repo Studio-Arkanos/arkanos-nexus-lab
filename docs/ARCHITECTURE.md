@@ -1,6 +1,6 @@
-# ARCHITECTURE — NEXUS LAB 0.6.0
+# ARCHITECTURE — NEXUS LAB 0.7.0
 
-Document de référence pour la structure du dépôt et les responsabilités de chaque partie. Les décisions structurantes sont consignées dans `docs/ADR/`. Le cahier des charges technique (v1.0) fixe la cible ; ce document décrit **ce qui existe réellement** à la version 0.6.0 et signale explicitement ce qui n'existe pas encore.
+Document de référence pour la structure du dépôt et les responsabilités de chaque partie. Les décisions structurantes sont consignées dans `docs/ADR/`. Le cahier des charges technique (v1.0) fixe la cible ; ce document décrit **ce qui existe réellement** à la version 0.7.0 et signale explicitement ce qui n'existe pas encore.
 
 ## 1. Principes (inchangés depuis 0.1.0, précisés par le cahier des charges §0.2)
 
@@ -36,7 +36,9 @@ nexus-lab/
 │   ├── test-fixtures/           # @nexus-lab/test-fixtures — jeux de référence sourcés PubChem / NIST / COD (2 tests)
 │   ├── data-sources/            # @nexus-lab/data-sources — contrat ScientificDataProvider, PubChemDataProvider avec cache daté & quota (3 tests)
 │   ├── molecular-engine/        # @nexus-lab/molecular-engine — rdkit-js 1.0.0 (L2), nexus-mass 1.1.0, nexus-structure-check 1.0.0, runner Worker/direct (5 tests)
-│   └── reaction-engine/         # @nexus-lab/reaction-engine — safety guard, equation-balancer 1.0.0 (BigInt RREF), catalogue pédagogique, virtual-lab 1.0.0 (7 tests)
+│   ├── reaction-engine/         # @nexus-lab/reaction-engine — safety guard, equation-balancer 1.0.0 (BigInt RREF), catalogue pédagogique, virtual-lab 1.0.0 (7 tests)
+│   ├── materials-engine/        # @nexus-lab/materials-engine — 12 matériaux sourcés, crystal-lattice-solver 1.0.0 (L2, mailles 3D SDF V2000) (5 tests)
+│   └── biolab-engine/           # @nexus-lab/biolab-engine — safety guard, atlas cellulaire, B-ADN canonique, biolab-simulator 1.0.0 (L3) (6 tests)
 ├── scientific-data/
 │   ├── periodic-table/elements.json           # 118 éléments (PubChem, 2026-11-14)
 │   ├── reference-compounds/index.json         # index des 30 composés
@@ -73,9 +75,11 @@ src/
 │   │                              # MoleculeDetailPage (stéréo L2 + composition massique), Viewer2D (SVG), Viewer3D + viewer3d/engine3dmol.ts,
 │   │                              # MolarMassCalculator (via nexus-mass 1.1.0 + % massique)
 │   ├── simulations/               # SimulationsPage (/simulations) : ReactionEngineTab (BigInt + stœchiométrie) et VirtualLabTab (5 expériences + SVG + CSV/JSON)
+│   ├── materials/                 # MaterialsPage (/materiaux) : MaterialsCatalogTab (12 matériaux + comparateur) et CrystalLatticeTab (3D/2D + crystal-lattice-solver L2)
+│   ├── biolab/                    # BioLabPage (/biolab) : BioAtlasTab (3 cellules + B-ADN + biomolécules) et BioSimulationsTab (4 modèles L3 + CSV + BioDisclosureCard)
 │   ├── projects/                  # ProjectsPage, ProjectDetailPage (autosave 900 ms), AddToProjectButton
 │   ├── library/, home/, settings/ # bibliothèque ; tableau de bord (statuts de modules vérifiés) ; paramètres (profil, capacités, modules & moteurs)
-│   └── placeholders/              # ComingSoonPage (matériaux, biolab, assistant), NotFoundPage
+│   └── placeholders/              # ComingSoonPage (assistant), NotFoundPage
 ├── i18n/                          # fr.ts (source de vérité des libellés), index.ts (useDict, fmtNumber, fmtDate, fmtBytes)
 ├── scientific/                    # couche métier adaptatrice (sans React), adossée aux paquets @nexus-lab/*
 │   ├── elementRepository.ts       # ElementRepository (lit @data/periodic-table/elements.json)
@@ -86,11 +90,13 @@ src/
 │   ├── rdkitWorkerClient.ts       # Client Worker navigateur + repli import dynamique paresseux Node/tests
 │   ├── reaction.worker.ts         # Web Worker module ES pour equation-balancer & virtual-lab (avec 118 masses atomiques)
 │   ├── reactionWorkerClient.ts    # Client Worker navigateur + repli direct Node/tests
+│   ├── phase4.worker.ts           # Web Worker module ES pour crystal-lattice-solver & biolab-simulator
+│   ├── phase4WorkerClient.ts      # Client Worker navigateur + repli direct Node/tests
 │   ├── pubchemClient.ts           # Instance PubChemDataProvider (@nexus-lab/data-sources) adossée à pubchemCacheStore
 │   └── engines/
 │       ├── massEngine.ts          # ré-export nexus-mass 1.1.0 (L1)
 │       ├── structureEngine.ts     # ré-export nexus-structure-check 1.0.0 (L1)
-│       └── registry.ts            # EngineRegistry : nexus-mass, nexus-structure-check, rdkit-js, equation-balancer, virtual-lab ; crystal-lattice-solver prévu
+│       └── registry.ts            # EngineRegistry : 7 moteurs opérationnels (nexus-mass, nexus-structure-check, rdkit-js, equation-balancer, virtual-lab, crystal-lattice-solver, biolab-simulator)
 ├── services/
 │   ├── network.ts                 # useOnline, detectWebGL, useMediaQuery
 │   ├── oneid.ts                   # Synchronisation Arkanos ONE ID explicite
@@ -129,17 +135,19 @@ scripts/build-manifests.mjs ─────────────────�
 | `rdkit-js` | 1.0.0 | L2 | `@rdkit/rdkit@2026.9.2` (Web Worker + `AbortSignal`) | oui (si WASM actif) |
 | `equation-balancer` | 1.0.0 | L1 | RREF exact `BigInt` + garde-fou sécurité (Web Worker) | oui |
 | `virtual-lab` | 1.0.0 | L3 | 5 expériences virtuelles reproductibles (Web Worker) | oui |
-| `crystal-lattice-solver` | 0.0.0 | L2 | — (prévu phase 4) | **non** |
+| `crystal-lattice-solver` | 1.0.0 | L2 | mailles idéales + SDF V2000 + densité CODATA 2022 (Web Worker) | oui |
+| `biolab-simulator` | 1.0.0 | L3 | 4 modèles éducatifs abstraits + garde-fou sécurité (Web Worker) | oui |
 
 | Module | Statut déclaré | Moteurs requis | Prérequis plateforme | Phase |
 |---|---|---|---|---|
 | periodic-table | available | — | — | 1 |
 | molecules | available (v2.0.0) | nexus-mass, nexus-structure-check (rdkit-js L2 utilisé si WASM présent) | — (3D & WASM vérifiés à l'exécution) | 2 |
 | simulations | available (v1.0.0) | equation-balancer, virtual-lab | — | 3 |
+| materials | available (v1.0.0) | crystal-lattice-solver | — | 4 |
+| biolab | available (v1.0.0) | biolab-simulator | — | 4 |
 | library | available | — | — | 1 |
 | projects | available | — | indexedDb | 1 |
 | settings | available | — | — | 1 |
-| materials, biolab | planned | — | — | 4 |
 | assistant | planned | — | — | 5 |
 
 Le statut **effectif** affiché peut être dégradé en `disabled` (moteur ou capacité manquants) ; un module `planned` n'est jamais promu. Vérifié par `src/tests/modules.test.ts`.
@@ -180,7 +188,7 @@ Bornes : titre 200, description 4 000, notes 50 000 caractères, 500 éléments 
 - Mobile : vue « Automatique » du tableau périodique = liste sous 720 px (aucun défilement horizontal imposé), grille au-delà.
 - La couleur n'est jamais le seul indicateur (famille en texte et `aria-label`, statut en badge textuel).
 
-## 9. Tests (151 au total, voir `pnpm -r test`)
+## 9. Tests (164 au total, voir `pnpm -r test`)
 
 - `packages/simulation-contracts` (8) : empreinte stable, métadonnées complètes, registre, moteur prévu.
 - `packages/one-id-client` (4) : session, enveloppe RPC, erreurs réseau/HTTP.
@@ -189,7 +197,9 @@ Bornes : titre 200, description 4 000, notes 50 000 caractères, 500 éléments 
 - `packages/data-sources` (3) : recherche PubChem, cache local daté, hors ligne strict, débit.
 - `packages/molecular-engine` (5) : `rdkit-js` L2 (SMILES, MOL V2000/V3000, CIP R/S & E/Z, CoordGen 2D, SVG dark, InChI `unsupported`, `AbortSignal`), `nexus-mass 1.1.0`, `nexus-structure-check`.
 - `packages/reaction-engine` (7) : équilibrage `BigInt` (dont redox `MnO4^- + Fe^2+`), conservation, catalogue 14 réactions, refus équations impossibles/sous-déterminées, blocage sécurité, 5 expériences Virtual Lab + export CSV.
-- `apps/web` (113) : adaptateurs, moteurs, modules/profils/préférences, manifestes SHA-256, stockage & migrations IndexedDB `v1→v2→v3`, rendu de toutes les pages dont `MoleculeStudioPage` (`/molecules/atelier`) et `SimulationsPage` (`/simulations`).
+- `packages/materials-engine` (5) : 12 matériaux sourcés, exactitude géométrique et densité théorique (Cu CFC, Si diamant, NaCl halite, Ti HC), validation et `AbortSignal`.
+- `packages/biolab-engine` (6) : garde-fou sécurité biologique, cinétique de Michaelis-Menten + CSV, osmose van 't Hoff, code génétique 64 codons, bilan respiratoire scolaire + B-ADN PDB/SDF, `AbortSignal`.
+- `apps/web` (117) : adaptateurs, 7 moteurs, modules/profils/préférences, manifestes SHA-256, stockage & migrations IndexedDB `v1→v2→v3`, rendu de toutes les pages dont `MoleculeStudioPage`, `SimulationsPage`, `MaterialsPage` et `BioLabPage`.
 
 Ce que les tests **ne couvrent pas** : installation PWA réelle, exécution réelle des Workers en navigateur complet, rendu WebGL, gestes tactiles, lecteurs d'écran — à vérifier dans un navigateur (procédure dans README).
 

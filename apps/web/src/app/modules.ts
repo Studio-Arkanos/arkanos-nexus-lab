@@ -9,7 +9,14 @@
  */
 import type { ModuleManifest, ModuleStatus, PlatformRequirement } from "@nexus-lab/domain";
 import type { EngineManifest } from "@nexus-lab/simulation-contracts";
-import { EQUATION_BALANCER_ID, MASS_ENGINE_ID, STRUCTURE_ENGINE_ID, VIRTUAL_LAB_ENGINE_ID } from "@/scientific/engines/registry";
+import {
+  BIOLAB_ENGINE_ID,
+  CRYSTAL_LATTICE_SOLVER_ID,
+  EQUATION_BALANCER_ID,
+  MASS_ENGINE_ID,
+  STRUCTURE_ENGINE_ID,
+  VIRTUAL_LAB_ENGINE_ID,
+} from "@/scientific/engines/registry";
 import type { Capabilities } from "@/services/capabilities";
 
 export const MODULES: readonly ModuleManifest[] = [
@@ -124,26 +131,44 @@ export const MODULES: readonly ModuleManifest[] = [
   {
     id: "materials",
     labelKey: "materials",
-    version: "0.0.0",
-    status: "planned",
-    capabilities: [],
-    requiresEngines: [],
+    version: "1.0.0",
+    status: "available",
+    capabilities: [
+      "curated-materials-12",
+      "properties-with-conditions-and-sources",
+      "side-by-side-comparator",
+      "crystal-lattice-3d-viewer",
+      "sdf-v2000-unit-cell-export",
+    ],
+    requiresEngines: [CRYSTAL_LATTICE_SOLVER_ID],
     requiresPlatform: [],
     dependsOn: ["periodic-table"],
-    limits: ["Non disponible dans cette version."],
+    limits: [
+      "Fiches limitées à 12 matériaux de référence sourcés ; toute propriété non sourcée ou sans objet reste explicitement indisponible.",
+      "Aucune extrapolation de propriété macroscopique (module d'Young, résistance, conductivité) à partir de la seule maille cristalline.",
+    ],
     route: "/materiaux",
     phase: 4,
   },
   {
     id: "biolab",
     labelKey: "biolab",
-    version: "0.0.0",
-    status: "planned",
-    capabilities: [],
-    requiresEngines: [],
+    version: "1.0.0",
+    status: "available",
+    capabilities: [
+      "cell-atlas-3-models",
+      "canonical-bdna-3d-pdb",
+      "reference-biomolecules-links",
+      "educational-simulations-4",
+      "csv-export-and-safety-guard",
+    ],
+    requiresEngines: [BIOLAB_ENGINE_ID],
     requiresPlatform: [],
     dependsOn: [],
-    limits: ["Non disponible dans cette version. Scénarios éducatifs abstraits uniquement (cahier des charges §5.7)."],
+    limits: [
+      "Modèles purement pédagogiques et abstraits (cinétique de Michaelis-Menten, osmose idéale, code génétique, bilans énergétiques scolaires).",
+      "Aucun test de composé sur organisme, aucune posologie, aucun diagnostic clinique et aucun protocole de culture ou de modification génétique.",
+    ],
     route: "/biolab",
     phase: 4,
   },

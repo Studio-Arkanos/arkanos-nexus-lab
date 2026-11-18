@@ -10,7 +10,7 @@ const MAX_REPORTS = 25;
 
 export interface SavedLabReport {
   id: string;
-  kind: "reaction" | "virtual-lab";
+  kind: "reaction" | "virtual-lab" | "materials" | "biolab";
   title: string;
   summary: string;
   observations: string;

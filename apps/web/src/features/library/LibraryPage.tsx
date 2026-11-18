@@ -68,6 +68,24 @@ export default function LibraryPage() {
             </p>
             <p className="mut small">{molIndex.source.notes}</p>
           </div>
+          <div>
+            <div className="row between">
+              <strong>Référentiel Matériaux — 12 matériaux sourcés</strong>
+              <Badge tone="cy">{d.provenance.database}</Badge>
+            </div>
+            <p className="mut small" style={{ margin: "4px 0 6px" }}>
+              Métaux (Cu, Fe-α, Al, Ti-α), semi-conducteurs (Si), céramiques (Diamant, Halite COD 9003308, MgO, silice vitreuse), polymères (PEHD, PTFE) et composite (CFRP). Chaque propriété affiche unité, condition et source.
+            </p>
+          </div>
+          <div>
+            <div className="row between">
+              <strong>BioLab — Modèles éducatifs abstraits (L0/L3)</strong>
+              <Badge tone="vio">{d.provenance.pedagogicalModel}</Badge>
+            </div>
+            <p className="mut small" style={{ margin: "4px 0 6px" }}>
+              3 archétypes cellulaires schématiques, modèle B-ADN canonique (10 pb), code génétique standard (NCBI <code>transl_table=1</code>), cinétique de Michaelis-Menten et loi de van 't Hoff.
+            </p>
+          </div>
           <Notice kind="info">
             Aucune base massive n'est téléchargée : seules ces données vérifiées sont embarquées et disponibles hors ligne. La recherche distante PubChem optionnelle (avec cache local daté dans IndexedDB) est disponible à la demande dans l'atelier moléculaire.
           </Notice>
