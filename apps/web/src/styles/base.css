@@ -107,6 +107,37 @@ textarea {
 .between {
   justify-content: space-between;
 }
+.module-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: inherit;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line2);
+  text-decoration: none;
+}
+.module-row:hover {
+  text-decoration: none;
+  border-bottom-color: var(--line);
+}
+.module-row__main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+.module-row__text {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.module-row__status {
+  flex: none;
+}
 .stack {
   display: flex;
   flex-direction: column;

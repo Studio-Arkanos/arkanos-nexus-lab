@@ -39,6 +39,7 @@ export default defineConfig({
       workbox: {
         // L'app shell, les données élémentaires, la bibliothèque initiale et RDKit WASM
         // sont pré-cachés : Molecule Studio reste 100 % fonctionnel hors ligne.
+        cleanupOutdatedCaches: true,
         globPatterns: ["**/*.{js,css,html,svg,png,woff2,json,wasm}"],
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
         navigateFallback: "index.html",

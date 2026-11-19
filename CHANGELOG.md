@@ -6,6 +6,20 @@ Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont 
 
 _Rien pour l'instant._
 
+## [0.8.1] — 2026-11-19 — Correctif d'affichage Modules / barre haute et rafraîchissement PWA
+
+### Modifié
+- **`apps/web/src/features/home/HomePage.tsx`**, **`apps/web/src/styles/base.css`**, **`apps/web/src/app/shell.css`** : remplacement de `.row.between` par `.module-row` pour maintenir les badges `Disponible` alignés à droite sans retour à la ligne sur les libellés multi-mots, et ajout de `white-space: nowrap; flex: none` sur `.navlink__soon`.
+- **`apps/web/src/app/AppShell.tsx`** : affichage discret de la version courante (`v0.8.1`) dans la barre supérieure (`.topbar`) à côté du statut réseau.
+- **`apps/web/src/app/pwa.tsx`**, **`apps/web/vite.config.ts`**, **`apps/web/src/storage/settings.ts`** : unification du suivi `useRegisterSW()` (`PwaUpdateBanner` + `usePwaStatus` sans double enregistrement), vérification proactive `registration.update()` au retour sur l'onglet et à la reconnexion, `cleanupOutdatedCaches: true` dans Workbox, et désinscription des Service Workers obsolètes dans `clearAppCaches()`.
+- **Versions** : racine (`nexus-lab`) et `@nexus-lab/web` → `0.8.1`.
+
+### Vérifié dans cet environnement
+- `pnpm install --frozen-lockfile` : OK
+- `pnpm -r typecheck` : **12/12** paquets sans erreur.
+- `pnpm -r test` : **175/175** tests passants dans 24 fichiers (`simulation-contracts` 8, `one-id-client` 4, `chemistry` 9, `test-fixtures` 2, `data-sources` 3, `molecular-engine` 5, `reaction-engine` 7, `materials-engine` 5, `biolab-engine` 6, `assistant-engine` 7, `web` 119).
+- `pnpm build` : succès (Vite 8.3.8, `PWA v2.0.0`, 103 entrées précachées).
+
 ## [0.8.0] — 2026-11-15 — Phase 5 NEXUS AI : assistant scientifique pédagogique local-d'abord
 
 ### Ajouté
