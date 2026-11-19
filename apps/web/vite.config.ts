@@ -20,7 +20,7 @@ export default defineConfig({
         name: "NEXUS LAB — Arkanos",
         short_name: "NEXUS LAB",
         description:
-          "Laboratoire scientifique numérique : éléments, molécules, réactions, matériaux, BioLab et projets. Fonctionne hors ligne.",
+          "Laboratoire scientifique numérique : éléments, molécules, réactions, matériaux, BioLab, assistant pédagogique et projets. Fonctionne hors ligne.",
         lang: "fr",
         dir: "ltr",
         start_url: "/",

@@ -15,3 +15,4 @@ Format : *Contexte → Décision → Conséquences*. Une ADR n'est jamais modifi
 | [0009](0009-rdkit-web-worker-et-molecule-studio.md) | RDKit.js en Web Worker, extraction des paquets Phase 2 et Molecule Studio | acceptée | 2026-11-15 |
 | [0010](0010-reaction-engine-et-virtual-lab.md) | Phase 3 : Reaction Engine (BigInt exact) et Virtual Lab en Web Worker | acceptée | 2026-11-15 |
 | [0011](0011-materials-lab-et-biolab-phase-4.md) | Phase 4 : Materials Lab (L2) et BioLab éducatif abstrait (L0/L3) en Web Worker | acceptée | 2026-11-15 |
+| [0012](0012-nexus-ai-assistant-local-dabord.md) | Phase 5 : NEXUS AI, assistant scientifique pédagogique local-d'abord | acceptée | 2026-11-15 |

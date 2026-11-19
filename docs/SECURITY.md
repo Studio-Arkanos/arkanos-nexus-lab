@@ -1,4 +1,4 @@
-# SECURITY — règles de sécurité et validation des entrées (NEXUS LAB 0.7.0)
+# SECURITY — règles de sécurité et validation des entrées (NEXUS LAB 0.8.0)
 
 ## 1. Sécurité par conception (contenu)
 
@@ -9,6 +9,7 @@ NEXUS LAB est un outil pédagogique. Les règles suivantes s'appliquent à l'int
 - **Reaction Engine & Virtual Lab (Phase 3)** : garde-fou explicite dans `packages/reaction-engine/src/safety.ts` bloquant dès le parsing toute espèce explosive, toxique ou réglementée ainsi que toute requête opératoire (`synthèse`, `recette`, `protocole`, `purifier`, `concentrer`, …) ; distinction permanente entre équilibrage mathématique et faisabilité expérimentale ; avertissements explicites contre toute transposition réelle des valeurs simulées.
 - **BioLab (Phase 4)** : garde-fou explicite dans `packages/biolab-engine/src/safety.ts` bloquant avant exécution toute mention d'agent pathogène, toxine, modification génétique (`CRISPR`, clonage, plasmide, vecteur viral), culture cellulaire, posologie ou diagnostic clinique. Seuls des scénarios pédagogiques abstraits prédéfinis et des séquences `A/T/G/C` ≤ 90 nt sont autorisés ; aucun test libre de composé sur organisme n'existe.
 - **Materials Lab (Phase 4)** : refus strict d'extrapoler toute propriété mécanique, électrique ou thermique macroscopique à partir d'une seule maille cristalline ; les propriétés absentes ou sans objet sont conservées `null`.
+- **NEXUS AI (Phase 5)** : garde-fou unifié dans `packages/assistant-engine/src/safety.ts` bloquant dès la requête en langage naturel toute demande opératoire, substance dangereuse, pathogène, modification génétique, posologie, diagnostic médical ou contournement de sécurité ; connecteur IA distant facultatif strictement désactivé par défaut et à clé conservée uniquement en mémoire de session.
 - La bibliothèque moléculaire est une **liste fermée** de 30 composés courants (eau, gaz atmosphériques, hydrocarbures simples, biomolécules, médicaments grand public identifiés par leur seule fiche PubChem). Toute extension passe par une revue de la liste `LIBRARY` dans `scripts/fetch-molecules.mjs`.
 - Les textes d'interface rappellent ces limites (bandeau de sécurité dans Paramètres › À propos, notices « ne constitue pas une validation expérimentale »).
 

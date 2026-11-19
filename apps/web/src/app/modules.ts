@@ -10,6 +10,7 @@
 import type { ModuleManifest, ModuleStatus, PlatformRequirement } from "@nexus-lab/domain";
 import type { EngineManifest } from "@nexus-lab/simulation-contracts";
 import {
+  ASSISTANT_ENGINE_ID,
   BIOLAB_ENGINE_ID,
   CRYSTAL_LATTICE_SOLVER_ID,
   EQUATION_BALANCER_ID,
@@ -175,13 +176,23 @@ export const MODULES: readonly ModuleManifest[] = [
   {
     id: "assistant",
     labelKey: "assistant",
-    version: "0.0.0",
-    status: "planned",
-    capabilities: [],
-    requiresEngines: [],
+    version: "1.0.0",
+    status: "available",
+    capabilities: [
+      "pedagogical-qa-3-levels",
+      "deterministic-engine-delegation",
+      "offline-glossary-and-quiz",
+      "structured-report-builder",
+      "optional-remote-connector",
+    ],
+    requiresEngines: [ASSISTANT_ENGINE_ID],
     requiresPlatform: [],
     dependsOn: ["library"],
-    limits: ["Non disponible dans cette version. Aucun service payant obligatoire ne sera requis."],
+    limits: [
+      "Fonctionne 100 % hors ligne sur les données embarquées et les moteurs déterministes locaux (aucun service payant obligatoire).",
+      "Ne remplace ni RDKit L2, ni Virtual Lab L3, ni BioLab L3, et exclut tout protocole opératoire ou diagnostic médical.",
+      "Le connecteur rédactionnel distant est désactivé par défaut et indisponible hors ligne.",
+    ],
     route: "/assistant",
     phase: 5,
   },

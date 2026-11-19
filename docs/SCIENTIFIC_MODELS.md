@@ -1,4 +1,4 @@
-# SCIENTIFIC_MODELS — méthodes, hypothèses et limites (NEXUS LAB 0.7.0)
+# SCIENTIFIC_MODELS — méthodes, hypothèses et limites (NEXUS LAB 0.8.0)
 
 Chaque valeur affichée porte un **statut** :
 
@@ -112,7 +112,7 @@ Cinq expériences prédéfinies et déterministes (aucune consigne opératoire n
 - **Double hélice B-ADN canonique (L0)** : modèle géométrique idéalisé de 10 paires de bases (pas hélicoïdal `3,4 Å`, rotation `36°/pb`), explicitement annoncé comme illustration pédagogique et non comme structure PDB cristallographique expérimentale.
 - **Simulateur (`biolab-simulator 1.0.0`, niveau L3)** : 4 modèles déterministes prédéfinis (`enzyme-kinetics` Michaelis-Menten, `membrane-osmosis` van 't Hoff borné, `central-dogma` table standard NCBI `transl_table=1` limitée à 90 nt A/T/G/C, `cellular-respiration` bilans ATP/NADH/CO₂ scolaires). Exclut toute prédiction clinique, posologie, toxicité, culture ou manipulation biologique (`safety.ts`).
 
-## 9. Moteurs enregistrés (0.7.0)
+## 9. Moteurs enregistrés (0.8.0)
 
 | Moteur | Version | Niveau | Enveloppe / Implémentation | Entrée | Disponible | Métadonnées clés |
 |---|---|---|---|---|---|---|
@@ -123,6 +123,7 @@ Cinq expériences prédéfinies et déterministes (aucune consigne opératoire n
 | `virtual-lab` | 1.0.0 | L3 | `virtual-lab-v1` (Web Worker + `AbortSignal`) | `{ experimentId, params }` | oui | 5 expériences virtuelles reproductibles, graphiques & exports CSV/JSON ; modèles idéalisés |
 | `crystal-lattice-solver` | 1.0.0 | L2 | `crystallographic-bravais-cell-and-sdf-v2000` (Web Worker) | `{ system, a_A, c_A?, ... }` | oui | volume, Z, coordinence, APF, ρ_th CODATA 2022, SDF V2000 ; aucune extrapolation macroscopique |
 | `biolab-simulator` | 1.0.0 | L3 | `biolab-*` (Web Worker + `AbortSignal`) | `{ scenarioId, params }` | oui | 4 scénarios éducatifs abstraits, export CSV, garde-fou sécurité actif |
+| `nexus-assistant` | 1.0.0 | L1 | `nexus-assistant-v1` (local-first + délégation L1) | `{ query, level }` | oui | citations embarquées, glossaire 3 niveaux, délégation déterministe `nexus-mass` & `equation-balancer`, garde-fou unifié |
 
 Règle : un moteur n'apparaît « opérationnel » dans l'interface que si `isAvailable()` renvoie `true` à l'exécution (test `engines.test.ts`).
 
@@ -136,10 +137,11 @@ Les seuils ne sont pas des grandeurs scientifiques mais des conventions d'ingén
 
 Effets implémentés (`PROFILE_EFFECTS`) : en profil **Essentiel**, la fiche molécule s'ouvre en 2D (3D disponible à la demande), sans anticrénelage ni effets (occlusion ambiante, contours) ; en Standard et Avancé, 3D automatique avec anticrénelage et effets. Aucun autre effet n'est revendiqué (ADR‑0006, ADR‑0007).
 
-## 11. Ce que NEXUS LAB 0.7.0 ne fait pas
+## 11. Ce que NEXUS LAB 0.8.0 ne fait pas
 
 - Pas de génération de conformères 3D locale (ETKDG/MMFF absents de RDKit MinimalLib), pas d'import `InChI=...` en entrée, pas de surfaces moléculaires, d'orbitales ni de trajectoires ; les mesures 3D ne sont pas des mesures expérimentales (voir §6.3).
-- Pas de prédiction thermodynamique (`ΔG°`, `ΔH°`), de cinétique chimique réelle, de propriétés mécaniques/électriques/thermiques extrapolées d'une maille cristalline, ni de modèle biologique clinique ou expérimental. Le futur assistant (Phase 5) est documenté dans `ROADMAP.md` et sera ajouté ici lorsqu'il existera.
+- Pas de prédiction thermodynamique (`ΔG°`, `ΔH°`), de cinétique chimique réelle, de propriétés mécaniques/électriques/thermiques extrapolées d'une maille cristalline, ni de modèle biologique clinique ou expérimental.
+- L'assistant NEXUS AI n'improvise jamais une valeur ou un calcul hors des moteurs déterministes et ne donne ni diagnostic médical ni procédure expérimentale.
 - Aucune information opératoire (quantités pratiques, conditions de synthèse, procédures, posologies) n'est — ni ne sera — fournie ; voir `SECURITY.md`.
 
 ## 12. Versions de modèles et de moteurs
@@ -158,5 +160,6 @@ Effets implémentés (`PROFILE_EFFECTS`) : en profil **Essentiel**, la fiche mol
 | Simulateur laboratoire virtuel | virtual-lab 1.0.0 | `packages/reaction-engine/src/virtualLabEngine.ts` |
 | Solveur cristallographique L2 | crystal-lattice-solver 1.0.0 | `packages/materials-engine/src/latticeEngine.ts` |
 | Simulateur BioLab éducatif L3 | biolab-simulator 1.0.0 | `packages/biolab-engine/src/biolabEngine.ts` |
+| Assistant scientifique local L1 | nexus-assistant 1.0.0 | `packages/assistant-engine/src/assistantEngine.ts` |
 
 Versions indépendantes de celle de l'application (SemVer, cahier des charges §14) : un changement de résultat pour une même entrée exige une version majeure du moteur, une entrée dans `CHANGELOG.md` et la mise à jour de ce document. Les jeux de données ont leur propre version (date de récupération, voir `DATA_SOURCES.md`).

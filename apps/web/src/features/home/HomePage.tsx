@@ -74,9 +74,11 @@ export default function HomePage() {
               ? "12 matériaux sourcés · Mailles cristallines 3D"
               : n.key === "biolab"
                 ? "Atlas cellulaire · 4 modèles éducatifs L3"
-                : n.key === "library"
-                  ? "Données, projets, historique"
-                  : d.status.comingSoon,
+                : n.key === "assistant"
+                  ? "NEXUS AI · Glossaire hors ligne · Calculs délégués"
+                  : n.key === "library"
+                    ? "Données, projets, historique"
+                    : d.status.comingSoon,
   }));
 
   return (
@@ -132,6 +134,9 @@ export default function HomePage() {
         </Link>
         <Link to="/biolab" className="btn">
           <Icon name="dna" size={16} /> {d.nav.biolab}
+        </Link>
+        <Link to="/assistant" className="btn">
+          <Icon name="bot" size={16} /> {d.nav.assistant}
         </Link>
       </div>
 

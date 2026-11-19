@@ -6,6 +6,36 @@ Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont 
 
 _Rien pour l'instant._
 
+## [0.8.0] — 2026-11-15 — Phase 5 NEXUS AI : assistant scientifique pédagogique local-d'abord
+
+### Ajouté
+- **Paquet `@nexus-lab/assistant-engine`** (`0.1.0`, ADR-0012) :
+  - **Garde-fou unifié (`safety.ts`)** : applique à toute requête en langage naturel les filtres de sécurité de `@nexus-lab/reaction-engine` et `@nexus-lab/biolab-engine`, complétés par le refus strict des diagnostics médicaux, ordonnances, posologies, protocoles opératoires et tentatives de contournement.
+  - **Moteur `nexus-assistant 1.0.0` (niveau `L1`, `ScientificEngine`)** :
+    - Délégation déterministe automatique des équations chimiques à `balanceChemicalEquation` (`equation-balancer`, `BigInt`) et des formules/masses molaires à `molarMass` (`nexus-mass`, composition massique `%`), avec `CalculationMetadata` et empreinte SHA-256 complètes.
+    - Interrogation directe des jeux embarqués sourcés (`118` éléments PubChem, `30` molécules, `12` matériaux `CURATED_MATERIALS`, `14` réactions curées, `3` modèles cellulaires BioLab) en conservant visibles les grandeurs indisponibles (`null`).
+    - Glossaire scientifique multi-niveaux (`SCIENTIFIC_GLOSSARY` : Découverte / Lycée / Supérieur) avec formules, unités, limites et liens vers les modules associés, et repli honnête `out-of-scope` (« information non vérifiable sans inventer de valeur »).
+    - Banque d'entraînement sourcée (`QUIZ_BANK`) et générateur de trame structurée de compte rendu Markdown (`buildReportDraft`).
+- **Interface `/assistant` (`apps/web/src/features/assistant/AssistantPage.tsx`) et client (`assistantClient.ts`)** :
+  - **3 onglets** : *Assistant & Interprétation* (exemples cliquables, historique local, citations internes cliquables, `<CalculationMeta />`, journalisation), *Glossaire & Limites* (recherche et filtre par domaine/niveau 100 % hors ligne), et *Entraînement & Compte rendu* (quiz sourcé avec correction, export `.md`, copie et création de projet local).
+  - **Connecteur IA rédactionnel distant facultatif** (`optionalRemoteReformulate`) : strictement **désactivé par défaut**, indisponible hors ligne, à clé API conservée uniquement en mémoire de session (jamais enregistrée sur disque) et alimenté uniquement par un contexte pré-filtré et sourcé localement.
+- **Documentation & ADR** : **ADR-0012**, mise à jour de `CHANGELOG.md`, `README.md`, `TECHNICAL_SPEC.md` et `docs/{ARCHITECTURE,SCIENTIFIC_MODELS,SECURITY,ROADMAP}.md`.
+
+### Modifié
+- **`apps/web/src/app/{AppShell,routes,modules}.ts`**, **`HomePage.tsx`**, **`LibraryPage.tsx`**, **`labReports.ts`** : activation du module `assistant` (`1.0.0`, phase 5) et extension de `labReportsStore` (`assistant`).
+- **`apps/web/src/scientific/engines/registry.ts`** : **8 moteurs opérationnels** enregistrés (`nexus-assistant 1.0.0` promu disponible).
+- **Versions** : racine (`nexus-lab`) et `@nexus-lab/web` → `0.8.0` ; `@nexus-lab/assistant-engine` → `0.1.0`.
+
+### Limites explicites conservées
+- Coques natives Android / bureau toujours différées sous ADR-0005 ; API serveur FastAPI et locale `en` non construites dans cet environnement.
+- NEXUS AI ne remplace aucun moteur de calcul spécialisé (`rdkit-js`, `virtual-lab`, `crystal-lattice-solver`, `biolab-simulator`), n'invente aucune valeur absente et exclut tout conseil médical ou protocole expérimental.
+
+### Vérifié dans cet environnement
+- `pnpm install --frozen-lockfile` : OK
+- `pnpm -r typecheck` : **12/12** paquets sans erreur.
+- `pnpm -r test` : **175/175** tests passants dans 24 fichiers (`simulation-contracts` 8, `one-id-client` 4, `chemistry` 9, `test-fixtures` 2, `data-sources` 3, `molecular-engine` 5, `reaction-engine` 7, `materials-engine` 5, `biolab-engine` 6, `assistant-engine` 7, `web` 119).
+- `pnpm build` : succès (Vite 8.3.8, `PWA v2.0.0`, 103 entrées précachées / 9 612,14 KiB).
+
 ## [0.7.0] — 2026-11-15 — Phase 4 Materials Lab & BioLab éducatif abstrait
 
 ### Ajouté

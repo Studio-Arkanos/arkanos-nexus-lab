@@ -25,6 +25,7 @@ import SettingsPage from "@/features/settings/SettingsPage";
 import SimulationsPage from "@/features/simulations/SimulationsPage";
 import MaterialsPage from "@/features/materials/MaterialsPage";
 import BioLabPage from "@/features/biolab/BioLabPage";
+import AssistantPage from "@/features/assistant/AssistantPage";
 import ComingSoonPage from "@/features/placeholders/ComingSoonPage";
 import NotFoundPage from "@/features/placeholders/NotFoundPage";
 
@@ -82,14 +83,16 @@ async function render(path: string, routes: Array<{ path: string; element: React
 const text = (el: HTMLElement) => el.textContent ?? "";
 
 describe("rendu des pages (fumée)", () => {
-  it("accueil : modules, atelier moléculaire actif et modules futurs annoncés « À venir »", async () => {
+  it("accueil : tous les modules phases 1 à 5 actifs et accessibles", async () => {
     const c = await render("/", [{ path: "/", element: <HomePage /> }]);
     expect(text(c)).toContain(fr.home.welcome);
     expect(text(c)).toContain(fr.home.modules);
     expect(text(c)).toContain(fr.nav.elements);
     expect(c.querySelector("a[href='/molecules/atelier']")).not.toBeNull();
-    // les modules de phase 3+ restent marqués « À venir » sans bouton factice
-    expect(text(c)).toContain(fr.status.comingSoon);
+    expect(c.querySelector("a[href='/materiaux']")).not.toBeNull();
+    expect(c.querySelector("a[href='/biolab']")).not.toBeNull();
+    expect(c.querySelector("a[href='/assistant']")).not.toBeNull();
+    expect(text(c)).not.toContain(fr.status.comingSoon);
   });
 
   it("tableau périodique : 118 éléments présents", async () => {
@@ -231,7 +234,7 @@ describe("rendu des pages (fumée)", () => {
     expect(t).toContain("virtual-lab");
     expect(t).toContain("crystal-lattice-solver");
     expect(t).toContain("biolab-simulator");
-    expect(t).toContain(fr.settings.moduleStatus.planned);
+    expect(t).toContain("nexus-assistant");
   });
 
   it("materials lab : 12 matériaux sourcés, comparateur et solveur de maille cristalline L2", async () => {
@@ -384,8 +387,43 @@ describe("rendu des pages (fumée)", () => {
     expect(text(c)).toContain("InChI non prise en charge");
   });
 
-  it("modules à venir : avertissement et aucun bouton d'action factice", async () => {
-    const c = await render("/assistant", [{ path: "/assistant", element: <ComingSoonPage module="assistant" /> }]);
+  it("assistant : requêtes sourcées, délégation, glossaire et entraînement / compte rendu", async () => {
+    const c = await render("/assistant", [{ path: "/assistant", element: <AssistantPage /> }]);
+    expect(text(c)).toContain(fr.assistant.title);
+    expect(text(c)).toContain(fr.assistant.safetyBanner);
+
+    // Soumission d'une question (Masse molaire de C8H10N4O2 préremplie)
+    const askBtn = Array.from(c.querySelectorAll("button[type='submit']")).find((b) =>
+      b.textContent?.includes(fr.assistant.askAction),
+    ) as HTMLButtonElement | undefined;
+    expect(askBtn).toBeDefined();
+    await act(async () => askBtn!.click());
+    for (let i = 0; i < 6; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 25));
+      });
+    }
+    expect(text(c)).toContain("194,19");
+
+    // Passage vers l'onglet Glossaire & Limites
+    const glossaryTab = Array.from(c.querySelectorAll("button[role='tab']")).find((b) =>
+      b.textContent?.includes(fr.assistant.tabGlossary),
+    ) as HTMLButtonElement | undefined;
+    expect(glossaryTab).toBeDefined();
+    await act(async () => glossaryTab!.click());
+    expect(text(c)).toContain("Stéréochimie CIP");
+
+    // Passage vers l'onglet Entraînement & Compte rendu
+    const practiceTab = Array.from(c.querySelectorAll("button[role='tab']")).find((b) =>
+      b.textContent?.includes(fr.assistant.tabPractice),
+    ) as HTMLButtonElement | undefined;
+    expect(practiceTab).toBeDefined();
+    await act(async () => practiceTab!.click());
+    expect(text(c)).toContain("Aide à la rédaction de compte rendu");
+  });
+
+  it("composant ComingSoonPage (repli sans fonction factice)", async () => {
+    const c = await render("/bientot", [{ path: "/bientot", element: <ComingSoonPage module="assistant" /> }]);
     const t = text(c);
     expect(t).toContain(fr.placeholders.assistant.title);
     expect(t).toContain(fr.placeholders.disclaimer);

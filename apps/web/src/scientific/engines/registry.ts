@@ -12,16 +12,19 @@ import {
   RDKIT_ENGINE_ID,
   STRUCTURE_ENGINE_ID,
 } from "@nexus-lab/molecular-engine";
+import { ASSISTANT_ENGINE_ID } from "@nexus-lab/assistant-engine";
 import { BIOLAB_ENGINE_ID } from "@nexus-lab/biolab-engine";
 import { CRYSTAL_LATTICE_SOLVER_ID } from "@nexus-lab/materials-engine";
 import { EQUATION_BALANCER_ID, VIRTUAL_LAB_ENGINE_ID } from "@nexus-lab/reaction-engine";
 import { EngineRegistry } from "@nexus-lab/simulation-contracts";
+import { assistantEngine } from "../assistantClient";
 import { elementRepository } from "../elementRepository";
 import { createAppBioLabEngine, createAppCrystalLatticeEngine } from "../phase4WorkerClient";
 import { rdkitRunner } from "../rdkitWorkerClient";
 import { createAppBalancerEngine, createAppVirtualLabEngine } from "../reactionWorkerClient";
 
 export {
+  ASSISTANT_ENGINE_ID,
   BIOLAB_ENGINE_ID,
   CRYSTAL_LATTICE_SOLVER_ID,
   EQUATION_BALANCER_ID,
@@ -56,6 +59,10 @@ export const engineRegistry = new EngineRegistry()
   .register(
     createAppBioLabEngine(),
     "4 modèles biologiques/biochimiques abstraits et strictement éducatifs (cinétique enzymatique, osmose, code génétique, bilan énergétique scolaire) en Web Worker.",
+  )
+  .register(
+    assistantEngine,
+    "Assistant pédagogique local-d'abord (glossaire multi-niveaux, citations embarquées, délégation aux moteurs déterministes L1 et garde-fou sécurité).",
   );
 
 /** Identifiants des moteurs opérationnels dans cette version. */
@@ -67,4 +74,5 @@ export const OPERATIONAL_ENGINE_IDS = [
   VIRTUAL_LAB_ENGINE_ID,
   CRYSTAL_LATTICE_SOLVER_ID,
   BIOLAB_ENGINE_ID,
+  ASSISTANT_ENGINE_ID,
 ] as const;

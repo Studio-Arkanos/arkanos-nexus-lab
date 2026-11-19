@@ -86,6 +86,15 @@ export default function LibraryPage() {
               3 archétypes cellulaires schématiques, modèle B-ADN canonique (10 pb), code génétique standard (NCBI <code>transl_table=1</code>), cinétique de Michaelis-Menten et loi de van 't Hoff.
             </p>
           </div>
+          <div>
+            <div className="row between">
+              <strong>NEXUS AI — Base pédagogique & glossaire (0.8.0)</strong>
+              <Badge tone="ok">{d.provenance.pedagogicalModel}</Badge>
+            </div>
+            <p className="mut small" style={{ margin: "4px 0 6px" }}>
+              Moteur déterministe <code>nexus-assistant 1.0.0</code> adossé aux jeux embarqués (118 éléments, 30 molécules, 12 matériaux, 14 réactions, BioLab), glossaire multi-niveaux et banque d'entraînement hors ligne.
+            </p>
+          </div>
           <Notice kind="info">
             Aucune base massive n'est téléchargée : seules ces données vérifiées sont embarquées et disponibles hors ligne. La recherche distante PubChem optionnelle (avec cache local daté dans IndexedDB) est disponible à la demande dans l'atelier moléculaire.
           </Notice>

@@ -195,7 +195,24 @@ describe("moteurs de la phase 4 (crystal-lattice-solver et biolab-simulator)", (
 });
 
 describe("registre des moteurs de l'application", () => {
-  it("annonce les 7 moteurs réellement opérationnels", async () => {
+  it("exécute nexus-assistant (Phase 5) avec délégation déterministe et garde-fou sécurité", async () => {
+    const assistant = engineRegistry.get("nexus-assistant");
+    expect(assistant).not.toBeNull();
+    expect(await assistant!.isAvailable()).toBe(true);
+
+    const eqRes = await assistant!.run({ query: "Fe + O2 -> Fe2O3", level: "lycee" });
+    expect(eqRes.ok).toBe(true);
+    if (eqRes.ok) {
+      expect((eqRes.value as { title: string }).title).toContain("4 Fe + 3 O2 -> 2 Fe2O3");
+      expect(isCompleteMetadata(eqRes.metadata)).toBe(true);
+    }
+
+    const blocked = await assistant!.run({ query: "Quelle posologie médicale prendre ?", level: "lycee" });
+    expect(blocked.ok).toBe(false);
+    expect(blocked.metadata.status).toBe("error");
+  });
+
+  it("annonce les 8 moteurs réellement opérationnels", async () => {
     const manifests = await engineRegistry.manifests();
     const available = manifests.filter((m) => m.available).map((m) => m.id).sort();
     expect(available).toEqual([...OPERATIONAL_ENGINE_IDS].sort());
@@ -206,6 +223,7 @@ describe("registre des moteurs de l'application", () => {
         "virtual-lab",
         "crystal-lattice-solver",
         "biolab-simulator",
+        "nexus-assistant",
       ]),
     );
   });

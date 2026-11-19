@@ -725,6 +725,47 @@ export const fr = {
       savedReport: "Simulation BioLab enregistrée dans le journal.",
     },
   },
+  assistant: {
+    kicker: "Module 07 — Phase 5",
+    title: "NEXUS AI — Assistant scientifique pédagogique",
+    subtitle:
+      "Explications multi-niveaux sourcées, calcul délégué aux moteurs déterministes (L1), glossaire hors ligne, entraînement et trame de compte rendu.",
+    safetyBanner:
+      "Assistant local-d'abord et encadré : NEXUS AI n'invente aucune donnée, cite ses sources embarquées, délègue les calculs aux moteurs déterministes et exclut tout protocole opératoire ou diagnostic médical.",
+    tabQa: "Assistant & Interprétation",
+    tabGlossary: "Glossaire & Limites",
+    tabPractice: "Entraînement & Compte rendu",
+    levelLabel: "Niveau d'explication",
+    levels: {
+      discovery: "Découverte",
+      lycee: "Lycée",
+      superieur: "Supérieur",
+    },
+    queryLabel: "Votre question, formule chimique, équation ou notion scientifique",
+    queryPlaceholder: "Ex. Oxygène · masse molaire C8H10N4O2 · Fe + O2 -> Fe2O3 · compacité APF",
+    askAction: "Interroger NEXUS AI",
+    clearHistory: "Effacer l'historique",
+    saveToJournal: "Journaliser",
+    savedJournal: "Réponse enregistrée dans le journal local.",
+    epistemicLabels: {
+      "verified-data": "Donnée sourcée vérifiée",
+      "deterministic-engine": "Moteur déterministe",
+      "pedagogical-model": "Modèle pédagogique",
+      "out-of-scope": "Hors périmètre vérifié",
+      "missing-data": "Donnée manquante",
+    },
+    remote: {
+      summary: "Service IA rédactionnel distant (facultatif — désactivé par défaut)",
+      offlineWarning:
+        "Mode hors ligne détecté : le connecteur distant est indisponible. L'assistant local, les moteurs de calcul, le glossaire et le générateur de compte rendu restent 100 % fonctionnels.",
+      onlineHint:
+        "Facultatif : la clé API reste uniquement en mémoire pour la session en cours et n'est jamais enregistrée dans le navigateur. Les données transmises sont pré-filtrées localement par le garde-fou sécurité.",
+      enableLabel: "Activer la reformulation rédactionnelle distante pour la prochaine requête",
+      endpointLabel: "Point de terminaison HTTPS (compatible OpenAI Chat Completions)",
+      modelLabel: "Identifiant du modèle",
+      apiKeyLabel: "Clé API (session mémoire uniquement)",
+    },
+  },
   placeholders: {
     simulations: {
       title: "Simulations",

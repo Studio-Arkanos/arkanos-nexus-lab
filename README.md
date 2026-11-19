@@ -4,7 +4,7 @@
 
 **NEXUS LAB** est le laboratoire scientifique numérique de l'écosystème Arkanos : une application web progressive (PWA), **mobile-first** et **local-first**, en français, pour explorer les éléments chimiques, examiner des molécules et conserver ses recherches dans des projets privés — avec ou sans connexion.
 
-Version actuelle : **0.7.0 — Phase 4 Materials Lab & BioLab éducatif abstrait**. Voir [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md) et [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md).
+Version actuelle : **0.8.0 — Phase 5 NEXUS AI : assistant scientifique pédagogique local-d'abord**. Voir [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md) et [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md).
 
 ## Ce qui fonctionne dans cette version
 
@@ -17,12 +17,12 @@ Version actuelle : **0.7.0 — Phase 4 Materials Lab & BioLab éducatif abstrait
 | **Simulations — Reaction Engine & Virtual Lab** (`/simulations`) | ✅ opérationnel | **Équilibreur matriciel exact (`equation-balancer 1.0.0`, BigInt RREF)** en Web Worker (atomes + charge totale, bilan de masse stœchiométrique, calculateur `ξ`, 14 réactions pédagogiques sûres, garde-fou sécurité par conception, distinction mathématique ≠ faisabilité) + **Laboratoire Virtuel (`virtual-lab 1.0.0`)** : 5 expériences déterministes (masse volumique, dilution abstraite, pH modèle 25 °C, changement d'état de l'eau, conservation de la masse), schémas SVG, graphiques XY, journal local et **exports CSV/JSON** |
 | **Materials Lab** (`/materiaux`) | ✅ opérationnel | **12 matériaux sourcés** (métaux, semi-conducteur, céramiques, polymères, composite) avec conditions, sources et refus des propriétés non définies ; comparateur côte à côte (jusqu'à 3 matériaux) ; **solveur cristallographique `crystal-lattice-solver 1.0.0` (L2)** en Web Worker (`sc`, `bcc`, `fcc`, `diamond`, `hcp`, `rocksalt`) avec rendu 3D / repli 2D, export `.mol`/JSON et aucune extrapolation macroscopique |
 | **BioLab** (`/biolab`) | ✅ opérationnel | **Atlas cellulaire interactif** (eucaryote animale, végétale, procaryote), **double hélice B-ADN canonique** (3D/2D + export `.pdb`), liens vers 5 biomolécules PubChem, et **4 simulations éducatives abstraites (`biolab-simulator 1.0.0`, L3)** en Web Worker (Michaelis-Menten, osmose van 't Hoff, code génétique 64 codons, bilan respiratoire scolaire) avec fiche de transparence systématique et garde-fou strict anti-clinique / anti-protocole |
+| **Assistant scientifique — NEXUS AI** (`/assistant`) | ✅ opérationnel | **Assistant pédagogique local-d'abord (`nexus-assistant 1.0.0`, L1)** : garde-fou sécurité unifié, délégation des calculs aux moteurs déterministes (`nexus-mass`, `equation-balancer`), consultation sourcée des jeux embarqués, **glossaire multi-niveaux** (Découverte / Lycée / Supérieur), **entraînement sourcé (quiz)**, **générateur de compte rendu `.md`** (export & création de projet), et connecteur IA distant facultatif (désactivé par défaut) |
 | Calculateur de masse molaire | ✅ opérationnel | Moteur `nexus-mass 1.1.0` (niveau L1) : masse molaire + **pourcentage massique (%)** par élément, méthode, unités, hypothèses, limites, avertissements, empreinte SHA-256 de l'entrée |
 | Projets | ✅ opérationnel | Création, édition avec sauvegarde automatique, ajout d'éléments/molécules, notes (y compris depuis Molecule Studio), archivage, duplication, export JSON/Markdown, import validé, persistance IndexedDB v3 ; synchronisation optionnelle via **Arkanos ONE ID** (explicite, local prioritaire) |
-| Bibliothèque / Base de recherche | ✅ opérationnel | Provenance des jeux de données embarqués (118 éléments, 30 molécules, 12 matériaux, modèles BioLab), références, historique de consultation |
-| Paramètres | ✅ opérationnel | Taille du texte, animations réduites, vue par défaut, style 3D, **profil de performance** (Automatique / Essentiel / Standard / Avancé), **7 modules actifs** et **7 moteurs opérationnels** vérifiés à l'exécution (`nexus-mass`, `nexus-structure-check`, `rdkit-js`, `equation-balancer`, `virtual-lab`, `crystal-lattice-solver`, `biolab-simulator`), stockage, diagnostic, confidentialité, suppression des données locales |
-| PWA / hors ligne | ✅ build de production | Installable, précache de l'application, des données, des Web Workers et de `RDKit_minimal.wasm` (100 entrées ≈ 9,55 Mio) — à vérifier dans un navigateur réel (§6) |
-| Assistant | 🕒 à venir (phase 5) | Page « À venir » sans fonction factice |
+| Bibliothèque / Base de recherche | ✅ opérationnel | Provenance des jeux de données embarqués (118 éléments, 30 molécules, 12 matériaux, modèles BioLab, base pédagogique NEXUS AI), références, historique de consultation |
+| Paramètres | ✅ opérationnel | Taille du texte, animations réduites, vue par défaut, style 3D, **profil de performance** (Automatique / Essentiel / Standard / Avancé), **8 modules actifs** et **8 moteurs opérationnels** vérifiés à l'exécution (`nexus-mass`, `nexus-structure-check`, `rdkit-js`, `equation-balancer`, `virtual-lab`, `crystal-lattice-solver`, `biolab-simulator`, `nexus-assistant`), stockage, diagnostic, confidentialité, suppression des données locales |
+| PWA / hors ligne | ✅ build de production | Installable, précache de l'application, des données, des Web Workers et de `RDKit_minimal.wasm` (103 entrées ≈ 9,61 Mio) — à vérifier dans un navigateur réel (§6) |
 | Limites chimiques explicites (L2) | ⚠️ non pris en charge | Entrée `InChI=...` (RDKit MinimalLib ne parse pas InChI ; sortie InChI/InChIKey fournie) et génération locale de conformères 3D (ETKDG/MMFF absents de MinimalLib) |
 | Android (Capacitor), Windows/Linux (Tauri 2) | ⛔ non construits | Aucun build ni test sur appareil réalisé — voir [docs/ADR/0005](docs/ADR/0005-plateformes-natives-non-construites.md) |
 | Langue anglaise | ⛔ non disponible | Mécanisme i18n en place, dictionnaire `en` volontairement vide |
@@ -65,11 +65,11 @@ Le service worker (installation PWA, mode hors ligne) n'est actif qu'en **build 
 
 ```bash
 pnpm -r typecheck          # tsc --noEmit (strict) dans chaque paquet
-pnpm -r test               # vitest : paquets partagés (38) + application web (113)
+pnpm -r test               # vitest : paquets partagés (56) + application web (119)
 pnpm build
 ```
 
-État au 2026-11-15 (0.7.0) : `typecheck` sans erreur dans les 11 paquets ; **164 tests, 23 fichiers, tous passants** ; `build` réussi (Vite 8.3.8, `PWA v2.0.0`, 100 entrées précachées dont `phase4.worker`, `reaction.worker`, `rdkit.worker` et `RDKit_minimal.wasm`). Workflow CI associé dans [.github/workflows/ci.yml](.github/workflows/ci.yml), guide de déploiement et CSP dans [docs/DEPLOYMENT_CSP.md](docs/DEPLOYMENT_CSP.md).
+État au 2026-11-15 (0.8.0) : `typecheck` sans erreur dans les 12 paquets ; **175 tests, 24 fichiers, tous passants** ; `build` réussi (Vite 8.3.8, `PWA v2.0.0`, 103 entrées précachées dont `phase4.worker`, `reaction.worker`, `rdkit.worker` et `RDKit_minimal.wasm`). Workflow CI associé dans [.github/workflows/ci.yml](.github/workflows/ci.yml), guide de déploiement et CSP dans [docs/DEPLOYMENT_CSP.md](docs/DEPLOYMENT_CSP.md).
 
 ## 5. Données scientifiques
 
@@ -106,6 +106,7 @@ nexus-lab/
 ├── packages/reaction-engine/ # safety guard, equation-balancer 1.0.0 (BigInt), catalogue pédagogique, virtual-lab 1.0.0
 ├── packages/materials-engine/# 12 matériaux sourcés, crystal-lattice-solver 1.0.0 (L2, mailles 3D SDF V2000)
 ├── packages/biolab-engine/   # safety guard, atlas cellulaire, B-ADN canonique, biolab-simulator 1.0.0 (L3)
+├── packages/assistant-engine/# safety guard unifié, nexus-assistant 1.0.0 (L1), glossaire multi-niveaux, quiz, trame compte rendu
 ├── packages/test-fixtures/   # jeux de référence sourcés PubChem / NIST / COD
 ├── scientific-data/          # jeux de données versionnés + manifests/
 ├── scripts/                  # récupération PubChem, géométries expérimentales + structures construites, manifestes, icônes

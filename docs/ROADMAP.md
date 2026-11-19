@@ -76,11 +76,12 @@ Reste à faire pour clore formellement la phase 1 : vérification manuelle sur u
 - ✅ **Tests & PWA** : **164 tests passants** (`typecheck` 11/11, PWA 100 entrées précachées dont `phase4.worker`).
 - ⏸ **Coques Android (Capacitor) et bureau (Tauri 2) non construites (ADR-0005)** : reportées hors de cette version faute d'outillage natif (`cargo`, `rustc`, `sdkmanager`, `ANDROID_HOME` absents de l'environnement de build) ; `packages/storage` et `packages/ui` seront extraits au moment du portage effectif.
 
-## Phase 5 — NEXUS AI et services facultatifs (P3)
+## Phase 5 — NEXUS AI ✅ livré en 0.8.0 (2026-11-15) · services distants optionnels
 
-- Assistant pédagogique local d'abord (contenus et fonctions de l'application, sources citées, limites déclarées, aucune génération de procédure) ; connexion distante facultative, documentée et désactivable.
-- API FastAPI facultative `/api/v1` (format d'erreur §11.4) pour calculs distants autorisés et synchronisation chiffrée ; jamais requise pour les fonctions locales.
-- i18n anglaise.
+- ✅ **NEXUS AI (`/assistant`, `@nexus-lab/assistant-engine`, `nexus-assistant 1.0.0`)** : assistant pédagogique local-d'abord fonctionnant 100 % hors ligne (garde-fou sécurité unifié, délégation déterministe vers `nexus-mass` et `equation-balancer`, interrogation des 118 éléments / 30 molécules / 12 matériaux / 14 réactions / BioLab, glossaire à 3 niveaux, aveu `out-of-scope` sans invention, banque de quiz sourcée, générateur de compte rendu `.md` exportable ou convertible en projet).
+- ✅ **Connecteur IA rédactionnel distant facultatif** : désactivé par défaut, indisponible hors ligne, à clé API conservée uniquement en mémoire de session.
+- ✅ **Tests & PWA** : **175 tests passants** (`typecheck` 12/12, PWA 103 entrées précachées).
+- ⏸ **API FastAPI `/api/v1` & locale anglaise (`en`)** : facultatives et reportées hors cœur client local (synchronisation déjà assurée par Arkanos ONE ID).
 
 ## Phase 6 — Stabilisation universelle
 
