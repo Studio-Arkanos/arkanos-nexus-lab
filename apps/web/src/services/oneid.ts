@@ -20,17 +20,89 @@ import { projectStore } from "@/storage/projects";
 import type { Project } from "@/storage/db";
 
 export const ONE_ID_APP_SLUG = "nexus_lab";
-const SESSION_KEY = "nexus-lab.oneid.session.v1";
+export const SESSION_KEY = "nexus-lab.oneid.session.v1";
+export const PORTAL_SESSION_KEY = "sb-pjphcxjjgdtefnkodgdx-auth-token";
 
-function localStorageTokenStore(): TokenStore {
+interface SupabasePortalSessionLike {
+  access_token?: unknown;
+  refresh_token?: unknown;
+  expires_at?: unknown;
+  expires_in?: unknown;
+  user?: {
+    id?: unknown;
+    email?: unknown;
+  } | null;
+  currentSession?: SupabasePortalSessionLike | null;
+}
+
+function normalizeExpiresAtMs(expiresAt: unknown, expiresIn: unknown): number {
+  if (typeof expiresAt === "number" && Number.isFinite(expiresAt) && expiresAt > 0) {
+    // supabase-js stocke expires_at en secondes Unix ; OneIdSession attend des millisecondes.
+    return expiresAt < 1e12 ? expiresAt * 1000 : expiresAt;
+  }
+  if (typeof expiresAt === "string" && expiresAt.trim()) {
+    const parsedNum = Number(expiresAt);
+    if (Number.isFinite(parsedNum) && parsedNum > 0) {
+      return parsedNum < 1e12 ? parsedNum * 1000 : parsedNum;
+    }
+    const parsedDate = Date.parse(expiresAt);
+    if (Number.isFinite(parsedDate)) return parsedDate;
+  }
+  if (typeof expiresIn === "number" && Number.isFinite(expiresIn) && expiresIn > 0) {
+    return Date.now() + expiresIn * 1000;
+  }
+  return 0;
+}
+
+function readPortalSession(): OneIdSession | null {
+  try {
+    const raw = localStorage.getItem(PORTAL_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as SupabasePortalSessionLike | null;
+    if (!parsed || typeof parsed !== "object") return null;
+    const candidate =
+      parsed.currentSession && typeof parsed.currentSession === "object"
+        ? parsed.currentSession
+        : parsed;
+    const accessToken = typeof candidate.access_token === "string" ? candidate.access_token : "";
+    const refreshToken = typeof candidate.refresh_token === "string" ? candidate.refresh_token : "";
+    const userId =
+      candidate.user && typeof candidate.user === "object" && typeof candidate.user.id === "string"
+        ? candidate.user.id
+        : "";
+    if (!accessToken || !refreshToken || !userId) return null;
+    const email =
+      candidate.user && typeof candidate.user === "object" && typeof candidate.user.email === "string"
+        ? candidate.user.email
+        : null;
+    return {
+      accessToken,
+      refreshToken,
+      expiresAt: normalizeExpiresAtMs(candidate.expires_at, candidate.expires_in),
+      userId,
+      email,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function localStorageTokenStore(): TokenStore {
   return {
     get(): OneIdSession | null {
       try {
         const raw = localStorage.getItem(SESSION_KEY);
-        return raw ? (JSON.parse(raw) as OneIdSession) : null;
+        if (raw) {
+          const parsed = JSON.parse(raw) as Partial<OneIdSession> | null;
+          if (parsed && typeof parsed.accessToken === "string" && typeof parsed.userId === "string") {
+            return parsed as OneIdSession;
+          }
+        }
       } catch {
-        return null;
+        // Session locale illisible ou stockage indisponible : tentative de repli portail.
       }
+      // Repli en lecture seule sur la session du portail Arkanos (même origine).
+      return readPortalSession();
     },
     set(session: OneIdSession | null): void {
       try {

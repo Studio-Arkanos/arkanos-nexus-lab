@@ -7,11 +7,12 @@ import { AppRoutes } from "./routes";
 import { ScrollToTop } from "./ScrollToTop";
 
 export default function App() {
+  const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
   return (
     <ErrorBoundary>
       <PreferencesProvider>
         <ToastProvider>
-          <BrowserRouter>
+          <BrowserRouter basename={basename}>
             <ScrollToTop />
             <AppShell>
               <AppRoutes />
