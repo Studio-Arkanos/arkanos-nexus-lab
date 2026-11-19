@@ -9,6 +9,7 @@ const DATA_DIR = fileURLToPath(new URL("../../scientific-data", import.meta.url)
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: process.env.VITE_BASE || "/",
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [
     react(),
@@ -16,15 +17,15 @@ export default defineConfig({
       registerType: "prompt",
       includeAssets: ["favicon.svg", "icons/*.png", "icons/*.svg"],
       manifest: {
-        id: "/",
+        id: "/nexus-lab/app/",
         name: "NEXUS LAB — Arkanos",
         short_name: "NEXUS LAB",
         description:
           "Laboratoire scientifique numérique : éléments, molécules, réactions, matériaux, BioLab, assistant pédagogique et projets. Fonctionne hors ligne.",
         lang: "fr",
         dir: "ltr",
-        start_url: "/",
-        scope: "/",
+        start_url: ".",
+        scope: ".",
         display: "standalone",
         orientation: "any",
         background_color: "#04060d",

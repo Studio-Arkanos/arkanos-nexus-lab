@@ -241,6 +241,7 @@ export function BioAtlasTab() {
               moleculeId="bdna-idealized-10pb"
               moleculeName="Double hélice B-ADN canonique (10 pb)"
               origin="nexus-unit-cell-from-measured-lattice"
+              initialTilt={{ x: 68, y: -20 }}
               originBadgeText="Modèle éducatif L0"
               originTitleText="Double hélice B-ADN idéalisée (3,4 Å / pb, rotation 36° / pb) — schéma pédagogique, non issu d'une cristallographie PDB expérimentale."
               fallback={<Viewer2D sdf={bdnaSdf} />}
