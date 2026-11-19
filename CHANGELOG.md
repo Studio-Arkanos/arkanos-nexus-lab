@@ -6,6 +6,26 @@ Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont 
 
 _Rien pour l'instant._
 
+## [0.8.2] — 2026-11-19 — Intégration portail Arkanos, publication automatique et correctifs 3D
+
+### Ajouté
+- **Workflow de publication automatique** (`.github/workflows/nexus-publish.yml`) : sur chaque tag `v*.*.*`, exécute `pnpm install --frozen-lockfile`, `pnpm -r typecheck`, `pnpm -r test`, compile l'application avec `VITE_BASE=/nexus-lab/app/` et la configuration Supabase publique, puis met à jour `nexus-lab/app/` et `assets/data/nexus-lab.json` sur `main` du dépôt `Studio-Arkanos/Arkanos-sites` via le secret `ARKANOS_SITES_DISPATCH_TOKEN`.
+- **Correctif WebGL1/WebGL2 pour `3dmol@2.5.5`** (`apps/web/src/features/molecules/viewer3d/patch3dmol.ts`, `patch3dmol.test.ts`) : réécriture des shaders GLSL incompatibles (suppression des affectations sur `varying` `vColor *=` en `vec4`/`vec3` et repli vers les attributs, suppression des gardes `EXT_frag_depth`, suppression de `OES_texture_float` / `WEBGL_color_buffer_float` pour le rendu FBO/SSAO et protection de la projection orthographique / FBO).
+
+### Modifié
+- **`apps/web/vite.config.ts`** : ajout de `base: process.env.VITE_BASE || "/"` et configuration du manifeste PWA (`id: "/nexus-lab/app/"`, `start_url: "."`, `scope: "."`) pour rester scopé au sous-chemin du portail Arkanos.
+- **`apps/web/src/app/App.tsx`** : `BrowserRouter` reçoit `basename={import.meta.env.BASE_URL.replace(/\/$/, "") || "/"}`.
+- **`apps/web/src/services/oneid.ts`**, **`apps/web/src/services/oneid.test.ts`** : repli **en lecture seule** dans `localStorageTokenStore().get()` sur la session portail Supabase (`sb-pjphcxjjgdtefnkodgdx-auth-token`, avec conversion `expires_at` secondes → millisecondes) sans jamais modifier cette clé.
+- **`apps/web/src/features/molecules/viewer3d/engine3dmol.ts`**, **`apps/web/src/features/molecules/Viewer3D.tsx`**, **`apps/web/src/features/biolab/BioAtlasTab.tsx`**, **`apps/web/src/features/molecules/molecules.css`**, **`apps/web/src/features/biolab/biolab.css`**, **`apps/web/src/features/materials/materials.css`**, **`apps/web/src/styles/base.css`** : amélioration du cadrage 3D (`computeFitZoomFactor`), canvas dédié avec cycle de vie/redimensionnement `dispose()` et RAF plein écran, respect de `reduceMotion` sur l'auto-rotation, export PNG durci, correction des `z-index`/`.v3d`, et correction des jetons CSS et `min-width: 0` en grille.
+- **Versions** : racine (`nexus-lab`) et `@nexus-lab/web` → `0.8.2`.
+
+### Vérifié dans cet environnement
+- `pnpm install --frozen-lockfile` : OK
+- `pnpm -r typecheck` : **12/12** paquets sans erreur.
+- `pnpm -r test` : **185/185** tests passants dans 25 fichiers (`56` dans les paquets partagés + `129` dans `apps/web`).
+- `VITE_BASE=/nexus-lab/app/ pnpm --filter @nexus-lab/web... build` : succès (`dist/index.html` référence `/nexus-lab/app/assets/...` et `/nexus-lab/app/manifest.webmanifest` avec `start_url: "."`, `scope: "."`, `id: "/nexus-lab/app/"`).
+- `pnpm build` (base `/`) : succès (Vite 8.3.8, `PWA v2.0.0`, 103 entrées précachées).
+
 ## [0.8.1] — 2026-11-19 — Correctif d'affichage Modules / barre haute et rafraîchissement PWA
 
 ### Modifié
