@@ -121,6 +121,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="topbar__name">{d.app.name}</span>
           </div>
           <div className="row" style={{ gap: 8 }}>
+            <span className="mono mut small">v{APP_VERSION}</span>
             <span className={`conn ${online ? "conn--on" : "conn--off"}`} title={online ? d.status.online : d.status.offlineHint}>
               <Icon name={online ? "wifi" : "wifi-off"} size={15} />
               <span>{online ? d.status.online : d.status.offline}</span>

@@ -169,6 +169,8 @@
   letter-spacing: 0.04em;
 }
 .navlink__soon {
+  flex: none;
+  white-space: nowrap;
   font-family: var(--fm);
   font-size: 10px;
   letter-spacing: 0.1em;

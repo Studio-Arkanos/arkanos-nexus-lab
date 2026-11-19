@@ -142,16 +142,20 @@ export default function HomePage() {
 
       <div className="grid-2">
         <Panel title={d.home.modules}>
-          <ul style={{ listStyle: "none", margin: 0, padding: 0 }} className="stack">
+          <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
             {modules.map((m) => (
               <li key={m.to}>
-                <Link to={m.to} className="row between" style={{ color: "inherit", padding: "6px 0", borderBottom: "1px solid var(--line2)" }}>
-                  <span className="row">
-                    <Icon name={m.icon} size={18} style={{ color: m.available ? "var(--cy)" : "var(--mut)" }} />
-                    <strong>{m.label}</strong>
-                    <span className="mut small">{m.detail}</span>
+                <Link to={m.to} className="module-row">
+                  <span className="module-row__main">
+                    <Icon name={m.icon} size={18} style={{ color: m.available ? "var(--cy)" : "var(--mut)", flex: "none" }} />
+                    <span className="module-row__text">
+                      <strong>{m.label}</strong>
+                      <span className="mut small">{m.detail}</span>
+                    </span>
                   </span>
-                  {!modulesReady && m.status === "available" ? <Badge>{d.status.loading}</Badge> : <Badge tone={m.status === "available" ? "ok" : m.status === "planned" ? "" : "am"}>{d.home.moduleStatusShort[m.status]}</Badge>}
+                  <span className="module-row__status">
+                    {!modulesReady && m.status === "available" ? <Badge>{d.status.loading}</Badge> : <Badge tone={m.status === "available" ? "ok" : m.status === "planned" ? "" : "am"}>{d.home.moduleStatusShort[m.status]}</Badge>}
+                  </span>
                 </Link>
               </li>
             ))}

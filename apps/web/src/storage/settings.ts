@@ -85,10 +85,17 @@ export async function storageEstimate(): Promise<{ usage: number; quota: number 
   }
 }
 
-/** Vide les caches applicatifs (service worker / Cache Storage) sans toucher aux projets. */
+/** Vide les caches applicatifs (Cache Storage + enregistrements Service Worker) sans toucher aux projets. */
 export async function clearAppCaches(): Promise<number> {
-  if (typeof caches === "undefined") return 0;
-  const keys = await caches.keys();
-  await Promise.all(keys.map((k) => caches.delete(k)));
-  return keys.length;
+  let count = 0;
+  if (typeof caches !== "undefined") {
+    const keys = await caches.keys();
+    await Promise.all(keys.map((k) => caches.delete(k)));
+    count += keys.length;
+  }
+  if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+    const regs = await navigator.serviceWorker.getRegistrations().catch(() => []);
+    await Promise.all(regs.map((r) => r.unregister().catch(() => false)));
+  }
+  return count;
 }
