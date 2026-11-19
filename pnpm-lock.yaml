@@ -22,15 +22,39 @@ importers:
       '@fontsource/share-tech-mono':
         specifier: 5.3.0
         version: 5.3.0
+      '@nexus-lab/assistant-engine':
+        specifier: workspace:*
+        version: link:../../packages/assistant-engine
+      '@nexus-lab/biolab-engine':
+        specifier: workspace:*
+        version: link:../../packages/biolab-engine
+      '@nexus-lab/chemistry':
+        specifier: workspace:*
+        version: link:../../packages/chemistry
+      '@nexus-lab/data-sources':
+        specifier: workspace:*
+        version: link:../../packages/data-sources
       '@nexus-lab/domain':
         specifier: workspace:*
         version: link:../../packages/domain
+      '@nexus-lab/materials-engine':
+        specifier: workspace:*
+        version: link:../../packages/materials-engine
+      '@nexus-lab/molecular-engine':
+        specifier: workspace:*
+        version: link:../../packages/molecular-engine
       '@nexus-lab/one-id-client':
         specifier: workspace:*
         version: link:../../packages/one-id-client
+      '@nexus-lab/reaction-engine':
+        specifier: workspace:*
+        version: link:../../packages/reaction-engine
       '@nexus-lab/simulation-contracts':
         specifier: workspace:*
         version: link:../../packages/simulation-contracts
+      '@rdkit/rdkit':
+        specifier: 2026.9.2
+        version: 2026.9.2
       idb:
         specifier: 8.0.4
         version: 8.0.4
@@ -47,6 +71,9 @@ importers:
         specifier: 7.4.1
         version: 7.4.1
     devDependencies:
+      '@nexus-lab/test-fixtures':
+        specifier: workspace:*
+        version: link:../../packages/test-fixtures
       '@types/react':
         specifier: 19.3.0
         version: 19.3.0
@@ -75,11 +102,128 @@ importers:
         specifier: 4.1.12
         version: 4.1.12(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(terser@5.51.2))
 
+  packages/assistant-engine:
+    dependencies:
+      '@nexus-lab/biolab-engine':
+        specifier: workspace:*
+        version: link:../biolab-engine
+      '@nexus-lab/chemistry':
+        specifier: workspace:*
+        version: link:../chemistry
+      '@nexus-lab/domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@nexus-lab/materials-engine':
+        specifier: workspace:*
+        version: link:../materials-engine
+      '@nexus-lab/reaction-engine':
+        specifier: workspace:*
+        version: link:../reaction-engine
+      '@nexus-lab/simulation-contracts':
+        specifier: workspace:*
+        version: link:../simulation-contracts
+    devDependencies:
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 4.1.12
+        version: 4.1.12(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(terser@5.51.2))
+
+  packages/biolab-engine:
+    dependencies:
+      '@nexus-lab/chemistry':
+        specifier: workspace:*
+        version: link:../chemistry
+      '@nexus-lab/domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@nexus-lab/simulation-contracts':
+        specifier: workspace:*
+        version: link:../simulation-contracts
+    devDependencies:
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 4.1.12
+        version: 4.1.12(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(terser@5.51.2))
+
+  packages/chemistry:
+    dependencies:
+      '@nexus-lab/domain':
+        specifier: workspace:*
+        version: link:../domain
+    devDependencies:
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 4.1.12
+        version: 4.1.12(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(terser@5.51.2))
+
+  packages/data-sources:
+    dependencies:
+      '@nexus-lab/domain':
+        specifier: workspace:*
+        version: link:../domain
+    devDependencies:
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 4.1.12
+        version: 4.1.12(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(terser@5.51.2))
+
   packages/domain:
     devDependencies:
       typescript:
         specifier: 5.9.3
         version: 5.9.3
+
+  packages/materials-engine:
+    dependencies:
+      '@nexus-lab/chemistry':
+        specifier: workspace:*
+        version: link:../chemistry
+      '@nexus-lab/domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@nexus-lab/simulation-contracts':
+        specifier: workspace:*
+        version: link:../simulation-contracts
+    devDependencies:
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 4.1.12
+        version: 4.1.12(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(terser@5.51.2))
+
+  packages/molecular-engine:
+    dependencies:
+      '@nexus-lab/chemistry':
+        specifier: workspace:*
+        version: link:../chemistry
+      '@nexus-lab/domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@nexus-lab/simulation-contracts':
+        specifier: workspace:*
+        version: link:../simulation-contracts
+      '@rdkit/rdkit':
+        specifier: 2026.9.2
+        version: 2026.9.2
+    devDependencies:
+      '@nexus-lab/test-fixtures':
+        specifier: workspace:*
+        version: link:../test-fixtures
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 4.1.12
+        version: 4.1.12(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(terser@5.51.2))
 
   packages/one-id-client:
     devDependencies:
@@ -90,8 +234,46 @@ importers:
         specifier: 4.1.12
         version: 4.1.12(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(terser@5.51.2))
 
+  packages/reaction-engine:
+    dependencies:
+      '@nexus-lab/chemistry':
+        specifier: workspace:*
+        version: link:../chemistry
+      '@nexus-lab/domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@nexus-lab/simulation-contracts':
+        specifier: workspace:*
+        version: link:../simulation-contracts
+    devDependencies:
+      '@nexus-lab/test-fixtures':
+        specifier: workspace:*
+        version: link:../test-fixtures
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 4.1.12
+        version: 4.1.12(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(terser@5.51.2))
+
   packages/simulation-contracts:
     devDependencies:
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 4.1.12
+        version: 4.1.12(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(terser@5.51.2))
+
+  packages/test-fixtures:
+    dependencies:
+      '@nexus-lab/domain':
+        specifier: workspace:*
+        version: link:../domain
+    devDependencies:
+      '@nexus-lab/chemistry':
+        specifier: workspace:*
+        version: link:../chemistry
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -662,6 +844,9 @@ packages:
 
   '@oxc-project/types@0.156.0':
     resolution: {integrity: sha512-1Duyg48TdJNdyhEB8Xn1L36bT9Pv6GUtlKjHxOys8xkaF/rQq3XJE+bAurSK/AgIz5mGFsb77cn9Pb20+WCScw==}
+
+  '@rdkit/rdkit@2026.9.2':
+    resolution: {integrity: sha512-FHo8PMdtTFUO08f6SE8VHhcAwIE2645LrsWOhnGDdrAJVpC3x3y5/pTL00O2iSbCJc1w0IRVWiHabAJRnvDsAA==}
 
   '@rolldown/binding-android-arm-eabi@1.2.19':
     resolution: {integrity: sha512-e+Ebe0WT+9tbXmNKPIiC8YrWAHYwug3m6i4p3rZGGulfZri1jtI4HslT+OZnFf/OIHowWF71DTlHwXBP2SiA7A==}
@@ -2968,6 +3153,8 @@ snapshots:
     optional: true
 
   '@oxc-project/types@0.156.0': {}
+
+  '@rdkit/rdkit@2026.9.2': {}
 
   '@rolldown/binding-android-arm-eabi@1.2.19':
     optional: true

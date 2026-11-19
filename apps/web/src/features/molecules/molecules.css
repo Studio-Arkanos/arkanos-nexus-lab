@@ -294,3 +294,113 @@
   font-size: 0.9em;
   word-break: break-all;
 }
+
+/* ---- Molecule Studio ---- */
+.studio-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 980px) {
+  .studio-layout {
+    grid-template-columns: 1fr;
+  }
+}
+.studio-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.studio-toolbar .btn,
+.studio-toolbar .seg__btn {
+  min-height: var(--touch);
+}
+.studio-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.studio-elem {
+  min-width: var(--touch);
+  min-height: var(--touch);
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line2);
+  background: var(--bg2);
+  color: var(--tx);
+  font-family: var(--fm);
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.studio-elem:hover,
+.studio-elem:focus-visible {
+  border-color: var(--cy);
+  outline: none;
+}
+.studio-elem--on {
+  border-color: var(--cy);
+  background: rgba(53, 224, 255, 0.14);
+  box-shadow: 0 0 0 1px var(--cy-dim);
+}
+.studio-canvas-wrap {
+  position: relative;
+  border-radius: var(--radius);
+  border: 1px solid var(--line2);
+  background:
+    radial-gradient(circle at 50% 45%, rgba(53, 224, 255, 0.06), transparent 65%),
+    var(--bg2);
+  overflow: hidden;
+}
+.studio-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+.studio-canvas--select {
+  cursor: default;
+}
+.studio-inspector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line2);
+  background: var(--bg2);
+  font-size: 0.92em;
+}
+.studio-svg-preview svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--line2);
+}
+.comp-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.comp-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.comp-bar__fill {
+  height: 100%;
+  border-radius: 999px;
+}
+

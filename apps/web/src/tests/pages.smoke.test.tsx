@@ -16,11 +16,16 @@ import PeriodicTablePage from "@/features/atoms/PeriodicTablePage";
 import ElementDetailPage from "@/features/atoms/ElementDetailPage";
 import ElementComparePage from "@/features/atoms/ElementComparePage";
 import MoleculeLibraryPage from "@/features/molecules/MoleculeLibraryPage";
+import MoleculeStudioPage from "@/features/molecules/MoleculeStudioPage";
 import MoleculeDetailPage from "@/features/molecules/MoleculeDetailPage";
 import ProjectsPage from "@/features/projects/ProjectsPage";
 import ProjectDetailPage from "@/features/projects/ProjectDetailPage";
 import LibraryPage from "@/features/library/LibraryPage";
 import SettingsPage from "@/features/settings/SettingsPage";
+import SimulationsPage from "@/features/simulations/SimulationsPage";
+import MaterialsPage from "@/features/materials/MaterialsPage";
+import BioLabPage from "@/features/biolab/BioLabPage";
+import AssistantPage from "@/features/assistant/AssistantPage";
 import ComingSoonPage from "@/features/placeholders/ComingSoonPage";
 import NotFoundPage from "@/features/placeholders/NotFoundPage";
 
@@ -78,13 +83,16 @@ async function render(path: string, routes: Array<{ path: string; element: React
 const text = (el: HTMLElement) => el.textContent ?? "";
 
 describe("rendu des pages (fumée)", () => {
-  it("accueil : modules et état du stockage", async () => {
+  it("accueil : tous les modules phases 1 à 5 actifs et accessibles", async () => {
     const c = await render("/", [{ path: "/", element: <HomePage /> }]);
     expect(text(c)).toContain(fr.home.welcome);
     expect(text(c)).toContain(fr.home.modules);
     expect(text(c)).toContain(fr.nav.elements);
-    // aucune fonction fictive : « Construire une molécule » est marquée « À venir »
-    expect(text(c)).toContain(fr.status.comingSoon);
+    expect(c.querySelector("a[href='/molecules/atelier']")).not.toBeNull();
+    expect(c.querySelector("a[href='/materiaux']")).not.toBeNull();
+    expect(c.querySelector("a[href='/biolab']")).not.toBeNull();
+    expect(c.querySelector("a[href='/assistant']")).not.toBeNull();
+    expect(text(c)).not.toContain(fr.status.comingSoon);
   });
 
   it("tableau périodique : 118 éléments présents", async () => {
@@ -120,7 +128,8 @@ describe("rendu des pages (fumée)", () => {
     const t = text(c);
     expect(t).toContain("Eau");
     expect(t).toContain("Caféine");
-    expect(c.querySelectorAll("a[href^='/molecules/']").length).toBe(30);
+    expect(c.querySelectorAll("a.mol-card[href^='/molecules/']").length).toBe(30);
+    expect(c.querySelector("a[href='/molecules/atelier']")).not.toBeNull();
   });
 
   it("fiche molécule (eau) : 2D par défaut sans WebGL, 3D à la demande avec repli explicite, identifiants et provenance", async () => {
@@ -128,8 +137,11 @@ describe("rendu des pages (fumée)", () => {
     const t = text(c);
     expect(t).toContain(fr.molecules.sheet);
     expect(t).toContain("H2O");
+    expect(t).toContain("11,19 %");
+    expect(t).toContain("88,81 %");
     expect(t).toContain("XLYOFNOQVPJJNP-UHFFFAOYSA-N"); // InChIKey de l'eau (PubChem CID 962)
     expect(t).toContain("PubChem");
+    expect(t).toContain(fr.molecules.stereoNone);
     // Environnement sans WebGL → profil Essentiel → la fiche s'ouvre en 2D, sans message d'erreur.
     expect(c.querySelector("svg.viewer2d")).not.toBeNull();
     expect(c.querySelector("[data-testid='viewer3d-fallback']")).toBeNull();
@@ -217,8 +229,91 @@ describe("rendu des pages (fumée)", () => {
     expect(t).toContain(fr.settings.modulesEngines);
     expect(t).toContain("nexus-mass");
     expect(t).toContain("rdkit-js");
-    expect(t).toContain(fr.settings.engineUnavailable);
-    expect(t).toContain(fr.settings.moduleStatus.planned);
+    expect(t).toContain(fr.settings.engineAvailable);
+    expect(t).toContain("equation-balancer");
+    expect(t).toContain("virtual-lab");
+    expect(t).toContain("crystal-lattice-solver");
+    expect(t).toContain("biolab-simulator");
+    expect(t).toContain("nexus-assistant");
+  });
+
+  it("materials lab : 12 matériaux sourcés, comparateur et solveur de maille cristalline L2", async () => {
+    const c = await render("/materiaux", [{ path: "/materiaux", element: <MaterialsPage /> }]);
+    const t = text(c);
+    expect(t).toContain(fr.materials.title);
+    expect(t).toContain("Cuivre");
+    expect(t).toContain("Silice vitreuse");
+    expect(t).toContain(fr.materials.catalog.boundaryNotice);
+
+    // Passage vers l'onglet Mailles cristallines 3D
+    const latticeTab = Array.from(c.querySelectorAll("button[role='tab']")).find((b) =>
+      b.textContent?.includes(fr.materials.tabLattice),
+    ) as HTMLButtonElement | undefined;
+    expect(latticeTab).toBeDefined();
+    await act(async () => latticeTab!.click());
+    for (let i = 0; i < 8; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 40));
+      });
+    }
+    const tl = text(c);
+    expect(tl).toContain(fr.materials.lattice.nonExtrapolationNotice);
+    expect(tl).toContain("0,7405");
+  });
+
+  it("biolab : atlas cellulaire, B-ADN canonique et simulations éducatives L3", async () => {
+    const c = await render("/biolab", [{ path: "/biolab", element: <BioLabPage /> }]);
+    const t = text(c);
+    expect(t).toContain(fr.biolab.title);
+    expect(t).toContain(fr.biolab.safetyBanner);
+    expect(t).toContain("Cellule eucaryote animale");
+    expect(t).toContain(fr.biolab.atlas.dnaNotice);
+
+    // Passage vers l'onglet Simulations éducatives (L3)
+    const simTab = Array.from(c.querySelectorAll("button[role='tab']")).find((b) =>
+      b.textContent?.includes(fr.biolab.tabSimulations),
+    ) as HTMLButtonElement | undefined;
+    expect(simTab).toBeDefined();
+    await act(async () => simTab!.click());
+    for (let i = 0; i < 6; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 25));
+      });
+    }
+    const ts = text(c);
+    expect(ts).toContain("Cinétique enzymatique abstraite");
+    expect(ts).toContain("Michaelis-Menten");
+  });
+
+  it("simulations : équilibreur BigInt, garde-fou sécurité et laboratoire virtuel (5 expériences)", async () => {
+    const c = await render("/simulations", [{ path: "/simulations", element: <SimulationsPage /> }]);
+    for (let i = 0; i < 6; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 25));
+      });
+    }
+    const t = text(c);
+    expect(t).toContain(fr.simulations.title);
+    expect(t).toContain(fr.simulations.reactions.distinctionNotice);
+    expect(t).toContain("MnO");
+    expect(t).toContain("Charge totale (q)");
+    expect(t).toContain("17");
+
+    // Passage sur l'onglet Laboratoire Virtuel
+    const vlabTab = Array.from(c.querySelectorAll("button[role='tab']")).find((b) =>
+      b.textContent?.includes(fr.simulations.tabVirtualLab),
+    ) as HTMLButtonElement | undefined;
+    expect(vlabTab).toBeDefined();
+    await act(async () => vlabTab!.click());
+    for (let i = 0; i < 6; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 25));
+      });
+    }
+    const tv = text(c);
+    expect(tv).toContain(fr.simulations.virtualLab.disclaimerBanner);
+    expect(tv).toContain("Masse, volume et masse volumique");
+    expect(tv).toContain("Changement d'état de l'eau pure");
   });
 
   it("calculateur de masse molaire : résultat via le moteur nexus-mass avec métadonnées", async () => {
@@ -237,19 +332,100 @@ describe("rendu des pages (fumée)", () => {
     }
     const t = text(c);
     expect(t).toContain("18,015");
+    expect(t).toContain("88,81");
     expect(t).toContain(fr.calculation.show);
     const btn = Array.from(c.querySelectorAll("button")).find((b) => b.textContent === fr.calculation.show)!;
     await act(async () => btn.click());
     const t2 = text(c);
-    expect(t2).toContain("nexus-mass v1.0.0");
+    expect(t2).toContain("nexus-mass v1.1.0");
     expect(t2).toContain(fr.calculation.limitations);
     expect(t2).toContain("sha256");
   });
 
-  it("modules à venir : avertissement et aucun bouton d'action factice", async () => {
-    const c = await render("/biolab", [{ path: "/biolab", element: <ComingSoonPage module="biolab" /> }]);
+  it("atelier moléculaire : éditeur 2D, analyse RDKit L2 et onglets Import / PubChem", async () => {
+    const c = await render("/molecules/atelier", [{ path: "/molecules/atelier", element: <MoleculeStudioPage /> }]);
+    // Laisse le debounce (180ms) et le moteur RDKit.js exécuter l'analyse sur l'éthanol de départ
+    for (let i = 0; i < 8; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 45));
+      });
+    }
     const t = text(c);
-    expect(t).toContain(fr.placeholders.biolab.title);
+    expect(t).toContain(fr.molecules.studio.title);
+    expect(t).toContain("C2H6O");
+    expect(t).toContain("LFQSCWFLJHTTHZ-UHFFFAOYSA-N"); // InChIKey de l'éthanol
+    expect(t).toContain(fr.molecules.studio.exportMol);
+    expect(t).toContain(fr.molecules.studio.exportSvg);
+    expect(t).toContain(fr.molecules.studio.exportPng);
+    expect(t).toContain(fr.molecules.studio.tabImport);
+    expect(t).toContain(fr.molecules.studio.tabPubchem);
+
+    // Changement vers le modèle Acide (S)-lactique → vérifie la détection CIP (S)
+    const lacticBtn = Array.from(c.querySelectorAll("button")).find((b) => b.textContent === "Acide (S)-lactique")!;
+    expect(lacticBtn).toBeDefined();
+    await act(async () => lacticBtn.click());
+    for (let i = 0; i < 8; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 45));
+      });
+    }
+    const tLactic = text(c);
+    expect(tLactic).toContain("C3H6O3");
+    expect(tLactic).toContain("(S)");
+
+    // Onglet Import → vérifie le refus explicite d'une entrée InChI
+    const importTab = Array.from(c.querySelectorAll("button")).find((b) => b.textContent === fr.molecules.studio.tabImport)!;
+    await act(async () => importTab.click());
+    const ta = c.querySelector("#imp-text") as HTMLTextAreaElement;
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+      setter.call(ta, "InChI=1S/H2O/h1H2");
+      ta.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const impBtn = Array.from(c.querySelectorAll("button")).find((b) => b.textContent?.includes(fr.molecules.studio.importApply))!;
+    await act(async () => impBtn.click());
+    expect(text(c)).toContain("InChI non prise en charge");
+  });
+
+  it("assistant : requêtes sourcées, délégation, glossaire et entraînement / compte rendu", async () => {
+    const c = await render("/assistant", [{ path: "/assistant", element: <AssistantPage /> }]);
+    expect(text(c)).toContain(fr.assistant.title);
+    expect(text(c)).toContain(fr.assistant.safetyBanner);
+
+    // Soumission d'une question (Masse molaire de C8H10N4O2 préremplie)
+    const askBtn = Array.from(c.querySelectorAll("button[type='submit']")).find((b) =>
+      b.textContent?.includes(fr.assistant.askAction),
+    ) as HTMLButtonElement | undefined;
+    expect(askBtn).toBeDefined();
+    await act(async () => askBtn!.click());
+    for (let i = 0; i < 6; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 25));
+      });
+    }
+    expect(text(c)).toContain("194,19");
+
+    // Passage vers l'onglet Glossaire & Limites
+    const glossaryTab = Array.from(c.querySelectorAll("button[role='tab']")).find((b) =>
+      b.textContent?.includes(fr.assistant.tabGlossary),
+    ) as HTMLButtonElement | undefined;
+    expect(glossaryTab).toBeDefined();
+    await act(async () => glossaryTab!.click());
+    expect(text(c)).toContain("Stéréochimie CIP");
+
+    // Passage vers l'onglet Entraînement & Compte rendu
+    const practiceTab = Array.from(c.querySelectorAll("button[role='tab']")).find((b) =>
+      b.textContent?.includes(fr.assistant.tabPractice),
+    ) as HTMLButtonElement | undefined;
+    expect(practiceTab).toBeDefined();
+    await act(async () => practiceTab!.click());
+    expect(text(c)).toContain("Aide à la rédaction de compte rendu");
+  });
+
+  it("composant ComingSoonPage (repli sans fonction factice)", async () => {
+    const c = await render("/bientot", [{ path: "/bientot", element: <ComingSoonPage module="assistant" /> }]);
+    const t = text(c);
+    expect(t).toContain(fr.placeholders.assistant.title);
     expect(t).toContain(fr.placeholders.disclaimer);
     expect(c.querySelectorAll("button").length).toBe(0);
   });

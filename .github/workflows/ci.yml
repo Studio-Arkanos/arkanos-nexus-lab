@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, tests et build (Node 20 / pnpm 10.34.9)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Récupération des sources
+        uses: actions/checkout@v4
+
+      - name: Installation de pnpm (version épinglée dans package.json)
+        uses: pnpm/action-setup@v4
+
+      - name: Configuration de Node.js 20 et du cache pnpm
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: pnpm
+
+      - name: Vérification des versions Node / pnpm
+        run: |
+          node -v
+          PNPM_VER="$(pnpm -v)"
+          echo "pnpm=$PNPM_VER"
+          test "$PNPM_VER" = "10.34.9"
+
+      - name: Installation des dépendances (verrou figé)
+        run: pnpm install --frozen-lockfile
+
+      - name: Vérification TypeScript (tous les paquets)
+        run: pnpm -r typecheck
+
+      - name: Exécution des tests (tous les paquets)
+        run: pnpm -r test
+
+      - name: Build de production (PWA)
+        run: pnpm build

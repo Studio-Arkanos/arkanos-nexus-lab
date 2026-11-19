@@ -49,34 +49,39 @@ Reste à faire pour clore formellement la phase 1 : vérification manuelle sur u
 - Schéma 2 des fiches : `sdf3dOrigin`, bloc `geometry` ; H₂ et NaCl construits à partir de mesures NIST / COD ; palette partagée 2D/3D ; 103 tests.
 - **Non fait, volontairement** : génération de conformères locale (OpenChemLib évalué puis retiré), surfaces/orbitales, recherche PubChem en ligne (toujours désactivée).
 
-## Phase 2 — Molecule Studio (en cours, P1)
+## Phase 2 — Molecule Studio ✅ livré en 0.5.0 (2026-11-15)
 
-0. Prérequis d'architecture : premier moteur coûteux ⇒ exécution en **Web Worker** (`EngineContext.signal`, statuts `pending/running/cancelled`), extraction de `packages/molecular-engine` et `packages/chemistry`, jeux de tests de référence (`packages/test-fixtures`) avec source, unité, arrondi.
+- ✅ **Architecture et extraction de paquets** : `@nexus-lab/chemistry`, `@nexus-lab/test-fixtures`, `@nexus-lab/data-sources`, `@nexus-lab/molecular-engine`, avec exécution asynchrone de **RDKit.js (`@rdkit/rdkit@2026.9.2`, BSD-3)** en **Web Worker** (`rdkit.worker.ts`) et prise en charge de `AbortSignal` (`pending / running / cancelled`), sans chargement JS RDKit sur le fil principal navigateur.
+- ✅ **Moteur `rdkit-js 1.0.0` (niveau L2)** : parsing SMILES et MOL/SDF (V2000 et V3000), validation chimique (valence, aromaticité, journaux RDKit), génération/alignement de coordonnées 2D (CoordGen), descripteurs 2D (TPSA, CLogP, HBD/HBA, rotatives, cycles, fraction sp³), stéréochimie CIP `(R)/(S)` et `(E)/(Z)`, masse exacte monoisotopique (`CalcExactMolWt`) et rendu vectoriel SVG adapté au thème sombre ; entrée `InChI=...` et conformères 3D ETKDG explicitement marqués `unsupported: true`.
+- ✅ **Éditeur moléculaire interactif (`/molecules/atelier`)** : ajout/édition d'atomes (10 éléments rapides + sélecteur des 118 éléments), liaisons (simple/double/triple/aromatique), charges formelles, sélection/déplacement, gomme, annuler/rétablir, modèles de départ et validation continue en arrière-plan.
+- ✅ **Imports / Exports & Projets** : import fichier ou texte SMILES / MOL / SDF (≤ 2 Mio, validation stricte) ; exports `.mol` (V2000), `.svg` et `.png` ; enregistrement de la fiche et du MOL V2000 dans les notes d'un projet local.
+- ✅ **Recherche PubChem en ligne optionnelle (`PubChemDataProvider`)** : recherche manuelle par nom ou CID, limite de débit (≥ 250 ms), cache local daté 30 jours dans IndexedDB `v3` (`pubchemCache`), mode hors ligne strict.
+- ✅ **Composition massique (`mass-composition-v1`, `nexus-mass 1.1.0`)** dans le calculateur, les fiches molécules et Molecule Studio ; stéréochimie CIP L2 affichée dans les fiches molécules.
+- ✅ **Guide de déploiement & CSP (`docs/DEPLOYMENT_CSP.md`)**, ADR-0009, **141 tests passants** (`typecheck` 8/8, PWA 90 entrées dont `RDKit_minimal.wasm` pré-caché).
+- **Non fait, volontairement** : génération locale de conformères 3D (absente de RDKit MinimalLib) et parsing `InChI=...` en entrée ; vérification visuelle en navigateur réel sur téléphone et ordinateur (même procédure §6 du README).
 
-1. Intégration de **RDKit.js** (WASM, BSD-3) dans un Web Worker : SMILES/InChI → structure, génération de coordonnées 2D, validation de valence, stéréochimie de base. `MoleculeParser`/`MoleculeValidator` gardent leurs signatures ; les `unsupported` actuels deviennent des résultats.
-2. Éditeur moléculaire simple (atomes, liaisons, charges) sur mobile et desktop, avec validation en continu.
-3. Import de fichiers MOL/SDF/SMILES (validation stricte, taille bornée) ; export MOL/SVG/PNG.
-4. Recherche PubChem en ligne **optionnelle** (nom → CID → fiche), cache local daté, état hors ligne explicite, respect des quotas.
-5. Propriétés calculées localement supplémentaires (masse exacte, composition massique) avec versions de modèle.
-6. Guide de déploiement + en-têtes de sécurité (CSP) ; décision 3Dmol vs alternative selon la CSP.
+## Phase 3 — Reaction Engine et Virtual Lab ✅ livré en 0.6.0 (2026-11-15)
 
-## Phase 3 — Reaction Engine et Virtual Lab (P2)
+- ✅ **Paquet `@nexus-lab/reaction-engine`** (`packages/reaction-engine/`, 7 tests) et isolation Web Worker (`reaction.worker.ts` + `reactionWorkerClient.ts`).
+- ✅ **Garde-fou sécurité par conception (`safety.ts`)** : blocage explicite des termes opératoires et substances dangereuses/réglementées avant tout calcul.
+- ✅ **Moteur `equation-balancer 1.0.0` (niveau L1)** : résolution exacte par élimination de Gauss-Jordan rationnelle (`BigInt`), conservation des atomes et de la charge électrique globale, masses molaires stœchiométriques (118 éléments), explication étape par étape, calculateur stœchiométrique théorique (`ξ`), catalogue pédagogique de 14 réactions sûres, et distinction explicite « équation équilibrée ≠ réaction observée / faisabilité thermodynamique ».
+- ✅ **Moteur `virtual-lab 1.0.0` (niveaux L1/L3)** : 5 expériences numériques sûres et prédéfinies (masse volumique, dilution abstraite, pH modèle à 25 °C, changement d'état isobare de l'eau, conservation de la masse en système fermé vs ouvert), instruments SVG interactifs, graphiques XY, tableaux reproductibles, journal local des comptes rendus (`labReportsStore`) et exports **CSV** / **JSON**.
+- ✅ **`SimulationsPage` (`/simulations`)** promu module `available` (`1.0.0`) ; ADR-0010, `TECHNICAL_SPEC.md` mis à jour vers `0.6.0`, **151 tests passants** (`typecheck` 9/9, PWA 94 entrées dont `reaction.worker`).
+- **Non fait, volontairement** : évaluation thermodynamique (`ΔG°`, constantes d'équilibre) et cinétique ; vérifications manuelles en navigateur réel (procédure §6 du README).
 
-- Équilibrage d'équations (méthode matricielle, conservation atomes/charges) ; distinction explicite « équation équilibrée ≠ réaction observée ».
-- Base de réactions pédagogiques **prédéfinies**, sourcées, sans conditions opératoires.
-- Laboratoire virtuel : scénarios abstraits (dissolution, changement d'état, mélange idéal) avec modèles versionnés et hypothèses affichées.
+## Phase 4 — Materials Lab et BioLab ✅ livré en 0.7.0 (2026-11-15) · coques natives différées
 
-## Phase 4 — Materials Lab et BioLab (P2) · coques natives
+- ✅ **Materials Lab (`/materiaux`, `@nexus-lab/materials-engine`)** : référentiel sourcé de 12 matériaux (métaux, semi-conducteur, céramiques, polymères, composite) avec unités, conditions de mesure et refus des propriétés non définies ; comparateur côte à côte ; solveur cristallographique **`crystal-lattice-solver 1.0.0` (`L2`)** en Web Worker (`sc`, `bcc`, `fcc`, `diamond`, `hcp`, `rocksalt`, rendu 3D / repli 2D, export `.mol`/JSON) sans jamais extrapoler de propriété macroscopique depuis la maille seule.
+- ✅ **BioLab (`/biolab`, `@nexus-lab/biolab-engine`)** : garde-fou sécurité actif (`safety.ts`), atlas de 3 archétypes cellulaires schématiques avec fiche de transparence normalisée (`BioModelDisclosure`), double hélice B-ADN canonique (3D/2D + `.pdb`), liens vers 5 biomolécules PubChem vérifiées, et moteur **`biolab-simulator 1.0.0` (`L3`)** en Web Worker (Michaelis-Menten, osmose van 't Hoff, code génétique 64 codons, bilan respiratoire scolaire, export CSV).
+- ✅ **Tests & PWA** : **164 tests passants** (`typecheck` 11/11, PWA 100 entrées précachées dont `phase4.worker`).
+- ⏸ **Coques Android (Capacitor) et bureau (Tauri 2) non construites (ADR-0005)** : reportées hors de cette version faute d'outillage natif (`cargo`, `rustc`, `sdkmanager`, `ANDROID_HOME` absents de l'environnement de build) ; `packages/storage` et `packages/ui` seront extraits au moment du portage effectif.
 
-- Fiches de matériaux courants (métaux, polymères, céramiques, semi-conducteurs) sourcées ; structures cristallines simplifiées en 3D.
-- BioLab : visualisation de macromolécules publiques (PDB) via 3Dmol ; schémas pédagogiques (cellule, ADN) ; scénarios prédéfinis uniquement ; aucun protocole, aucune manipulation libre.
-- Coques **Android (Capacitor)** et **bureau (Tauri 2)** : création de `apps/android` et `apps/desktop`, extraction de `packages/storage` (second backend) et `packages/ui`, matrice de tests sur appareils réels (dont un Android ARMv7 modeste) **avant toute annonce de compatibilité** (ADR-0005).
+## Phase 5 — NEXUS AI ✅ livré en 0.8.0 (2026-11-15) · services distants optionnels
 
-## Phase 5 — NEXUS AI et services facultatifs (P3)
-
-- Assistant pédagogique local d'abord (contenus et fonctions de l'application, sources citées, limites déclarées, aucune génération de procédure) ; connexion distante facultative, documentée et désactivable.
-- API FastAPI facultative `/api/v1` (format d'erreur §11.4) pour calculs distants autorisés et synchronisation chiffrée ; jamais requise pour les fonctions locales.
-- i18n anglaise.
+- ✅ **NEXUS AI (`/assistant`, `@nexus-lab/assistant-engine`, `nexus-assistant 1.0.0`)** : assistant pédagogique local-d'abord fonctionnant 100 % hors ligne (garde-fou sécurité unifié, délégation déterministe vers `nexus-mass` et `equation-balancer`, interrogation des 118 éléments / 30 molécules / 12 matériaux / 14 réactions / BioLab, glossaire à 3 niveaux, aveu `out-of-scope` sans invention, banque de quiz sourcée, générateur de compte rendu `.md` exportable ou convertible en projet).
+- ✅ **Connecteur IA rédactionnel distant facultatif** : désactivé par défaut, indisponible hors ligne, à clé API conservée uniquement en mémoire de session.
+- ✅ **Tests & PWA** : **175 tests passants** (`typecheck` 12/12, PWA 103 entrées précachées).
+- ⏸ **API FastAPI `/api/v1` & locale anglaise (`en`)** : facultatives et reportées hors cœur client local (synchronisation déjà assurée par Arkanos ONE ID).
 
 ## Phase 6 — Stabilisation universelle
 

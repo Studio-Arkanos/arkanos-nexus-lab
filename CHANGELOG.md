@@ -6,6 +6,147 @@ Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont 
 
 _Rien pour l'instant._
 
+## [0.8.0] — 2026-11-15 — Phase 5 NEXUS AI : assistant scientifique pédagogique local-d'abord
+
+### Ajouté
+- **Paquet `@nexus-lab/assistant-engine`** (`0.1.0`, ADR-0012) :
+  - **Garde-fou unifié (`safety.ts`)** : applique à toute requête en langage naturel les filtres de sécurité de `@nexus-lab/reaction-engine` et `@nexus-lab/biolab-engine`, complétés par le refus strict des diagnostics médicaux, ordonnances, posologies, protocoles opératoires et tentatives de contournement.
+  - **Moteur `nexus-assistant 1.0.0` (niveau `L1`, `ScientificEngine`)** :
+    - Délégation déterministe automatique des équations chimiques à `balanceChemicalEquation` (`equation-balancer`, `BigInt`) et des formules/masses molaires à `molarMass` (`nexus-mass`, composition massique `%`), avec `CalculationMetadata` et empreinte SHA-256 complètes.
+    - Interrogation directe des jeux embarqués sourcés (`118` éléments PubChem, `30` molécules, `12` matériaux `CURATED_MATERIALS`, `14` réactions curées, `3` modèles cellulaires BioLab) en conservant visibles les grandeurs indisponibles (`null`).
+    - Glossaire scientifique multi-niveaux (`SCIENTIFIC_GLOSSARY` : Découverte / Lycée / Supérieur) avec formules, unités, limites et liens vers les modules associés, et repli honnête `out-of-scope` (« information non vérifiable sans inventer de valeur »).
+    - Banque d'entraînement sourcée (`QUIZ_BANK`) et générateur de trame structurée de compte rendu Markdown (`buildReportDraft`).
+- **Interface `/assistant` (`apps/web/src/features/assistant/AssistantPage.tsx`) et client (`assistantClient.ts`)** :
+  - **3 onglets** : *Assistant & Interprétation* (exemples cliquables, historique local, citations internes cliquables, `<CalculationMeta />`, journalisation), *Glossaire & Limites* (recherche et filtre par domaine/niveau 100 % hors ligne), et *Entraînement & Compte rendu* (quiz sourcé avec correction, export `.md`, copie et création de projet local).
+  - **Connecteur IA rédactionnel distant facultatif** (`optionalRemoteReformulate`) : strictement **désactivé par défaut**, indisponible hors ligne, à clé API conservée uniquement en mémoire de session (jamais enregistrée sur disque) et alimenté uniquement par un contexte pré-filtré et sourcé localement.
+- **Documentation & ADR** : **ADR-0012**, mise à jour de `CHANGELOG.md`, `README.md`, `TECHNICAL_SPEC.md` et `docs/{ARCHITECTURE,SCIENTIFIC_MODELS,SECURITY,ROADMAP}.md`.
+
+### Modifié
+- **`apps/web/src/app/{AppShell,routes,modules}.ts`**, **`HomePage.tsx`**, **`LibraryPage.tsx`**, **`labReports.ts`** : activation du module `assistant` (`1.0.0`, phase 5) et extension de `labReportsStore` (`assistant`).
+- **`apps/web/src/scientific/engines/registry.ts`** : **8 moteurs opérationnels** enregistrés (`nexus-assistant 1.0.0` promu disponible).
+- **Versions** : racine (`nexus-lab`) et `@nexus-lab/web` → `0.8.0` ; `@nexus-lab/assistant-engine` → `0.1.0`.
+
+### Limites explicites conservées
+- Coques natives Android / bureau toujours différées sous ADR-0005 ; API serveur FastAPI et locale `en` non construites dans cet environnement.
+- NEXUS AI ne remplace aucun moteur de calcul spécialisé (`rdkit-js`, `virtual-lab`, `crystal-lattice-solver`, `biolab-simulator`), n'invente aucune valeur absente et exclut tout conseil médical ou protocole expérimental.
+
+### Vérifié dans cet environnement
+- `pnpm install --frozen-lockfile` : OK
+- `pnpm -r typecheck` : **12/12** paquets sans erreur.
+- `pnpm -r test` : **175/175** tests passants dans 24 fichiers (`simulation-contracts` 8, `one-id-client` 4, `chemistry` 9, `test-fixtures` 2, `data-sources` 3, `molecular-engine` 5, `reaction-engine` 7, `materials-engine` 5, `biolab-engine` 6, `assistant-engine` 7, `web` 119).
+- `pnpm build` : succès (Vite 8.3.8, `PWA v2.0.0`, 103 entrées précachées / 9 612,14 KiB).
+
+## [0.7.0] — 2026-11-15 — Phase 4 Materials Lab & BioLab éducatif abstrait
+
+### Ajouté
+- **Paquet `@nexus-lab/materials-engine`** (`0.1.0`, ADR-0011) :
+  - **Référentiel sourcé de 12 matériaux (`CURATED_MATERIALS`)** : métaux (`cuivre`, `fer-alpha`, `aluminium`, `titane-alpha`), semi-conducteur (`silicium`), céramiques (`diamant`, `nacl-halite`, `oxyde-magnesium`, `silice-vitreuse`), polymères (`pehd`, `ptfe`) et composite (`cfrp-epoxy`). Chaque propriété affiche unité, conditions de mesure, statut (`measured | database | unknown`) et sources bibliographiques (`CRC Handbook`, `CODATA 2022`, `COD`, `NIST WebBook`, `ASM/ASTM`). Les grandeurs non définies (fusion du diamant à 1 atm, résistivité/dureté isotrope du CFRP) et les mailles des solides amorphes/composites restent explicitement `null` / indisponibles.
+  - **Moteur `crystal-lattice-solver 1.0.0` (niveau `L2`)** : modélisation déterministe des 6 systèmes (`sc`, `bcc`, `fcc`, `diamond`, `hcp`, `rocksalt`), calcul exact du volume de maille, motifs par maille `Z`, coordinence, distance premier voisin, rayon de sphère dure, facteur de compacité atomique (APF), masse volumique cristallographique théorique (CODATA 2022 `N_A = 6,02214076×10²³ mol⁻¹`), génération 3D SDF V2000 et projection 2D. Refus explicite d'extrapoler des propriétés macroscopiques (module d'Young, conductivité, dureté) à partir de la maille seule.
+- **Paquet `@nexus-lab/biolab-engine`** (`0.1.0`, ADR-0011) :
+  - **Garde-fou sécurité par conception (`safety.ts`)** : bloque avant exécution toute requête impliquant agents pathogènes, toxines, édition génétique (`CRISPR`, clonage, vecteurs), culture cellulaire, diagnostics cliniques ou posologies.
+  - **Atlas cellulaire & modèles structuraux (`cellModels.ts`)** : 3 schémas interactifs de cellules (`eukaryote-animal`, `eukaryote-plant`, `prokaryote`) accompagnés chacun de leur fiche de transparence normalisée (`BioModelDisclosure` en 7 champs), générateur d'hélice B-ADN canonique idéalisée 10 pb (`buildCanonicalBdnaPdb` + `buildCanonicalBdnaSdf`), et renvois vers 5 biomolécules de référence PubChem vérifiées (`glucose`, `glycine`, `acide-ascorbique`, `cholesterol`, `uree`).
+  - **Moteur `biolab-simulator 1.0.0` (niveau `L3`)** : 4 scénarios pédagogiques abstraits et déterministes (`enzyme-kinetics` Michaelis-Menten + inhibition compétitive, `membrane-osmosis` van 't Hoff, `central-dogma` ADN → ARNm → peptide sur les 64 codons, `cellular-respiration` bilan ATP/NADH/CO₂ aérobie vs fermentations) et export CSV (`biolabToCsv`).
+- **Web Worker Phase 4** (`apps/web/src/scientific/phase4.worker.ts` + `phase4WorkerClient.ts`) isolant `crystal-lattice-solver` et `biolab-simulator` hors fil principal avec `AbortSignal` et repli Node/Vitest.
+- **Page `MaterialsPage` (`/materiaux`)** : onglet *Référentiel & Comparateur* (filtres, fiche sourcée complète, comparateur côte à côte jusqu'à 3 matériaux, export JSON, passerelle « Explorer la maille en 3D ») et onglet *Mailles cristallines 3D* (préréglages sourcés, paramètres personnalisés avec masses PubChem, visualisation 3Dmol.js / repli SVG 2D, export `.mol`, journalisation).
+- **Page `BioLabPage` (`/biolab`)** : onglet *Atlas cellulaire & Biomolécules* (SVG interactif des organites, double hélice B-ADN 3D/2D + export `.pdb`, galerie biomolécules) et onglet *Simulations éducatives (L3)* (curseurs interactifs, graphiques SVG, tableaux, fiche `BioDisclosureCard` systématique, export CSV, journalisation).
+- **Documentation & ADR** : **ADR-0011**, mise à jour de `TECHNICAL_SPEC.md`, `README.md`, `CHANGELOG.md` et `docs/{ARCHITECTURE,SCIENTIFIC_MODELS,DATA_SOURCES,SECURITY,ROADMAP}.md`.
+
+### Modifié
+- **`Viewer3D.tsx`** : prise en charge des badges d'origine personnalisables (`originBadgeText`, `originTitleText`) pour les mailles calculées et le modèle éducatif B-ADN.
+- **`apps/web/src/app/{AppShell,routes,modules}.ts`**, **`HomePage.tsx`**, **`LibraryPage.tsx`**, **`labReports.ts`** : activation de `materials` et `biolab` (`1.0.0`, phase 4), accès rapide depuis l'accueil, extension de `labReportsStore` (`materials` / `biolab`).
+- **`apps/web/src/scientific/engines/registry.ts`** : 7 moteurs opérationnels enregistrés (`crystal-lattice-solver` et `biolab-simulator` promus disponibles).
+- **Versions** : racine (`nexus-lab`) et `@nexus-lab/web` → `0.7.0` ; nouveaux paquets `@nexus-lab/materials-engine` et `@nexus-lab/biolab-engine` → `0.1.0`.
+
+### Limites explicites conservées
+- Coques natives **Android (Capacitor)** et **bureau (Tauri 2)** non construites dans cet environnement faute d'outillage Rust/Android SDK (ADR-0005 toujours en vigueur).
+- Aucune extrapolation de propriétés macroscopiques depuis la maille cristalline ; aucune prédiction biologique clinique, pharmacologique ou expérimentale dans BioLab.
+
+### Vérifié dans cet environnement
+- `pnpm -r typecheck` : **11/11** paquets sans erreur.
+- `pnpm -r test` : **164/164** tests passants dans 23 fichiers (`simulation-contracts` 8, `one-id-client` 4, `chemistry` 9, `test-fixtures` 2, `data-sources` 3, `molecular-engine` 5, `reaction-engine` 7, `materials-engine` 5, `biolab-engine` 6, `web` 117).
+- `pnpm build` : succès (Vite 8.3.8, `PWA v2.0.0`, 100 entrées précachées / 9 553,69 KiB dont `phase4.worker`, `reaction.worker`, `rdkit.worker` et `RDKit_minimal.wasm`).
+
+## [0.6.0] — 2026-11-15 — Phase 3 Reaction Engine & Virtual Lab : équilibrage matriciel exact (BigInt) et laboratoire virtuel
+
+### Ajouté
+- **Paquet `@nexus-lab/reaction-engine`** (`0.1.0`, ADR-0010) :
+  - **Garde-fou sécurité par conception (`safety.ts`)** : bloque avant tout calcul les requêtes à caractère opératoire (`synthèse`, `recette`, `protocole`, `purifier`, `concentrer`, …) ainsi que les substances dangereuses ou réglementées.
+  - **Parseur d'équations chimiques (`equationParser.ts`)** : flèches `->`, `→`, `<->`, `=`, états `(s)/(l)/(g)/(aq)`, espèces neutres, ioniques (`Fe^2+`, `MnO4^-`, `SO4^2-`) et électrons (`e-`), borné à 500 caractères et 12 espèces.
+  - **Moteur `equation-balancer 1.0.0` (niveau `L1`)** : équilibrage matriciel exact par élimination de Gauss-Jordan rationnelle (`BigInt`, sans arrondi flottant), vérification indépendante élément par élément et de la charge électrique totale, calcul des masses molaires stœchiométriques sur les 118 éléments, explication étape par étape, refus explicite des équations impossibles ou sous-déterminées (`nullité ≠ 1`) et **distinction explicite équilibre mathématique ≠ faisabilité thermodynamique/expérimentale**.
+  - **Répertoire pédagogique (`CURATED_REACTIONS`)** : 14 transformations scolaires sûres et sourcées (combinaison, décomposition, acido-basique, oxydoréduction, précipitation, combustion théorique, changement d'état physique).
+  - **Moteur `virtual-lab 1.0.0` (niveaux `L1` / `L3`)** : 5 expériences virtuelles reproductibles et sûres (`density-identification`, `aqueous-dilution`, `ph-pedagogical`, `phase-change-water`, `mass-conservation`) avec génération de séries XY, tableaux de mesures et export CSV (`virtualLabToCsv`).
+- **Web Worker Phase 3** (`apps/web/src/scientific/reaction.worker.ts` + `reactionWorkerClient.ts`) : exécution isolée hors fil principal navigateur avec support d'`AbortSignal` et repli direct sans Worker pour Vitest/Node.
+- **Page `SimulationsPage` (`/simulations`)** :
+  - **Onglet Équilibreur & Réactions** : saisie d'équation, catalogue filtrable par catégorie, tableau de conservation atomes/charges, calculateur stœchiométrique théorique (`ξ`), étapes de résolution, historique de session, `CalculationMeta` et enregistrement dans le journal.
+  - **Onglet Laboratoire Virtuel** : 5 expériences avec objectifs/modèle/limites visibles, schémas vectoriels SVG des instruments (`VirtualApparatusSvg`), graphique SVG `VirtualChartSvg`, tableau de mesures, observations personnelles, exports **CSV** et **JSON** et enregistrement dans le journal (`labReportsStore`).
+- **Journal local `labReportsStore`** (`apps/web/src/storage/labReports.ts`) persisté dans IndexedDB v3 (`settings.lab_reports_v1`), affiché sur l'accueil (`HomePage`) et effacé proprement lors de la réinitialisation complète dans Paramètres.
+- **Documentation & ADR** : **ADR-0010**, refonte complète de **`TECHNICAL_SPEC.md` (`0.3.0 → 0.6.0`)**, mise à jour de `docs/{ARCHITECTURE,SCIENTIFIC_MODELS,SECURITY,ROADMAP}.md`, `README.md`, `CHANGELOG.md`.
+
+### Modifié
+- **`apps/web/src/app/{AppShell,routes,modules}.ts`** : module `simulations` promu `available` (`1.0.0`, phase 3) dans la navigation et le registre des modules.
+- **`apps/web/src/scientific/engines/registry.ts`** : `equation-balancer 1.0.0` et `virtual-lab 1.0.0` enregistrés comme opérationnels ; `crystal-lattice-solver` (Phase 4 — Materials Lab) enregistré comme moteur `planned`.
+- **Versions** : racine (`nexus-lab`) et `@nexus-lab/web` → `0.6.0` ; nouveau paquet `@nexus-lab/reaction-engine` → `0.1.0`.
+
+### Limites explicites conservées
+- L'équilibreur ne détermine ni la spontanéité thermodynamique (`ΔG°`) ni la cinétique chimique.
+- Les expériences du laboratoire virtuel reposent sur des modèles pédagogiques idéalisés (aucune consigne opératoire ni transposition à une manipulation réelle).
+
+### Vérifié dans cet environnement
+- `pnpm -r typecheck` : 9/9 paquets sans erreur.
+- `pnpm -r test` : **151/151** tests passants dans 21 fichiers (`simulation-contracts` 8, `one-id-client` 4, `chemistry` 9, `test-fixtures` 2, `data-sources` 3, `molecular-engine` 5, `reaction-engine` 7, `web` 113).
+- `pnpm build` : succès (Vite 8.3.8, `PWA v2.0.0`, 94 entrées précachées / 9 361,47 KiB dont `reaction.worker`, `rdkit.worker` et `RDKit_minimal.wasm`).
+
+## [0.5.0] — 2026-11-15 — Phase 2 Molecule Studio : RDKit.js en Web Worker, éditeur 2D, imports/exports, PubChem optionnel
+
+### Ajouté
+- **Paquets extraits du socle Phase 2** (ADR-0009) :
+  - `@nexus-lab/chemistry` (`0.1.0`) : analyse de formule (`formula-v1`), masse molaire & **composition massique (%)** (`mass-v1`, `mass-composition-v1`), couches électroniques, parseur + sérialiseur SDF/MOL V2000 (`serializeSdfV2000`), géométrie 3D et palette partagée `elementColors` (9 tests).
+  - `@nexus-lab/test-fixtures` (`0.1.0`) : jeux de référence sourcés PubChem / NIST / COD (masses molaires, masses exactes, MOL V3000, cas d'erreur structurels, géométries expérimentales) (2 tests).
+  - `@nexus-lab/data-sources` (`0.1.0`) : contrat `ScientificDataProvider`, cache en mémoire et **`PubChemDataProvider`** (pause ≥ 250 ms entre requêtes, timeout 9 s, `AbortSignal`, cache local daté 30 jours, mode hors ligne strict) (3 tests).
+  - `@nexus-lab/molecular-engine` (`0.1.0`) : moteur **`rdkit-js 1.0.0`** (niveau `L2`, adossé à `@rdkit/rdkit@2026.9.2` BSD-3-Clause), `nexus-mass 1.1.0` (pourcentages massiques), `nexus-structure-check 1.0.0` (`parser-v2`, `validator-v2`), exécuteurs Worker / direct avec annulation (`AbortSignal`) et adaptation du thème SVG (`themeRdkitSvgDark`) (5 tests).
+- **Web Worker RDKit.js + précache PWA** : `apps/web/src/scientific/rdkit.worker.ts` exécute RDKit WASM hors du fil principal (aucun code JS RDKit sur le thread UI navigateur) ; `RDKit_minimal.wasm` pré-caché dans Workbox (`maximumFileSizeToCacheInBytes: 10 Mio`).
+- **Molecule Studio (`/molecules/atelier`)** :
+  - **Éditeur moléculaire 2D interactif** (`MoleculeEditor.tsx`) utilisable au clavier, à la souris et au tactile (cibles ≥ 44 px) : atomes (accès rapide 10 éléments + liste des 118 éléments), liaisons (simple/double/triple/aromatique), charges formelles, sélection/déplacement, gomme, annuler/rétablir, alignement 2D CoordGen RDKit, modèles de départ (Éthanol, Benzène, Acide acétique, Acide (S)-lactique, Eau).
+  - **Analyse en continu** (L1 + L2 en Worker avec debounce et bouton d'annulation) : formule brute (notation de Hill), masse molaire conventionnelle, **masse exacte monoisotopique** (`CalcExactMolWt`), **composition massique (%)**, stéréochimie CIP `(R)/(S)` et `(E)/(Z)`, descripteurs 2D RDKit (TPSA, CLogP, HBD/HBA, liaisons rotatives, cycles, fraction sp³), identifiants canoniques (SMILES, InChI, InChIKey) et prévisualisation SVG sécurisée (`<img src="data:image/svg+xml;charset=utf-8,...">`, zéro `dangerouslySetInnerHTML`).
+  - **Import & Exports** : import texte ou fichier (`.mol`, `.sdf`, `.smi`, `.smiles`, ≤ 2 Mio) aux formats SMILES et MOL/SDF (V2000 et V3000) avec refus explicite d'InChI ; exports locaux **`.mol` (V2000)**, **`.svg`** et **`.png`** ; sauvegarde directe dans les notes d'un projet local.
+  - **Recherche PubChem en ligne optionnelle** : recherche manuelle par nom ou CID, respect du mode hors ligne, enregistrement dans IndexedDB `v3` (`pubchemCache`) avec date de récupération et chargement dans l'atelier.
+- **Documentation & déploiement** : [`docs/DEPLOYMENT_CSP.md`](docs/DEPLOYMENT_CSP.md) (politique CSP avec `'wasm-unsafe-eval'`, `worker-src 'self'`, `img-src 'self' data: blob:`, note explicite sur `3Dmol.js` et Nginx/statique) et **ADR-0009**.
+
+### Modifié
+- **`MolarMassCalculator`** : colonne `% massique` alimentée par `nexus-mass 1.1.0`.
+- **`MoleculeDetailPage`** : bouton « Ouvrir dans l'atelier », ligne « Composition massique (%) » calculée (`mass-composition-v1`), et stéréochimie CIP `(R)/(S)` / `(E)/(Z)` calculée en direct via `rdkit-js` (L2).
+- **`MoleculeLibraryPage`, `HomePage`, `LibraryPage`, `SettingsPage`, `app/modules.ts`** : activation de `/molecules/atelier`, `molecules` promu `2.0.0` (phase 2), `rdkit-js` vérifié opérationnel à l'exécution, licences RDKit MinimalLib affichées.
+- **IndexedDB `v3`** (`apps/web/src/storage/db.ts`) : ajout non destructif du store `pubchemCache` (`by-query`, `by-cachedAt`), migration testée.
+- **Versions** : racine (`nexus-lab`) et `@nexus-lab/web` → `0.5.0` ; nouveaux paquets `chemistry`, `data-sources`, `molecular-engine`, `test-fixtures` → `0.1.0`.
+
+### Limites explicites conservées
+- Entrée `InChI=...` non prise en charge (RDKit MinimalLib ne parse pas InChI ; sortie `InChI` / `InChIKey` produite) ; aucune génération locale de conformères 3D (ETKDG/MMFF absents de MinimalLib).
+
+### Vérifié dans cet environnement
+- `pnpm -r typecheck` : 8/8 paquets sans erreur.
+- `pnpm -r test` : **141/141** tests passants dans 20 fichiers (`simulation-contracts` 8, `one-id-client` 4, `chemistry` 9, `test-fixtures` 2, `data-sources` 3, `molecular-engine` 5, `web` 110).
+- `pnpm build` : succès (Vite 8.3.8, `PWA v2.0.0`, 90 entrées précachées / 9 251,72 KiB dont `RDKit_minimal.wasm` et `rdkit.worker`).
+
+## [0.4.1] — 2026-11-15 — Dépôt GitHub, intégration continue et régularisation des ADR
+
+Lot de régularisation documentaire et d'intégration continue suite à la mise sur GitHub de l'historique complet `0.1.0 → 0.4.0` (PR #1 sur `main`, tags `v0.3.0` et `v0.4.0`). Aucun changement fonctionnel dans l'application.
+
+### Ajouté
+- **Workflow CI GitHub Actions** (`.github/workflows/ci.yml`) : sur `push` / `pull_request` vers `main` et déclenchement manuel, vérification sur Node 20 avec pnpm `10.34.9` (`pnpm install --frozen-lockfile`, `pnpm -r typecheck`, `pnpm -r test`, `pnpm build`).
+- **ADR-0008** (`docs/ADR/0008-gouvernance-adr-ci-et-versions-correctives.md`) : consigne les décisions de régularisation des ADR, d'intégration continue, de versionnement SemVer obligatoire pour chaque lot Drive et d'adoption de `main` comme branche principale unique.
+
+### Modifié
+- **Registre `docs/ADR/README.md`** : ajout de l'ADR-0007 et de l'ADR-0008, mention du remplacement partiel de l'ADR-0006.
+- **ADR-0006 (`docs/ADR/0006-profils-de-performance.md`)** : texte d'origine du point 3 rétabli (conformément à la règle d'immutabilité du registre) avec mention de traçabilité en en-tête vers l'ADR-0007.
+- **`README.md`** : mise à jour vers la version `0.4.1` (URL du dépôt GitHub, mention de la synchronisation optionnelle Arkanos ONE ID, chiffres de vérification actualisés).
+- **Versions** : racine (`nexus-lab`) et `@nexus-lab/web` → `0.4.1` (`@nexus-lab/domain` `0.3.0`, `@nexus-lab/simulation-contracts` `0.2.0`, `@nexus-lab/one-id-client` `0.1.0` inchangés).
+
+### Vérifié dans cet environnement
+- `pnpm install --frozen-lockfile` : 5 projets du workspace, 394 paquets, verrou intact.
+- `pnpm -r typecheck` : 4/4 paquets sans erreur (`domain`, `one-id-client`, `simulation-contracts`, `web`).
+- `pnpm -r test` : **118/118** tests passants dans 16 fichiers (`simulation-contracts` 8, `one-id-client` 4, `web` 106).
+- `pnpm build` : succès (Vite 8.3.8, 130 modules, `PWA v2.0.0`, 86 entrées précachées / 1834,01 KiB).
+
 ## [0.4.0] — 2026-11-15 — Arkanos ONE ID : compte commun et synchronisation explicite des projets
 
 ### Ajouté

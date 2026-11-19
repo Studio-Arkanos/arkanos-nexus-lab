@@ -1,4 +1,4 @@
-# DATA_SOURCES — sources, licences et provenance (NEXUS LAB 0.3.0)
+# DATA_SOURCES — sources, licences et provenance (NEXUS LAB 0.7.0)
 
 ## 1. Jeux de données embarqués
 
@@ -20,7 +20,7 @@ Générés par `scripts/build-manifests.mjs` (`pnpm data:manifests`), versionné
   - `GET /rest/pug/periodictable/JSON` — 17 colonnes (numéro atomique, symbole, nom, masse atomique, couleur CPK, configuration électronique, électronégativité, rayon atomique, énergie d'ionisation, affinité électronique, états d'oxydation, état standard, points de fusion et d'ébullition, masse volumique, famille, année de découverte) ;
   - `GET /rest/pug/compound/cid/{cid}/property/{liste}/JSON` — formule, masse molaire, masse exacte, masse monoisotopique, nom IUPAC, titre, SMILES, SMILES de connectivité, InChI, InChIKey, charge, XLogP, TPSA, donneurs/accepteurs H, liaisons rotatives, atomes lourds ;
   - `GET /rest/pug/compound/cid/{cid}/SDF` (2D) et `…/SDF?record_type=3d` (conformère 3D ; 404 = absent, conservé comme `null`).
-- **Politique d'usage** : ≤ 5 requêtes/s et ≤ 400 requêtes/min par utilisateur ; les scripts enchaînent les requêtes séquentiellement avec une pause de 350 ms. Aucune requête PubChem n'est émise par l'application pendant la navigation dans cette version.
+- **Politique d'usage** : ≤ 5 requêtes/s et ≤ 400 requêtes/min par utilisateur ; les scripts enchaînent les requêtes séquentiellement avec une pause de 350 ms. En navigation normale, aucune requête PubChem n'est émise automatiquement ; seule la recherche optionnelle dans **Molecule Studio** (onglet « PubChem en ligne ») sollicite PUG REST sur action manuelle explicite, avec pause minimale de 250 ms entre requêtes, timeout de 9 s et mise en cache locale datée (30 jours) dans IndexedDB (`pubchemCache`).
 - **Licence / conditions** : les données PubChem sont dans le domaine public (travaux du gouvernement des États-Unis) ; PubChem demande une citation. Consignes : https://pubchem.ncbi.nlm.nih.gov/docs/citation-guidelines
 - **Citation recommandée** : Kim S, Chen J, Cheng T, et al. *PubChem 2025 update*. Nucleic Acids Res. 2025;53(D1):D1516–D1525. (vérifier la référence de l'année en cours sur la page de citation ci-dessus.)
 - **Nature des valeurs** : propriétés élémentaires et descripteurs moléculaires sont repris en statut `database`. Les conformères 3D sont des géométries **calculées** par PubChem. Voir `SCIENTIFIC_MODELS.md`.
@@ -61,6 +61,9 @@ Conditions d'usage : NIST WebBook — © U.S. Secretary of Commerce, citation de
 - Linstrom P.J., Mallard W.G. (dir.), *NIST Chemistry WebBook, NIST Standard Reference Database Number 69*, National Institute of Standards and Technology, https://doi.org/10.18434/T4D303 — constantes des molécules diatomiques (Huber K.P., Herzberg G., 1979).
 - Gražulis S. et al., *Crystallography Open Database*, J. Appl. Cryst. 42 (2009) 726–729 ; entrée 9003308 : Walker D. et al., Am. Mineral. 89 (2004) 204–210.
 - Shannon R.D., Acta Cryst. A32 (1976) 751–767 — rayons ioniques effectifs.
+- CRC Handbook of Chemistry and Physics / ASM / ASTM / Polymer Data Handbook — constantes physico-chimiques et mécaniques de référence des 12 matériaux (`@nexus-lab/materials-engine`), citées avec conditions de mesure et sans extrapolation cristalline.
+- CODATA 2022 / NIST — constante d'Avogadro SI 2019 (`6,02214076×10²³ mol⁻¹`) et paramètre cristallin de référence du silicium.
+- NCBI Standard Genetic Code (`transl_table=1`) — table universelle des 64 codons utilisée par `@nexus-lab/biolab-engine`.
 
 ## 5. Logiciels tiers embarqués
 
@@ -72,6 +75,7 @@ Conditions d'usage : NIST WebBook — © U.S. Secretary of Commerce, citation de
 | vite-plugin-pwa / Workbox | 2.0.0 / 7.x | MIT | https://vite-pwa-org.netlify.app |
 | idb | 8.0.4 | ISC | https://github.com/jakearchibald/idb |
 | 3Dmol.js | 2.5.5 | BSD-3-Clause | https://3dmol.org |
+| RDKit MinimalLib (`@rdkit/rdkit`) | 2026.9.2 | BSD-3-Clause | https://www.rdkit.org |
 | Orbitron, Rajdhani, Share Tech Mono (via @fontsource) | 5.3.0 | SIL OFL 1.1 | https://fontsource.org |
 
 Les licences complètes sont présentes dans `node_modules/<paquet>/LICENSE` et seront regroupées dans un fichier `THIRD_PARTY_NOTICES` lors de la première distribution publique.
@@ -79,7 +83,7 @@ Les licences complètes sont présentes dans `node_modules/<paquet>/LICENSE` et 
 ## 6. Données volontairement absentes
 
 - Aucune donnée de dangerosité, de toxicité, de réglementation, de posologie, ni aucune condition opératoire : hors périmètre et contraire à la politique de sécurité (SECURITY.md).
-- Aucune base massive téléchargée : seules les 118 + 30 entrées vérifiées sont embarquées. La recherche PubChem en ligne (avec cache daté) est prévue en phase 2 et restera optionnelle.
+- Aucune base massive téléchargée : seules les 118 + 30 entrées vérifiées sont embarquées hors ligne. La recherche PubChem en ligne reste strictement optionnelle, déclenchée à la main dans Molecule Studio, et mise en cache localement avec sa date de récupération (mode hors ligne : cache local uniquement).
 
 ## 7. Mise à jour des données
 

@@ -146,4 +146,48 @@ describe("migration IndexedDB v1 → v2 (ONE ID)", () => {
     expect(old?.ownerId).toBeNull();
     expect(old?.syncedClientUpdatedAt).toBeNull();
   });
+
+  it("gère le store pubchemCache en v3 (ajout, lecture, liste, suppression)", async () => {
+    const { pubchemCacheStore } = await import("./pubchemCache");
+    await pubchemCacheStore.put({
+      cacheKey: "cid:702",
+      cid: 702,
+      queryNormalized: "ethanol",
+      cachedAt: new Date().toISOString(),
+      record: {
+        cid: 702,
+        title: "Ethanol",
+        iupacName: "ethanol",
+        formula: "C2H6O",
+        molecularWeight: 46.07,
+        exactMass: 46.04186,
+        monoisotopicMass: 46.04186,
+        smiles: "CCO",
+        inchi: "InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3",
+        inchikey: "LFQSCWFLJHTTHZ-UHFFFAOYSA-N",
+        charge: 0,
+        xlogp: -0.3,
+        tpsa: 20.2,
+        hBondDonorCount: 1,
+        hBondAcceptorCount: 1,
+        rotatableBondCount: 0,
+        heavyAtomCount: 3,
+        sdf2d: null,
+        provenance: {
+          id: "pubchem-live",
+          provider: "PubChem",
+          retrievedAt: new Date().toISOString(),
+          url: "https://pubchem.ncbi.nlm.nih.gov/compound/702",
+        },
+      },
+    });
+    const byKey = await pubchemCacheStore.getByKey("cid:702");
+    expect(byKey?.cid).toBe(702);
+    const byQuery = await pubchemCacheStore.getByQuery("ethanol");
+    expect(byQuery?.record.formula).toBe("C2H6O");
+    const items = await pubchemCacheStore.list();
+    expect(items).toHaveLength(1);
+    await pubchemCacheStore.delete?.("cid:702");
+    expect(await pubchemCacheStore.list()).toHaveLength(0);
+  });
 });

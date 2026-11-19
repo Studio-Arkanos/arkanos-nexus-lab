@@ -24,9 +24,14 @@ export default function MoleculeLibraryPage() {
           <h1>{d.molecules.title}</h1>
           <p>{d.molecules.subtitle}</p>
         </div>
-        <Badge tone="cy">
-          {total} {d.molecules.count}
-        </Badge>
+        <div className="row">
+          <Badge tone="cy">
+            {total} {d.molecules.count}
+          </Badge>
+          <Link to="/molecules/atelier" className="btn btn--primary">
+            <Icon name="molecule" size={16} /> {d.molecules.studio.openButton}
+          </Link>
+        </div>
       </header>
 
       <div className="row" style={{ marginBottom: 10 }}>
@@ -96,7 +101,14 @@ export default function MoleculeLibraryPage() {
 
       <div style={{ marginTop: 14 }}>
         <Notice kind="info">
-          {d.molecules.editorSoon} {d.molecules.remoteSearchHint}
+          <div className="row between" style={{ gap: 10, flexWrap: "wrap" }}>
+            <span>
+              {d.molecules.editorSoon} {d.molecules.remoteSearchHint}
+            </span>
+            <Link to="/molecules/atelier" className="btn btn--sm">
+              <Icon name="molecule" size={15} /> {d.molecules.studio.openButton}
+            </Link>
+          </div>
         </Notice>
       </div>
       <p className="mut small" style={{ marginTop: 12 }}>

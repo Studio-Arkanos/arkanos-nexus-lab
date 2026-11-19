@@ -7,11 +7,16 @@ const PeriodicTablePage = lazy(() => import("@/features/atoms/PeriodicTablePage"
 const ElementDetailPage = lazy(() => import("@/features/atoms/ElementDetailPage"));
 const ElementComparePage = lazy(() => import("@/features/atoms/ElementComparePage"));
 const MoleculeLibraryPage = lazy(() => import("@/features/molecules/MoleculeLibraryPage"));
+const MoleculeStudioPage = lazy(() => import("@/features/molecules/MoleculeStudioPage"));
 const MoleculeDetailPage = lazy(() => import("@/features/molecules/MoleculeDetailPage"));
 const ProjectsPage = lazy(() => import("@/features/projects/ProjectsPage"));
 const ProjectDetailPage = lazy(() => import("@/features/projects/ProjectDetailPage"));
 const LibraryPage = lazy(() => import("@/features/library/LibraryPage"));
 const SettingsPage = lazy(() => import("@/features/settings/SettingsPage"));
+const SimulationsPage = lazy(() => import("@/features/simulations/SimulationsPage"));
+const MaterialsPage = lazy(() => import("@/features/materials/MaterialsPage"));
+const BioLabPage = lazy(() => import("@/features/biolab/BioLabPage"));
+const AssistantPage = lazy(() => import("@/features/assistant/AssistantPage"));
 const ComingSoonPage = lazy(() => import("@/features/placeholders/ComingSoonPage"));
 const NotFoundPage = lazy(() => import("@/features/placeholders/NotFoundPage"));
 
@@ -24,17 +29,19 @@ export function AppRoutes() {
         <Route path="/elements/comparer" element={<ElementComparePage />} />
         <Route path="/elements/:z" element={<ElementDetailPage />} />
         <Route path="/molecules" element={<MoleculeLibraryPage />} />
+        <Route path="/molecules/atelier" element={<MoleculeStudioPage />} />
         <Route path="/molecules/:id" element={<MoleculeDetailPage />} />
         <Route path="/bibliotheque" element={<LibraryPage />} />
         <Route path="/projets" element={<ProjectsPage />} />
         <Route path="/projets/:id" element={<ProjectDetailPage />} />
         <Route path="/parametres" element={<SettingsPage />} />
-        <Route path="/simulations" element={<ComingSoonPage module="simulations" />} />
-        <Route path="/materiaux" element={<ComingSoonPage module="materials" />} />
-        <Route path="/biolab" element={<ComingSoonPage module="biolab" />} />
-        <Route path="/assistant" element={<ComingSoonPage module="assistant" />} />
+        <Route path="/simulations" element={<SimulationsPage />} />
+        <Route path="/materiaux" element={<MaterialsPage />} />
+        <Route path="/biolab" element={<BioLabPage />} />
+        <Route path="/assistant" element={<AssistantPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Suspense>
   );
 }
+export { ComingSoonPage };

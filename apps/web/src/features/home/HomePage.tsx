@@ -6,6 +6,7 @@ import { fmtBytes, fmtDate, useDict } from "@/i18n";
 import { useOnline } from "@/services/network";
 import type { HistoryEntry, Project } from "@/storage/db";
 import { historyStore } from "@/storage/history";
+import { labReportsStore, type SavedLabReport } from "@/storage/labReports";
 import { projectStore } from "@/storage/projects";
 import { storageEstimate } from "@/storage/settings";
 import { usePreferences } from "@/app/PreferencesContext";
@@ -25,6 +26,7 @@ export default function HomePage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [recentMol, setRecentMol] = useState<HistoryEntry[]>([]);
   const [recentEl, setRecentEl] = useState<HistoryEntry[]>([]);
+  const [reports, setReports] = useState<SavedLabReport[]>([]);
   const [storage, setStorage] = useState<{ usage: number; quota: number } | null | undefined>(undefined);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(prefs.welcomeName);
@@ -32,12 +34,19 @@ export default function HomePage() {
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const [p, m, e, s] = await Promise.all([projectStore.list(), historyStore.recent("molecule", 5), historyStore.recent("element", 6), storageEstimate()]);
+      const [p, m, e, s, rpts] = await Promise.all([
+        projectStore.list(),
+        historyStore.recent("molecule", 5),
+        historyStore.recent("element", 6),
+        storageEstimate(),
+        labReportsStore.list(),
+      ]);
       if (cancelled) return;
       setProjects(p.slice(0, 5));
       setRecentMol(m);
       setRecentEl(e);
       setStorage(s);
+      setReports(rpts.slice(0, 5));
     })();
     return () => {
       cancelled = true;
@@ -58,10 +67,18 @@ export default function HomePage() {
       n.key === "elements"
         ? `${elementRepository.all().length} éléments`
         : n.key === "molecules"
-          ? `${moleculeRepository.all().length} molécules · 2D/3D`
-          : n.key === "library"
-            ? "Données, projets, historique"
-            : d.status.comingSoon,
+          ? `${moleculeRepository.all().length} molécules · Atelier 2D/3D · RDKit`
+          : n.key === "simulations"
+            ? "Équations BigInt · Labo virtuel (5 expériences)"
+            : n.key === "materials"
+              ? "12 matériaux sourcés · Mailles cristallines 3D"
+              : n.key === "biolab"
+                ? "Atlas cellulaire · 4 modèles éducatifs L3"
+                : n.key === "assistant"
+                  ? "NEXUS AI · Glossaire hors ligne · Calculs délégués"
+                  : n.key === "library"
+                    ? "Données, projets, historique"
+                    : d.status.comingSoon,
   }));
 
   return (
@@ -106,9 +123,21 @@ export default function HomePage() {
         <Link to="/elements" className="btn">
           <Icon name="atom" size={16} /> {d.home.quickElements}
         </Link>
-        <span className="btn" aria-disabled="true" title={d.home.quickMoleculeHint}>
-          <Icon name="molecule" size={16} /> {d.home.quickMolecule} <Badge tone="am">{d.status.comingSoon}</Badge>
-        </span>
+        <Link to="/molecules/atelier" className="btn" title={d.home.quickMoleculeHint}>
+          <Icon name="molecule" size={16} /> {d.home.quickMolecule}
+        </Link>
+        <Link to="/simulations" className="btn">
+          <Icon name="flask" size={16} /> {d.home.quickSimulations}
+        </Link>
+        <Link to="/materiaux" className="btn">
+          <Icon name="cube" size={16} /> {d.nav.materials}
+        </Link>
+        <Link to="/biolab" className="btn">
+          <Icon name="dna" size={16} /> {d.nav.biolab}
+        </Link>
+        <Link to="/assistant" className="btn">
+          <Icon name="bot" size={16} /> {d.nav.assistant}
+        </Link>
       </div>
 
       <div className="grid-2">
@@ -172,8 +201,22 @@ export default function HomePage() {
           </Panel>
         </div>
 
-        <Panel title={d.home.experiments}>
-          <p className="mut small" style={{ margin: 0 }}>{d.home.experimentsNone}</p>
+        <Panel title={d.home.experiments} action={<Link to="/simulations" className="small">{d.actions.open} →</Link>}>
+          {reports.length === 0 ? (
+            <p className="mut small" style={{ margin: 0 }}>{d.home.experimentsNone}</p>
+          ) : (
+            <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+              {reports.map((rp) => (
+                <li key={rp.id} className="row between" style={{ padding: "6px 0", borderBottom: "1px solid var(--line2)" }}>
+                  <span className="small">
+                    <strong>{rp.title}</strong>
+                    <span className="mut" style={{ display: "block" }}>{rp.summary}</span>
+                  </span>
+                  <span className="mono mut small">{fmtDate(rp.createdAt)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </Panel>
 
         <Panel title={`${d.home.storage} · ${d.home.connection} · ${d.home.updates}`}>

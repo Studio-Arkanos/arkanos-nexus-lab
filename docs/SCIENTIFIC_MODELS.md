@@ -1,4 +1,4 @@
-# SCIENTIFIC_MODELS — méthodes, hypothèses et limites (NEXUS LAB 0.3.0)
+# SCIENTIFIC_MODELS — méthodes, hypothèses et limites (NEXUS LAB 0.8.0)
 
 Chaque valeur affichée porte un **statut** :
 
@@ -44,14 +44,14 @@ Limites explicites (affichées sous le schéma) :
 
 `parseFormula` accepte : symboles d'éléments, indices, parenthèses/crochets imbriqués, hydrates (`CuSO4·5H2O` ou `CuSO4.5H2O`), charges explicites sous les formes `X 3+`, `X^3+`, `X+3` (PubChem) ou `X+`/`X-`. La forme `NH4+` avec chiffre collé avant le signe (`SO42-`) est **refusée comme ambiguë** plutôt qu'interprétée.
 
-## 5. Masse molaire (`mass-v1`, statut `computed`)
+## 5. Masse molaire (`mass-v1`) et composition massique (`mass-composition-v1`, statut `computed`)
 
-`M = Σ (n_i × A_i)` où `A_i` est la masse atomique PubChem de l'élément. Résultat arrondi à 3 décimales, unité g/mol, contributions détaillées affichées dans le calculateur.
+`M = Σ (n_i × A_i)` où `A_i` est la masse atomique PubChem de l'élément. Résultat arrondi à 3 décimales, unité g/mol, contributions et **pourcentages massiques** (`% massique_i = 100 × (n_i × A_i) / M`, arrondis à 2 décimales) affichés dans le calculateur, les fiches molécules et Molecule Studio (`nexus-mass 1.1.0`).
 - Si la masse atomique d'un élément est absente du jeu de données (`null`), le calcul renvoie « non pris en charge » — pas d'approximation.
 - Éléments **sans masse atomique standard IUPAC** (Tc, Pm, Po, At, Rn, Fr, Ra, Ac, et Z ≥ 93) : PubChem fournit la masse d'un isotope particulier (ex. Tc 96,906 ; Og 295,216). Le moteur `nexus-mass` utilise cette valeur **et émet un avertissement** : le résultat n'est pas une masse molaire moyenne d'une composition isotopique naturelle.
 - La charge éventuelle (ex. `SO4 2-`) est ignorée (masse des électrons négligée) et signalée dans les avertissements.
 - Les écarts avec la valeur PubChem (`MolecularWeight`) sont attendus à la 2ᵉ–3ᵉ décimale (conventions d'arrondi/d'incertitude). Les deux valeurs sont affichées avec leur statut respectif.
-- Isotopes, masse exacte et monoisotopique : non calculés localement (affichés depuis PubChem en `database`).
+- Au niveau `L2` (`rdkit-js 1.0.0`), la **masse exacte monoisotopique** (`CalcExactMolWt`, masse de l'isotope le plus abondant de chaque élément) est calculée localement en Web Worker ; sans RDKit disponible, la fiche de bibliothèque conserve la valeur PubChem en statut `database`.
 
 ## 6. Structures moléculaires
 
@@ -70,24 +70,64 @@ Les structures construites sont générées par `scripts/build-3d-structures.mjs
 
 Rendu par 3Dmol.js (BSD‑3) : styles boules-bâtons / espace rempli / filaire ; rayons de van der Waals de 3Dmol.js, palette NEXUS LAB (`elementColors.ts`, dérivée des conventions CPK, contraste ≥ 3:1 vérifié par test, partagée avec la vue 2D). **Mesures interactives** : distance entre 2 atomes et angle entre 3 atomes, calculées sur les coordonnées affichées (`geometry3d.ts`) — elles portent donc le statut de la structure (calculée pour un conformère, idéale pour une structure construite) et ne sont pas des mesures expérimentales. Cadrage : facteur de zoom déterministe (`framing()`) corrigeant la demi-hauteur minimale de 5 Å imposée par 3Dmol.js. Effets visuels (occlusion ambiante, contours) purement esthétiques, sans signification physique.
 
-### 6.4 Validation structurelle (`validator-v1`)
-`validateStructure` vérifie la cohérence du fichier : présence d'atomes, symboles connus, indices de liaison valides, pas d'auto-liaison ni de doublon, ordres de liaison reconnus, nombre de fragments connexes. **Aucune règle de valence, d'aromaticité ou de stéréochimie n'est appliquée** : `validateValence` et `analyzeStereo` renvoient « non pris en charge » (moteur chimio-informatique prévu en phase 2).
+### 6.4 Validation structurelle (`validator-v2`, L1) et chimio-informatique RDKit.js (`rdkit-js 1.0.0`, L2)
+
+Deux niveaux distincts coexistent et ne sont jamais confondus :
+- **Niveau L1 (`nexus-structure-check 1.0.0` / `validator-v2`)** : contrôle purement syntaxique et topologique d'un bloc MOL/SDF V2000 (présence d'atomes, symboles connus, indices de liaison valides, pas d'auto-liaison ni de doublon, ordres de liaison 1–4, nombre de fragments connexes). Les fonctions synchrones historiques `validateValence` et `analyzeStereo` conservent leur comportement explicite `unsupported: true`.
+- **Niveau L2 (`rdkit-js 1.0.0` via `@rdkit/rdkit@2026.9.2` en Web Worker)** :
+  - **Formats acceptés** : SMILES, MOL/SDF V2000 et MOL/SDF V3000 (`parser-v2`, `get_mol(..., '{"removeHs":false}')`). **Entrée InChI non prise en charge** (`unsupported: true` — MinimalLib ne parse pas `InChI=...`, mais produit `InChI` et `InChIKey` en sortie).
+  - **Validation chimique** : sanitization RDKit (valence, aromaticité, cycles, charge formelle) avec capture directe des journaux d'erreur (`rdApp.error`).
+  - **Géométrie 2D** : génération et alignement de coordonnées 2D par **CoordGen** (`prefer_coordgen(true)` + `set_new_coords()`) ; exports MOL V2000 (`serializeSdfV2000` ou `get_v2Kmolblock`), SVG et PNG.
+  - **Stéréochimie CIP (L2)** : identification des centres chiraux `(R)/(S)` et des doubles liaisons `(E)/(Z)` (`get_stereo_tags`), plus le décompte des centres stéréogènes non spécifiés.
+  - **Descripteurs 2D RDKit (L2)** : TPSA, Crippen CLogP, donneurs/accepteurs H (Lipinski), liaisons rotatives, cycles et cycles aromatiques, fraction sp³, masse exacte monoisotopique (`CalcExactMolWt`) et composition massique (`mass-composition-v1`).
+  - **Limite 3D** : RDKit MinimalLib ne fournit ni ETKDG ni champs de force MMFF94 ; **aucun conformère 3D local n'est généré** pour les structures dessinées ou importées.
 
 ### 6.5 Propriétés PubChem calculées (statut `database`)
-XLogP, TPSA, donneurs/accepteurs de liaison H, liaisons rotatives, nombre d'atomes lourds sont des **descripteurs calculés par PubChem** ; NEXUS LAB ne les recalcule pas et les présente comme « base de données ». Ils ne sont pas des propriétés mesurées.
+Sur les fiches de la bibliothèque embarquée et lors d'une recherche PubChem optionnelle, XLogP, TPSA, donneurs/accepteurs H, liaisons rotatives et atomes lourds affichés depuis PubChem restent marqués `database`. Dans Molecule Studio, les descripteurs calculés en temps réel par RDKit.js portent le statut `computed` (niveau L2) avec les métadonnées du calcul.
 
-## 7. Moteurs enregistrés (0.2.0)
+## 7. Réactions chimiques (`equation-balancer 1.0.0`, L1) et laboratoire virtuel (`virtual-lab 1.0.0`, L1/L3)
 
-| Moteur | Version | Niveau | Enveloppe | Entrée | Disponible | Métadonnées |
+### 7.1 Équilibrage matriciel exact (`equation-balancer`, niveau L1)
+- **Méthode** : résolution du système linéaire homogène de conservation `A · x = 0` par élimination de Gauss-Jordan (RREF) sur les rationnels exacts **`Q(BigInt)`**, suivi d'une réduction aux plus petits entiers strictement positifs via PPCM/PGCD `BigInt`. Les lignes couvrent chaque élément présent ainsi que la charge électrique globale dès qu'une espèce ionique (ou `e-`) est présente.
+- **Garanties** : vérification indépendante post-calcul (`avant === après` pour chaque élément et pour la charge totale) ; calcul de la masse molaire stœchiométrique par mole d'avancement `ξ = 1 mol`.
+- **Limites explicites** : vérifie **uniquement** la conservation algébrique ; une équation équilibrée ne prouve ni la faisabilité expérimentale, ni la spontanéité thermodynamique (`ΔG°`), ni la cinétique. Les systèmes impossibles (`nullité = 0`), sous-déterminés (`nullité > 1`) ou mal orientés (coefficient négatif) renvoient une erreur explicite ; aucune heuristique hasardeuse n'est utilisée.
+
+### 7.2 Laboratoire virtuel (`virtual-lab`, niveaux L1 / L3)
+Cinq expériences prédéfinies et déterministes (aucune consigne opératoire ni préparation réelle) :
+1. **`density-identification` (L1)** : `m = ρ × V` avec constantes à 20 °C (eau `0,9982`, éthanol `0,789`, glycérol `1,261`, huile modèle `0,920` g/mL ; sources CRC/PubChem). Sans dilatation thermique.
+2. **`aqueous-dilution` (L1)** : `C₂ = C₁ × (V₁ / V₂)` sur un traceur coloré abstrait inoffensif. Suppose l'additivité idéale des volumes.
+3. **`ph-pedagogical` (L3)** : `pH = -log₁₀([H₃O⁺])` ou `14 + log₁₀([OH⁻])` à `25 °C` (`Ke = 10⁻¹⁴`). Restreint au domaine dilué `[10⁻⁶ ; 10⁻¹] mol/L`, coefficient d'activité `γ = 1` ; non applicable aux acides/bases faibles sans `pKa`.
+4. **`phase-change-water` (L3)** : courbe `T = f(Q)` isobare à `1 atm` (`c_glace = 2,09 J/g·K`, `L_fus = 333,5 J/g`, `c_eau = 4,184 J/g·K`, `L_vap = 2257 J/g`, `c_vapeur = 2,01 J/g·K`), illustrant les paliers isothermes `0 °C` et `100 °C`. Enceinte adiabatique idéale sans perte thermique.
+5. **`mass-conservation` (L1)** : comparaison bilan masse en système fermé (`Δm = 0,00 g`) vs système ouvert avec perte de `CO₂(g)` modèle (sans poussée d'Archimède de l'air).
+
+## 8. Materials Lab (`crystal-lattice-solver 1.0.0`, L2) et BioLab (`biolab-simulator 1.0.0`, L3)
+
+### 8.1 Materials Lab — Référentiel & cristallographie (`crystal-lattice-solver 1.0.0`, L2)
+- **Référentiel (`CURATED_MATERIALS`)** : 12 matériaux sourcés (`CRC Handbook`, `CODATA 2022`, `COD`, `NIST WebBook`, `ASM/ASTM`). Chaque propriété physique/mécanique/thermique/électrique conserve son unité, ses conditions (température, état recuit, orientation 0° vs 90°) et son statut (`measured`, `database`, `unknown`). Les grandeurs sans objet ou non définies (`null`, ex. point de fusion du diamant à 1 atm, résistivité/dureté isotrope du composite CFRP) et les mailles des solides amorphes/composites (`silice-vitreuse`, `pehd`, `ptfe`, `cfrp-epoxy`) sont marquées indisponibles.
+- **Solveur de mailles (`crystal-lattice-solver`)** : modélise exactement la géométrie idéale de sphères dures pour 6 réseaux (`sc`, `bcc`, `fcc`, `diamond`, `hcp`, `rocksalt`) à partir de `a` (et `c` pour `hcp`) : volume de maille, motifs `Z`, coordinence, distance premier voisin `d_min`, rayon de sphère dure, facteur de compacité `APF`, masse volumique théorique `ρ_th` (constante d'Avogadro CODATA 2022 `6,02214076×10²³ mol⁻¹`), génération SDF V2000 3D et projection 2D.
+- **Règle de non-extrapolation** : aucune grandeur macroscopique (module d'Young, limite d'élasticité, dureté, conductivité, fusion) n'est jamais déduite ou estimée à partir de la maille cristalline seule.
+
+### 8.2 BioLab — Modèles éducatifs abstraits (`biolab-simulator 1.0.0`, L0/L3)
+- **Atlas cellulaire (`CELL_MODELS`, niveau L0)** : 3 archétypes schématiques (`eukaryote-animal`, `eukaryote-plant`, `prokaryote`) accompagnés chacun d'une fiche de transparence normalisée (`BioModelDisclosure` : phénomène, abstraction, variables incluses vs ignorées, limites, illustration vs prédiction).
+- **Double hélice B-ADN canonique (L0)** : modèle géométrique idéalisé de 10 paires de bases (pas hélicoïdal `3,4 Å`, rotation `36°/pb`), explicitement annoncé comme illustration pédagogique et non comme structure PDB cristallographique expérimentale.
+- **Simulateur (`biolab-simulator 1.0.0`, niveau L3)** : 4 modèles déterministes prédéfinis (`enzyme-kinetics` Michaelis-Menten, `membrane-osmosis` van 't Hoff borné, `central-dogma` table standard NCBI `transl_table=1` limitée à 90 nt A/T/G/C, `cellular-respiration` bilans ATP/NADH/CO₂ scolaires). Exclut toute prédiction clinique, posologie, toxicité, culture ou manipulation biologique (`safety.ts`).
+
+## 9. Moteurs enregistrés (0.8.0)
+
+| Moteur | Version | Niveau | Enveloppe / Implémentation | Entrée | Disponible | Métadonnées clés |
 |---|---|---|---|---|---|---|
-| `nexus-mass` | 1.0.0 | L1 | formula-v1 + mass-v1 | `{ formula }` | oui | méthode `M = Σ nᵢ·Aᵢ`, unités g/mol et u, hypothèses (masses PubChem, indices entiers, pas d'isotopes), limites (3 décimales, pas d'incertitude, masse exacte non calculée), avertissements (charge ignorée, éléments sans masse standard) |
-| `nexus-structure-check` | 1.0.0 | L1 | parser-v1 + validator-v1 | `{ text, format? }` | oui | limites : V2000 uniquement, aucune valence/aromaticité/stéréo, cohérence ≠ plausibilité chimique |
-| `rdkit-js` | 0.0.0 | L2 | — | — | **non (prévu phase 2)** | `run()` → `unsupported`, aucune approximation |
-| `equation-balancer` | 0.0.0 | L1 | — | — | **non (prévu phase 3)** | idem |
+| `nexus-mass` | 1.1.0 | L1 | formula-v1 + mass-v1 + mass-composition-v1 | `{ formula }` | oui | méthode `M = Σ nᵢ·Aᵢ` et `% massique`, unités g/mol et %, avertissements charge / éléments sans masse standard IUPAC |
+| `nexus-structure-check` | 1.0.0 | L1 | parser-v2 + validator-v2 | `{ text, format? }` | oui | limites : V2000 uniquement, aucune valence/aromaticité/stéréo (assurée par L2) |
+| `rdkit-js` | 1.0.0 | L2 | `@rdkit/rdkit@2026.9.2` (Web Worker + `AbortSignal`) | `{ text, format?, regenerateCoords? }` | oui (si WASM actif) | SMILES & MOL V2000/V3000, CoordGen 2D, valence, CIP R/S & E/Z, masse exacte, descripteurs 2D ; entrée InChI et 3D ETKDG non prises en charge |
+| `equation-balancer` | 1.0.0 | L1 | `rref-bigint-nullspace-v1` (Web Worker + `AbortSignal`) | `{ equation }` | oui | conservation éléments + charge exacte BigInt, garde-fou sécurité ; n'évalue ni thermodynamique ni cinétique |
+| `virtual-lab` | 1.0.0 | L3 | `virtual-lab-v1` (Web Worker + `AbortSignal`) | `{ experimentId, params }` | oui | 5 expériences virtuelles reproductibles, graphiques & exports CSV/JSON ; modèles idéalisés |
+| `crystal-lattice-solver` | 1.0.0 | L2 | `crystallographic-bravais-cell-and-sdf-v2000` (Web Worker) | `{ system, a_A, c_A?, ... }` | oui | volume, Z, coordinence, APF, ρ_th CODATA 2022, SDF V2000 ; aucune extrapolation macroscopique |
+| `biolab-simulator` | 1.0.0 | L3 | `biolab-*` (Web Worker + `AbortSignal`) | `{ scenarioId, params }` | oui | 4 scénarios éducatifs abstraits, export CSV, garde-fou sécurité actif |
+| `nexus-assistant` | 1.0.0 | L1 | `nexus-assistant-v1` (local-first + délégation L1) | `{ query, level }` | oui | citations embarquées, glossaire 3 niveaux, délégation déterministe `nexus-mass` & `equation-balancer`, garde-fou unifié |
 
 Règle : un moteur n'apparaît « opérationnel » dans l'interface que si `isAvailable()` renvoie `true` à l'exécution (test `engines.test.ts`).
 
-## 8. Profils de performance (convention NEXUS LAB, ADR-0006)
+## 10. Profils de performance (convention NEXUS LAB, ADR-0006)
 
 Les seuils ne sont pas des grandeurs scientifiques mais des conventions d'ingénierie, documentées pour être ajustées à partir de mesures réelles :
 
@@ -97,22 +137,29 @@ Les seuils ne sont pas des grandeurs scientifiques mais des conventions d'ingén
 
 Effets implémentés (`PROFILE_EFFECTS`) : en profil **Essentiel**, la fiche molécule s'ouvre en 2D (3D disponible à la demande), sans anticrénelage ni effets (occlusion ambiante, contours) ; en Standard et Avancé, 3D automatique avec anticrénelage et effets. Aucun autre effet n'est revendiqué (ADR‑0006, ADR‑0007).
 
-## 9. Ce que NEXUS LAB 0.3.0 ne fait pas
+## 11. Ce que NEXUS LAB 0.8.0 ne fait pas
 
-- Pas de génération de conformères locale, pas de surfaces moléculaires, d'orbitales ni de trajectoires ; les mesures 3D ne sont pas des mesures expérimentales (voir §6.3).
-- Pas de prédiction de propriétés (solubilité, pKa, toxicité, réactivité), pas d'équilibrage d'équations, pas de thermodynamique, pas de cinétique, pas de simulation d'expérience, pas de données biologiques. Ces modules sont planifiés (`ROADMAP.md`) et seront documentés ici avec leurs modèles et versions le jour où ils existeront.
-- Aucune information opératoire (quantités, conditions, procédures) n'est — ni ne sera — fournie ; voir `SECURITY.md`.
+- Pas de génération de conformères 3D locale (ETKDG/MMFF absents de RDKit MinimalLib), pas d'import `InChI=...` en entrée, pas de surfaces moléculaires, d'orbitales ni de trajectoires ; les mesures 3D ne sont pas des mesures expérimentales (voir §6.3).
+- Pas de prédiction thermodynamique (`ΔG°`, `ΔH°`), de cinétique chimique réelle, de propriétés mécaniques/électriques/thermiques extrapolées d'une maille cristalline, ni de modèle biologique clinique ou expérimental.
+- L'assistant NEXUS AI n'improvise jamais une valeur ou un calcul hors des moteurs déterministes et ne donne ni diagnostic médical ni procédure expérimentale.
+- Aucune information opératoire (quantités pratiques, conditions de synthèse, procédures, posologies) n'est — ni ne sera — fournie ; voir `SECURITY.md`.
 
-## 10. Versions de modèles et de moteurs
+## 12. Versions de modèles et de moteurs
 
 | Modèle / moteur | Version | Fichier |
 |---|---|---|
-| Analyse de formule | formula-v1 | `apps/web/src/scientific/formula.ts` |
-| Masse molaire | mass-v1 | `apps/web/src/scientific/mass.ts` |
-| Analyse SDF | parser-v1 | `apps/web/src/scientific/sdf.ts`, `moleculeParser.ts` |
-| Validation structurelle | validator-v1 | `apps/web/src/scientific/moleculeValidator.ts` |
-| Couches électroniques | déduites de la configuration PubChem | `apps/web/src/scientific/electrons.ts` |
-| Moteur masse molaire | nexus-mass 1.0.0 | `apps/web/src/scientific/engines/massEngine.ts` |
-| Moteur contrôle structurel | nexus-structure-check 1.0.0 | `apps/web/src/scientific/engines/structureEngine.ts` |
+| Analyse de formule | formula-v1 | `packages/chemistry/src/formula.ts` |
+| Masse molaire & composition | mass-v1 / mass-composition-v1 | `packages/chemistry/src/mass.ts` |
+| Analyse & sérialisation SDF V2000 | parser-v2 / serializeSdfV2000 | `packages/chemistry/src/sdf.ts`, `packages/molecular-engine/src/moleculeParser.ts` |
+| Validation structurelle topologique | validator-v2 | `packages/molecular-engine/src/moleculeValidator.ts` |
+| Couches électroniques | déduites de la configuration PubChem | `packages/chemistry/src/electrons.ts` |
+| Moteur masse molaire & composition | nexus-mass 1.1.0 | `packages/molecular-engine/src/engines/massEngine.ts` |
+| Moteur contrôle structurel | nexus-structure-check 1.0.0 | `packages/molecular-engine/src/engines/structureEngine.ts` |
+| Moteur chimio-informatique L2 | rdkit-js 1.0.0 (`@rdkit/rdkit@2026.9.2`) | `packages/molecular-engine/src/engines/rdkitEngine.ts`, `packages/molecular-engine/src/rdkitCore.ts` |
+| Équilibreur matriciel exact | equation-balancer 1.0.0 | `packages/reaction-engine/src/balancerEngine.ts` |
+| Simulateur laboratoire virtuel | virtual-lab 1.0.0 | `packages/reaction-engine/src/virtualLabEngine.ts` |
+| Solveur cristallographique L2 | crystal-lattice-solver 1.0.0 | `packages/materials-engine/src/latticeEngine.ts` |
+| Simulateur BioLab éducatif L3 | biolab-simulator 1.0.0 | `packages/biolab-engine/src/biolabEngine.ts` |
+| Assistant scientifique local L1 | nexus-assistant 1.0.0 | `packages/assistant-engine/src/assistantEngine.ts` |
 
 Versions indépendantes de celle de l'application (SemVer, cahier des charges §14) : un changement de résultat pour une même entrée exige une version majeure du moteur, une entrée dans `CHANGELOG.md` et la mise à jour de ce document. Les jeux de données ont leur propre version (date de récupération, voir `DATA_SOURCES.md`).

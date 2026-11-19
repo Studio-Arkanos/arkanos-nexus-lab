@@ -23,6 +23,9 @@ export interface Viewer3DProps {
   origin: Structure3dOrigin;
   /** Rayons (Å) imposés par élément pour le style « espace rempli » (cristaux ioniques). */
   fixedRadii?: Record<string, number>;
+  /** Libellé personnalisé facultatif pour le badge d'origine (ex. modèle éducatif B-ADN). */
+  originBadgeText?: string;
+  originTitleText?: string;
   /** Vue affichée à la place de la 3D si le moteur ne peut pas démarrer (jamais un écran vide). */
   fallback: ReactNode;
 }
@@ -47,7 +50,7 @@ const INITIAL_TILT: Record<Structure3dOrigin, { x: number; y: number } | undefin
   "nexus-unit-cell-from-measured-lattice": { x: 22, y: -34 },
 };
 
-export function Viewer3D({ sdf, moleculeId, moleculeName, origin, fixedRadii, fallback }: Viewer3DProps) {
+export function Viewer3D({ sdf, moleculeId, moleculeName, origin, fixedRadii, originBadgeText, originTitleText, fallback }: Viewer3DProps) {
   const d = useDict();
   const t = d.molecules.viewer3d;
   const toast = useToast();
@@ -339,8 +342,8 @@ export function Viewer3D({ sdf, moleculeId, moleculeName, origin, fixedRadii, fa
         <div className="v3d__hud v3d__hud--top">
           <div className="v3d__badges">
             <Badge tone="cy">{t.engine}</Badge>
-            <Badge tone={origin === "pubchem-conformer" ? "am" : "ok"} title={originLabel(origin, t)}>
-              {originShortLabel(origin, t)}
+            <Badge tone={origin === "pubchem-conformer" ? "am" : "ok"} title={originTitleText ?? originLabel(origin, t)}>
+              {originBadgeText ?? originShortLabel(origin, t)}
             </Badge>
           </div>
           <div className="v3d__actions">

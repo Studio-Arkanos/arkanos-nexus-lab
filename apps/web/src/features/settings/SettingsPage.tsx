@@ -7,6 +7,7 @@ import { APP_VERSION } from "@/app/version";
 import { clearAppCaches, storageEstimate, type Preferences } from "@/storage/settings";
 import { exportProjectBundle, projectStore } from "@/storage/projects";
 import { historyStore } from "@/storage/history";
+import { labReportsStore } from "@/storage/labReports";
 import { isIndexedDbAvailable } from "@/storage/db";
 import { detectWebGL } from "@/services/network";
 import { elementRepository } from "@/scientific/elementRepository";
@@ -339,6 +340,7 @@ export default function SettingsPage() {
           </p>
           <ul className="small mono" style={{ margin: 0, paddingLeft: 18 }}>
             <li>React, React Router, Vite, vite-plugin-pwa, idb — MIT / ISC</li>
+            <li>RDKit MinimalLib (@rdkit/rdkit) — BSD-3-Clause</li>
             <li>3Dmol.js — BSD-3-Clause</li>
             <li>Polices Orbitron, Rajdhani, Share Tech Mono — SIL OFL 1.1</li>
             <li>Données PubChem (NCBI/NLM) — domaine public, citation demandée</li>
@@ -359,6 +361,7 @@ export default function SettingsPage() {
             setConfirmWipe(false);
             const r = await projectStore.removeAll();
             await historyStore.clear();
+            await labReportsStore.clear();
             await clearAppCaches();
             if (r.ok) toast.push(d.settings.deleteAllDone, "ok");
             else toast.push(r.error, "error");

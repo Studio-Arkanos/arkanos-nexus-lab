@@ -1,0 +1,29 @@
+{
+  "name": "@nexus-lab/molecular-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Moteurs moléculaires NEXUS LAB : parseurs, validation structurelle et chimique (RDKit.js WASM en Web Worker), masse molaire/composition et descripteurs L2.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "dependencies": {
+    "@nexus-lab/chemistry": "workspace:*",
+    "@nexus-lab/domain": "workspace:*",
+    "@nexus-lab/simulation-contracts": "workspace:*",
+    "@rdkit/rdkit": "2026.9.2"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@nexus-lab/test-fixtures": "workspace:*",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

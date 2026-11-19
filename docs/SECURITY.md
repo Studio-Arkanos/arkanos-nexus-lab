@@ -1,12 +1,15 @@
-# SECURITY — règles de sécurité et validation des entrées (NEXUS LAB 0.1.0)
+# SECURITY — règles de sécurité et validation des entrées (NEXUS LAB 0.8.0)
 
 ## 1. Sécurité par conception (contenu)
 
 NEXUS LAB est un outil pédagogique. Les règles suivantes s'appliquent à l'interface, aux données embarquées, aux moteurs, aux imports/exports et à tout futur assistant ou backend :
 
-- **Jamais** de recette, de quantité, de condition opératoire (température, pression, durée, concentration), d'étape de synthèse, de purification ou de concentration, d'instruction de manipulation ou d'élimination.
+- **Jamais** de recette, de quantité pratique, de condition opératoire (température, pression, durée, concentration), d'étape de synthèse, de purification ou de concentration, d'instruction de manipulation ou d'élimination.
 - **Jamais** de données sur des substances dangereuses ou réglementées au-delà de leur identité chimique publique ; aucune donnée de toxicité, de dosage ou d'administration ; aucun conseil médical.
-- Les futurs modules (réactions, laboratoire virtuel, BioLab) n'offriront que des **scénarios prédéfinis et abstraits** : pas d'expérimentation libre de composés sur des organismes, pas de procédure de modification génétique.
+- **Reaction Engine & Virtual Lab (Phase 3)** : garde-fou explicite dans `packages/reaction-engine/src/safety.ts` bloquant dès le parsing toute espèce explosive, toxique ou réglementée ainsi que toute requête opératoire (`synthèse`, `recette`, `protocole`, `purifier`, `concentrer`, …) ; distinction permanente entre équilibrage mathématique et faisabilité expérimentale ; avertissements explicites contre toute transposition réelle des valeurs simulées.
+- **BioLab (Phase 4)** : garde-fou explicite dans `packages/biolab-engine/src/safety.ts` bloquant avant exécution toute mention d'agent pathogène, toxine, modification génétique (`CRISPR`, clonage, plasmide, vecteur viral), culture cellulaire, posologie ou diagnostic clinique. Seuls des scénarios pédagogiques abstraits prédéfinis et des séquences `A/T/G/C` ≤ 90 nt sont autorisés ; aucun test libre de composé sur organisme n'existe.
+- **Materials Lab (Phase 4)** : refus strict d'extrapoler toute propriété mécanique, électrique ou thermique macroscopique à partir d'une seule maille cristalline ; les propriétés absentes ou sans objet sont conservées `null`.
+- **NEXUS AI (Phase 5)** : garde-fou unifié dans `packages/assistant-engine/src/safety.ts` bloquant dès la requête en langage naturel toute demande opératoire, substance dangereuse, pathogène, modification génétique, posologie, diagnostic médical ou contournement de sécurité ; connecteur IA distant facultatif strictement désactivé par défaut et à clé conservée uniquement en mémoire de session.
 - La bibliothèque moléculaire est une **liste fermée** de 30 composés courants (eau, gaz atmosphériques, hydrocarbures simples, biomolécules, médicaments grand public identifiés par leur seule fiche PubChem). Toute extension passe par une revue de la liste `LIBRARY` dans `scripts/fetch-molecules.mjs`.
 - Les textes d'interface rappellent ces limites (bandeau de sécurité dans Paramètres › À propos, notices « ne constitue pas une validation expérimentale »).
 
@@ -15,12 +18,12 @@ NEXUS LAB est un outil pédagogique. Les règles suivantes s'appliquent à l'int
 | Risque | Mesure |
 |---|---|
 | Injection de contenu via un projet importé (JSON) | validation stricte de structure, types, bornes et références (`validateProjectImport`) ; champs inconnus ignorés ; JSON jamais exécuté ; taille max 2 Mio ; bundle ≤ 200 projets |
-| XSS via notes/titres | rendu exclusivement en texte (React échappe), aucun `dangerouslySetInnerHTML` dans le code applicatif ; caractères de contrôle supprimés (`sanitizeText`) |
+| XSS via notes/titres ou rendu SVG | rendu exclusivement en texte (React échappe), aucun `dangerouslySetInnerHTML` dans le code applicatif (la prévisualisation SVG RDKit passe par `<img src="data:image/svg+xml;charset=utf-8,...">`) ; caractères de contrôle supprimés (`sanitizeText`) |
 | Dépassement de quota IndexedDB | détection `QuotaExceededError` → `Result.fail("QUOTA")` → message explicite, aucune perte silencieuse |
-| Dépendance tierce compromise | versions épinglées exactes dans `package.json`, `package-lock.json` versionné, aucun CDN à l'exécution (polices et scripts auto-hébergés) |
-| Fuite de données | pas de backend, pas de télémétrie, pas de cookies ; les seules requêtes réseau sortantes sont les liens PubChem ouverts volontairement (`rel="noopener noreferrer"`) |
+| Dépendance tierce compromise | versions épinglées exactes dans `package.json`, `pnpm-lock.yaml` versionné, aucun CDN à l'exécution (polices, scripts et `RDKit_minimal.wasm` auto-hébergés) |
+| Fuite de données | pas de suivi ni de cookies ; les seules requêtes réseau sortantes sont manuelles (liens PubChem, recherche PubChem optionnelle dans Molecule Studio avec timeout/quota, ou sync Arkanos ONE ID explicitement configurée et activée) |
 | Service worker obsolète ou cassé | `registerType: "prompt"` (mise à jour sur action utilisateur), `clientsClaim`/`skipWaiting` au moment choisi, bouton « Vider les caches » dans Paramètres |
-| Fichiers moléculaires malveillants (futur import) | `parseSdf` borne la lecture au premier enregistrement, rejette V3000 et toute incohérence ; `validateStructure` limite à 2 000 atomes |
+| Fichiers moléculaires malveillants (import SMILES / MOL / SDF) | taille max 2 Mio dans l'UI ; parseur synchrone L1 (`parseSdf`) borné à 2 000 atomes ; moteur RDKit.js L2 isolé en Web Worker avec capture d'erreurs, timeout et annulation `AbortSignal` |
 
 ## 3. Validation des entrées (état réel du code)
 
@@ -42,9 +45,9 @@ NEXUS LAB est un outil pédagogique. Les règles suivantes s'appliquent à l'int
 
 ## 5. Points d'attention connus
 
-- **3Dmol.js contient un appel `eval` direct** (code interne de la bibliothèque, chemin de rappel non utilisé par NEXUS LAB). Conséquence : une politique CSP stricte sans `'unsafe-eval'` pourrait empêcher le chargement du chunk 3D ; la vue 2D resterait disponible. Une CSP sera définie lors du premier déploiement et le comportement vérifié ; à défaut, 3Dmol pourra être remplacé ou patché.
-- Les en-têtes HTTP de sécurité (CSP, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) relèvent de l'hébergeur ; une configuration de référence sera fournie avec le guide de déploiement (phase 2).
-- Aucune signature des exports : un fichier de projet peut être modifié hors de l'application ; l'import le re-valide intégralement.
+- **3Dmol.js et WebAssembly (RDKit.js)** : `3Dmol.js` contient un appel `eval` sur un chemin de rappel interne inutilisé par NEXUS LAB ; de son côté, RDKit.js nécessite `'wasm-unsafe-eval'` et `worker-src 'self'` pour compiler `RDKit_minimal.wasm` dans un Web Worker. Ne pas activer `'unsafe-eval'` JavaScript en production. Voir le guide complet des en-têtes dans [`docs/DEPLOYMENT_CSP.md`](DEPLOYMENT_CSP.md).
+- Les en-têtes HTTP de sécurité (`Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) relèvent de l'hébergeur et sont documentés avec exemples Nginx / statique dans `docs/DEPLOYMENT_CSP.md`.
+- Aucune signature des exports : un fichier de projet ou une structure moléculaire importée est re-validée intégralement sans jamais être exécutée.
 
 ## 6. Signalement
 

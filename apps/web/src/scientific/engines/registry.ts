@@ -2,16 +2,38 @@
  * Registre des moteurs de calcul de l'application (cahier des charges §3.3, §5.4, §6.2).
  *
  * Règle : un moteur n'apparaît « disponible » que si `isAvailable()` renvoie `true`
- * à l'exécution. Les moteurs prévus (RDKit.js, mécanique moléculaire, équilibrage)
- * sont enregistrés via `plannedEngine()` : ils répondent toujours « non pris en charge »
- * avec des métadonnées complètes, et ne sont jamais présentés comme opérationnels.
+ * à l'exécution.
  */
-import { EngineRegistry, plannedEngine } from "@nexus-lab/simulation-contracts";
+import {
+  createMassEngine,
+  createRdkitEngine,
+  createStructureEngine,
+  MASS_ENGINE_ID,
+  RDKIT_ENGINE_ID,
+  STRUCTURE_ENGINE_ID,
+} from "@nexus-lab/molecular-engine";
+import { ASSISTANT_ENGINE_ID } from "@nexus-lab/assistant-engine";
+import { BIOLAB_ENGINE_ID } from "@nexus-lab/biolab-engine";
+import { CRYSTAL_LATTICE_SOLVER_ID } from "@nexus-lab/materials-engine";
+import { EQUATION_BALANCER_ID, VIRTUAL_LAB_ENGINE_ID } from "@nexus-lab/reaction-engine";
+import { EngineRegistry } from "@nexus-lab/simulation-contracts";
+import { assistantEngine } from "../assistantClient";
 import { elementRepository } from "../elementRepository";
-import { createMassEngine, MASS_ENGINE_ID } from "./massEngine";
-import { createStructureEngine, STRUCTURE_ENGINE_ID } from "./structureEngine";
+import { createAppBioLabEngine, createAppCrystalLatticeEngine } from "../phase4WorkerClient";
+import { rdkitRunner } from "../rdkitWorkerClient";
+import { createAppBalancerEngine, createAppVirtualLabEngine } from "../reactionWorkerClient";
 
-export { MASS_ENGINE_ID, STRUCTURE_ENGINE_ID };
+export {
+  ASSISTANT_ENGINE_ID,
+  BIOLAB_ENGINE_ID,
+  CRYSTAL_LATTICE_SOLVER_ID,
+  EQUATION_BALANCER_ID,
+  MASS_ENGINE_ID,
+  RDKIT_ENGINE_ID,
+  STRUCTURE_ENGINE_ID,
+  VIRTUAL_LAB_ENGINE_ID,
+  rdkitRunner,
+};
 
 const datasetLabel = `${elementRepository.dataset.datasetId} récupéré le ${elementRepository.dataset.retrievedAt.slice(0, 10)}`;
 
@@ -19,27 +41,38 @@ export const engineRegistry = new EngineRegistry()
   .register(createMassEngine(elementRepository.symbolMap(), datasetLabel))
   .register(createStructureEngine(elementRepository.symbolMap()))
   .register(
-    plannedEngine({
-      id: "rdkit-js",
-      version: "0.0.0",
-      name: "RDKit.js (chimio-informatique, WebAssembly)",
-      modelLevel: "L2",
-      capabilities: ["smiles-parse", "valence-check", "stereo-perception", "descriptors-2d", "depiction-svg"],
-      reason: "Prévu en phase 2 : non intégré dans cette version. Aucune approximation n'est fournie à la place.",
-    }),
-    "Phase 2 — intégration dans un Web Worker, derrière les adaptateurs MoleculeParser/MoleculeValidator.",
+    createRdkitEngine(rdkitRunner, elementRepository.symbolMap(), datasetLabel),
+    "Exécuté en Web Worker WASM (SMILES, MOL V2000/V3000, coordonnées 2D, valence, stéréochimie CIP, masse exacte). Entrée InChI non prise en charge.",
   )
   .register(
-    plannedEngine({
-      id: "equation-balancer",
-      version: "0.0.0",
-      name: "Équilibrage d'équations (algèbre linéaire entière)",
-      modelLevel: "L1",
-      capabilities: ["balance-equation"],
-      reason: "Prévu en phase 3 : non intégré dans cette version.",
-    }),
-    "Phase 3 — module Réactions.",
+    createAppBalancerEngine(elementRepository.symbolMap()),
+    "Équilibrage exact en arithmétique rationnelle BigInt (éléments + charge totale) isolé en Web Worker.",
+  )
+  .register(
+    createAppVirtualLabEngine(),
+    "5 expériences pédagogiques virtuelles déterministes (masse volumique, dilution, pH modèle, changement d'état, conservation de la masse).",
+  )
+  .register(
+    createAppCrystalLatticeEngine(),
+    "Modélisateur géométrique de mailles cristallines (CS, CC, CFC, Diamant, HC, Halite) avec génération 3D SDF et densité cristallographique théorique en Web Worker.",
+  )
+  .register(
+    createAppBioLabEngine(),
+    "4 modèles biologiques/biochimiques abstraits et strictement éducatifs (cinétique enzymatique, osmose, code génétique, bilan énergétique scolaire) en Web Worker.",
+  )
+  .register(
+    assistantEngine,
+    "Assistant pédagogique local-d'abord (glossaire multi-niveaux, citations embarquées, délégation aux moteurs déterministes L1 et garde-fou sécurité).",
   );
 
-/** Identifiants des moteurs réellement exécutables dans cette version (liste fermée, vérifiée par les tests). */
-export const OPERATIONAL_ENGINE_IDS = [MASS_ENGINE_ID, STRUCTURE_ENGINE_ID] as const;
+/** Identifiants des moteurs opérationnels dans cette version. */
+export const OPERATIONAL_ENGINE_IDS = [
+  MASS_ENGINE_ID,
+  STRUCTURE_ENGINE_ID,
+  RDKIT_ENGINE_ID,
+  EQUATION_BALANCER_ID,
+  VIRTUAL_LAB_ENGINE_ID,
+  CRYSTAL_LATTICE_SOLVER_ID,
+  BIOLAB_ENGINE_ID,
+  ASSISTANT_ENGINE_ID,
+] as const;

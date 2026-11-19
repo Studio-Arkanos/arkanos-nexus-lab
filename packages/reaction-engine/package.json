@@ -1,0 +1,28 @@
+{
+  "name": "@nexus-lab/reaction-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Moteur pédagogique de réactions chimiques (équilibrage matriciel exact BigInt) et laboratoire virtuel déterministe pour NEXUS LAB.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "dependencies": {
+    "@nexus-lab/chemistry": "workspace:*",
+    "@nexus-lab/domain": "workspace:*",
+    "@nexus-lab/simulation-contracts": "workspace:*"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@nexus-lab/test-fixtures": "workspace:*",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

@@ -1,0 +1,146 @@
+.bio-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.bio-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  background: var(--bg1);
+  color: var(--mut);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.bio-tab[aria-selected="true"] {
+  border-color: var(--cy);
+  color: var(--tx);
+  background: rgba(53, 224, 255, 0.08);
+}
+
+.bio-layout {
+  display: grid;
+  grid-template-columns: minmax(270px, 340px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 920px) {
+  .bio-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bio-scenario-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bio-scenario-btn {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: var(--r);
+  border: 1px solid var(--line2);
+  background: var(--bg1);
+  color: var(--tx);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bio-scenario-btn--active {
+  border-color: var(--cy);
+  background: rgba(53, 224, 255, 0.08);
+}
+
+.bio-cell-svg {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  border-radius: var(--r);
+  border: 1px solid var(--line2);
+  background: radial-gradient(circle at 50% 45%, #11213d 0%, #050912 100%);
+}
+
+.bio-org-chip {
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: var(--r);
+  border: 1px solid var(--line2);
+  background: var(--bg1);
+  color: var(--tx);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bio-org-chip--active {
+  border-color: var(--cy);
+  background: rgba(53, 224, 255, 0.1);
+}
+
+.bio-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+}
+
+.bio-metric {
+  border: 1px solid var(--line2);
+  border-radius: var(--r);
+  padding: 10px 12px;
+  background: var(--bg1);
+}
+
+.bio-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.bio-chart-box {
+  background: var(--bg0);
+  border: 1px solid var(--line2);
+  border-radius: var(--r);
+  padding: 12px;
+}
+
+.bio-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.bio-table th,
+.bio-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line2);
+  text-align: left;
+}
+
+.bio-table th {
+  color: var(--mut);
+  font-weight: 600;
+}
+
+.bio-disclosure {
+  border: 1px solid var(--line2);
+  border-radius: var(--r);
+  padding: 12px;
+  background: rgba(10, 18, 34, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
