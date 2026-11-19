@@ -116,11 +116,14 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Zone principale */}
       <div className="main-col">
         <header className="topbar">
+          <a href="/index.html" className="topbar__back" title={d.nav.backToSiteHint}>
+            {d.nav.backToSite}
+          </a>
           <div className="topbar__brand">
             <Logo size={24} />
             <span className="topbar__name">{d.app.name}</span>
           </div>
-          <div className="row" style={{ gap: 8 }}>
+          <div className="topbar__meta">
             <span className="mono mut small">v{APP_VERSION}</span>
             <span className={`conn ${online ? "conn--on" : "conn--off"}`} title={online ? d.status.online : d.status.offlineHint}>
               <Icon name={online ? "wifi" : "wifi-off"} size={15} />

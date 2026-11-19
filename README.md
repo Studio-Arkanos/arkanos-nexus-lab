@@ -4,7 +4,7 @@
 
 **NEXUS LAB** est le laboratoire scientifique numérique de l'écosystème Arkanos : une application web progressive (PWA), **mobile-first** et **local-first**, en français, pour explorer les éléments chimiques, examiner des molécules et conserver ses recherches dans des projets privés — avec ou sans connexion.
 
-Version actuelle : **0.8.2 — Phase 5 NEXUS AI : assistant scientifique pédagogique local-d'abord (correctifs 3D, intégration portail Arkanos & publication automatique)**. Voir [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md) et [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md).
+Version actuelle : **0.8.3 — Phase 5 NEXUS AI : assistant scientifique pédagogique local-d'abord (retour permanent vers le portail Arkanos, intégration `/nexus-lab/app/`, publication automatique)**. Voir [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md) et [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md).
 
 ## Ce qui fonctionne dans cette version
 
@@ -65,11 +65,11 @@ Le service worker (installation PWA, mode hors ligne) n'est actif qu'en **build 
 
 ```bash
 pnpm -r typecheck          # tsc --noEmit (strict) dans chaque paquet
-pnpm -r test               # vitest : paquets partagés (56) + application web (119)
+pnpm -r test               # vitest : paquets partagés (56) + application web (132)
 pnpm build
 ```
 
-État au 2026-11-19 (0.8.2) : `typecheck` sans erreur dans les 12 paquets ; **185 tests, 25 fichiers, tous passants** ; `build` réussi (Vite 8.3.8, `PWA v2.0.0`, 103 entrées précachées dont `phase4.worker`, `reaction.worker`, `rdkit.worker` et `RDKit_minimal.wasm`). Workflows CI et publication automatique dans [.github/workflows/ci.yml](.github/workflows/ci.yml) et [.github/workflows/nexus-publish.yml](.github/workflows/nexus-publish.yml), guide de déploiement et CSP dans [docs/DEPLOYMENT_CSP.md](docs/DEPLOYMENT_CSP.md).
+État au 2026-11-19 (0.8.3) : `typecheck` sans erreur dans les 12 paquets ; **188 tests, 26 fichiers, tous passants** ; `build` réussi (Vite 8.3.8, `PWA v2.0.0`, 103 entrées précachées dont `phase4.worker`, `reaction.worker`, `rdkit.worker` et `RDKit_minimal.wasm`). Workflows CI et publication automatique dans [.github/workflows/ci.yml](.github/workflows/ci.yml) et [.github/workflows/nexus-publish.yml](.github/workflows/nexus-publish.yml), guide de déploiement et CSP dans [docs/DEPLOYMENT_CSP.md](docs/DEPLOYMENT_CSP.md).
 
 ## 5. Données scientifiques
 

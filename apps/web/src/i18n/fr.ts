@@ -24,6 +24,8 @@ export const fr = {
     expand: "Déplier le menu",
     mainNav: "Navigation principale",
     skip: "Aller au contenu",
+    backToSite: "← Site Arkanos",
+    backToSiteHint: "Revenir vers le portail Arkanos",
   },
   status: {
     online: "En ligne",
