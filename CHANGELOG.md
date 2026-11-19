@@ -6,6 +6,22 @@ Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont 
 
 _Rien pour l'instant._
 
+## [0.8.3] — 2026-11-19 — Lien permanent « ← Site Arkanos » dans la barre haute
+
+### Ajouté
+- **`apps/web/src/app/AppShell.tsx`**, **`apps/web/src/app/shell.css`**, **`apps/web/src/i18n/fr.ts`** : ajout dans la barre haute permanente (`.topbar`, visible sur desktop et mobile) d'un lien HTML classique **`← Site Arkanos`** (`<a href="/index.html" class="topbar__back">`, sans routage React ni `target="_blank"`) permettant de quitter `/nexus-lab/app/` vers la racine du portail Arkanos en remplaçant durablement le bouton flottant intérimaire du site.
+- **`apps/web/src/app/AppShell.test.tsx`** : 3 tests vérifiant la présence d'un unique lien `← Site Arkanos` vers `/index.html`, la conservation du chemin absolu même sous `basename="/nexus-lab/app"`, et l'affichage de la version et du statut réseau dans `.topbar`.
+
+### Modifié
+- **Versions** : racine (`nexus-lab`) et `@nexus-lab/web` → `0.8.3`.
+
+### Vérifié dans cet environnement
+- `pnpm install --frozen-lockfile` : OK
+- `pnpm -r typecheck` : **12/12** paquets sans erreur.
+- `pnpm -r test` : **188/188** tests passants dans 26 fichiers (`56` dans les paquets partagés + `132` dans `apps/web`, dont 3 dans `AppShell.test.tsx`).
+- `VITE_BASE=/nexus-lab/app/ pnpm --filter @nexus-lab/web... build` : succès (Vite 8.3.8, `PWA v2.0.0`, `103` entrées précachées / `9 625,90 KiB`, Service Worker scopé à `/nexus-lab/app/`).
+- `pnpm --filter @nexus-lab/web... build` (base `/`) : succès (`103` entrées précachées / `9 625,36 KiB`).
+
 ## [0.8.2] — 2026-11-19 — Intégration portail Arkanos, publication automatique et correctifs 3D
 
 ### Ajouté

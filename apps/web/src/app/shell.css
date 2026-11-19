@@ -31,24 +31,60 @@
   top: 0;
   z-index: 50;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
   padding: 10px 16px;
   background: rgba(4, 6, 13, 0.85);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line2);
 }
+.topbar__back {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--pan2);
+  color: var(--cy);
+  font-family: var(--fb);
+  font-size: 0.92em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  white-space: nowrap;
+  flex: none;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
+}
+.topbar__back:hover {
+  background: var(--pan-hover);
+  border-color: var(--cy);
+  color: var(--tx-strong);
+  text-decoration: none;
+}
+.topbar__back:active {
+  transform: translateY(1px);
+}
 .topbar__brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  min-width: 0;
 }
 .topbar__name {
   font-family: var(--ft);
   font-weight: 700;
-  letter-spacing: 0.18em;
-  font-size: 14px;
+  letter-spacing: 0.16em;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.topbar__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex: none;
 }
 .conn {
   display: inline-flex;
