@@ -1,0 +1,90 @@
+# Publication automatique Nexus Lab -> site Arkanos.
+# Declenche a chaque tag de version (vX.Y.Z) : verifie (typecheck + tests),
+# construit l'application pour le sous-chemin /nexus-lab/app/, puis pousse
+# le resultat dans le depot Arkanos-sites (dossier nexus-lab/app/ + etat
+# publie assets/data/nexus-lab.json). Cloudflare redéploie le site ensuite.
+#
+# Secret requis (deja cree par le fondateur) :
+#   ARKANOS_SITES_DISPATCH_TOKEN - PAT fine-grained, depot Arkanos-sites,
+#   Contents Read and write. Aucun autre secret : l'URL et la cle
+#   publishable Supabase sont publiques par conception.
+name: Nexus Lab — publication vers le site Arkanos
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexus-lab-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer Nexus Lab (tag)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Installer pnpm + Node
+        uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Installer (lockfile gele)
+        run: pnpm install --frozen-lockfile
+
+      - name: Verifications completes
+        run: |
+          pnpm -r typecheck
+          pnpm -r test
+
+      - name: Construire pour le portail (/nexus-lab/app/)
+        env:
+          VITE_BASE: /nexus-lab/app/
+          VITE_SUPABASE_URL: "https://pjphcxjjgdtefnkodgdx.supabase.co"
+          VITE_SUPABASE_ANON_KEY: "sb_publishable_vbmcLnbtj354kWs8nKFKCw_n-D7pHaK"
+        run: pnpm --filter @nexus-lab/web... build
+
+      - name: Recuperer le site Arkanos
+        uses: actions/checkout@v4
+        with:
+          repository: Studio-Arkanos/Arkanos-sites
+          ref: main
+          token: ${{ secrets.ARKANOS_SITES_DISPATCH_TOKEN }}
+          path: arkanos-sites
+
+      - name: Publier l'application + l'etat dans le site
+        env:
+          TAG: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          VERSION="${TAG#v}"
+          # 1) Application compilee : remplacement complet du dossier.
+          mkdir -p arkanos-sites/nexus-lab/app
+          find arkanos-sites/nexus-lab/app -mindepth 1 -delete
+          cp -a apps/web/dist/. arkanos-sites/nexus-lab/app/
+          # 2) Etat publie (lu par la page nexus-lab.html du site).
+          jq -n --arg version "$VERSION" --arg tag "$TAG" \
+                --arg commit "${SHA:0:7}" --arg date "$(date -u +%F)" \
+            '{name:"NEXUS LAB", version:$version, tag:$tag, commit:$commit,
+              published_at:$date, app_url:"/nexus-lab/app/",
+              summary:"Version publiee automatiquement depuis le laboratoire Nexus Lab."}' \
+            > arkanos-sites/assets/data/nexus-lab.json
+          # 3) Commit + push si quelque chose a change.
+          cd arkanos-sites
+          if git diff --quiet && [ -z "$(git status --porcelain)" ]; then
+            echo "Aucun changement a publier."; exit 0
+          fi
+          git config user.name "Nexus Lab Publisher"
+          git config user.email "nexus-lab@arkanos.local"
+          git add nexus-lab/app assets/data/nexus-lab.json
+          git commit -m "Nexus Lab $TAG : application integree mise a jour (automatique)"
+          git push origin main
