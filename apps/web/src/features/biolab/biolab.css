@@ -10,9 +10,9 @@
   align-items: center;
   gap: 8px;
   padding: 10px 16px;
-  border-radius: var(--r);
+  border-radius: var(--radius-sm);
   border: 1px solid var(--line);
-  background: var(--bg1);
+  background: var(--bg2);
   color: var(--mut);
   font-weight: 600;
   cursor: pointer;
@@ -47,9 +47,9 @@
 .bio-scenario-btn {
   text-align: left;
   padding: 10px 12px;
-  border-radius: var(--r);
+  border-radius: var(--radius-sm);
   border: 1px solid var(--line2);
-  background: var(--bg1);
+  background: var(--bg2);
   color: var(--tx);
   cursor: pointer;
   display: flex;
@@ -68,7 +68,7 @@
   height: auto;
   display: block;
   margin: 0 auto;
-  border-radius: var(--r);
+  border-radius: var(--radius-sm);
   border: 1px solid var(--line2);
   background: radial-gradient(circle at 50% 45%, #11213d 0%, #050912 100%);
 }
@@ -76,9 +76,9 @@
 .bio-org-chip {
   text-align: left;
   padding: 8px 10px;
-  border-radius: var(--r);
+  border-radius: var(--radius-sm);
   border: 1px solid var(--line2);
-  background: var(--bg1);
+  background: var(--bg2);
   color: var(--tx);
   cursor: pointer;
   display: flex;
@@ -99,9 +99,9 @@
 
 .bio-metric {
   border: 1px solid var(--line2);
-  border-radius: var(--r);
+  border-radius: var(--radius-sm);
   padding: 10px 12px;
-  background: var(--bg1);
+  background: var(--bg2);
 }
 
 .bio-controls {
@@ -111,9 +111,9 @@
 }
 
 .bio-chart-box {
-  background: var(--bg0);
+  background: var(--bg);
   border: 1px solid var(--line2);
-  border-radius: var(--r);
+  border-radius: var(--radius-sm);
   padding: 12px;
 }
 
@@ -137,7 +137,7 @@
 
 .bio-disclosure {
   border: 1px solid var(--line2);
-  border-radius: var(--r);
+  border-radius: var(--radius-sm);
   padding: 12px;
   background: rgba(10, 18, 34, 0.65);
   display: flex;

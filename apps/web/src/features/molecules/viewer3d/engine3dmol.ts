@@ -3,18 +3,19 @@
  *
  * Toute la connaissance de l'API 3Dmol est confinée ici : le composant React ne manipule
  * qu'un `MoleculeEngine` typé. Choix notables (ADR 0007) :
- * - une seule instance de visualiseur (et donc un seul contexte WebGL) par montage, réutilisée
- *   quand la structure change ; `dispose()` libère explicitement le contexte WebGL
- *   (`WEBGL_lose_context`) pour éviter l'épuisement des contextes au fil de la navigation ;
- * - chargement différé de la bibliothèque (~540 Ko) avec nouvelles tentatives ;
- * - cadrage corrigé pour les petites molécules (3Dmol impose une distance minimale de 5 Å
- *   qui rend l'eau ou H₂ minuscules) ;
+ * - contexte WebGL dédié (`rows: 1, cols: 1, row: 0, col: 0`) pour contourner le singleton
+ *   `OffscreenCanvas` de 3Dmol.js (alpha transparent fiable, antialias indépendant par vue,
+ *   export PNG direct et libération WebGL propre via `WEBGL_lose_context`) ;
+ * - correctifs GLSL / projection / FBO appliqués via `patch3dmol.ts` dès le chargement ;
+ * - attente brève du premier layout non nul pour éviter un contexte WebGL initialisé à 0×0 ;
+ * - cadrage adaptatif basé sur le rayon effectif des atomes rendus et le ratio d'aspect ;
  * - couleurs d'éléments partagées avec la vue 2D ; fond transparent (dégradé géré en CSS).
  */
 import type { AtomSpec, GLViewer } from "3dmol";
 import { elementColorMap } from "@/scientific/elementColors";
-import { extentOf, framing, type Vec3 } from "@/scientific/geometry3d";
+import { extentOf, FRAMING_PADDING_A, type Vec3 } from "@/scientific/geometry3d";
 import { parseSdf } from "@/scientific/sdf";
+import { cleanupRendererResources, patch3DmolLibrary, type RendererLike } from "./patch3dmol";
 
 export type MolStyle = "stick" | "sphere" | "line";
 export type Projection = "perspective" | "orthographic";
@@ -29,6 +30,8 @@ export interface EngineOptions {
   antialias: boolean;
   /** Occlusion ambiante + contour (coûteux sur matériel modeste : désactivé en profil Essentiel). */
   effects: boolean;
+  /** Désactive les micro-animations de transition (style, rotation, zoom, recentrage). */
+  reduceMotion?: boolean;
   onHover?: (atom: EngineAtom | null) => void;
   onClick?: (atom: EngineAtom) => void;
   onContextLost?: () => void;
@@ -77,6 +80,7 @@ export type EngineFailure = { kind: "webgl"; detail: string } | { kind: "load"; 
 type ThreeDMol = typeof import("3dmol");
 
 const LOAD_ATTEMPTS = 3;
+const MIN_VIEW_HALF_HEIGHT_A = 1.6;
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 let libraryPromise: Promise<ThreeDMol> | null = null;
@@ -93,7 +97,9 @@ export function load3Dmol(): Promise<ThreeDMol> {
       for (let attempt = 0; attempt < LOAD_ATTEMPTS; attempt++) {
         try {
           const mod = (await import("3dmol")) as ThreeDMol & { default?: ThreeDMol };
-          return mod.default ?? mod;
+          const lib = mod.default ?? mod;
+          patch3DmolLibrary(lib);
+          return lib;
         } catch (e) {
           lastError = e;
           await sleep(300 * 2 ** attempt);
@@ -125,6 +131,23 @@ export function classifyError(e: unknown): EngineFailure {
   if (/webgl/i.test(detail)) return { kind: "webgl", detail };
   if (/import|fetch|load|module|chunk|network/i.test(detail)) return { kind: "load", detail };
   return { kind: "runtime", detail };
+}
+
+/**
+ * Calcule le facteur de zoom à appliquer après `GLViewer.zoomTo()` pour que la structure et le
+ * rayon des atomes rendus tiennent dans la vue (en hauteur ET en largeur sur écran portrait).
+ */
+export function computeFitZoomFactor(params: {
+  extentRadius: number;
+  maxAtomRadius: number;
+  aspect: number;
+  baseHalfHeight: number;
+}): number {
+  const base = Number.isFinite(params.baseHalfHeight) && params.baseHalfHeight > 0 ? params.baseHalfHeight : 1;
+  const target = Math.max(MIN_VIEW_HALF_HEIGHT_A, params.extentRadius + Math.max(0, params.maxAtomRadius) + FRAMING_PADDING_A);
+  const aspectScale = Math.min(1, Math.max(0.35, Number.isFinite(params.aspect) && params.aspect > 0 ? params.aspect : 1));
+  const raw = base / (target / aspectScale);
+  return Number(Math.min(4, Math.max(0.2, raw)).toFixed(3));
 }
 
 const SELECTION_COLOR = "#35e0ff";
@@ -160,40 +183,99 @@ function readView(viewer: GLViewer): { pos: Quat; quat: Quat } | null {
 
 const easeOutCubic = (t: number): number => 1 - Math.pow(1 - t, 3);
 
+/** Attend au plus deux trames d'animation (ou 80 ms) que l'hôte dispose d'une taille non nulle. */
+async function waitForLayout(host: HTMLElement): Promise<void> {
+  if (host.clientWidth > 0 && host.clientHeight > 0) return;
+  await new Promise<void>((resolve) => {
+    let done = false;
+    let timer = 0;
+    let raf = 0;
+    let ro: ResizeObserver | null = null;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      ro?.disconnect();
+      if (raf) cancelAnimationFrame(raf);
+      if (timer) window.clearTimeout(timer);
+      resolve();
+    };
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(() => {
+        if (host.clientWidth > 0 && host.clientHeight > 0) finish();
+      });
+      ro.observe(host);
+    }
+    if (typeof requestAnimationFrame === "function") {
+      raf = requestAnimationFrame(() => {
+        raf = requestAnimationFrame(finish);
+      });
+    }
+    timer = window.setTimeout(finish, 80);
+  });
+}
+
 export async function createEngine(host: HTMLElement, options: EngineOptions): Promise<MoleculeEngine> {
   const $3Dmol = await load3Dmol();
+  await waitForLayout(host);
+
+  // `rows/cols/row/col` force un contexte WebGL direct sur le canvas du conteneur (évite le
+  // singleton OffscreenCanvas + bitmaprenderer qui corrompt l'alpha sous Safari/Firefox).
   const viewer: GLViewer = $3Dmol.createViewer(host, {
     backgroundColor: "#0a101f",
     backgroundAlpha: 0,
     antialias: options.antialias,
     disableFog: true,
     hoverDuration: 60,
-  });
-  if (options.effects) {
-    viewer.setViewStyle({ style: "outline ambientOcclusion", color: "#04060d", width: 0.06, strength: 0.75, radius: 4 } as never);
+    rows: 1,
+    cols: 1,
+    row: 0,
+    col: 0,
+    upscale: false,
+  } as never);
+
+  const getRenderer = (): RendererLike | undefined => (viewer as unknown as { renderer?: RendererLike }).renderer;
+  const isWebGL1 = (): boolean => Boolean(getRenderer()?.isWebGL1?.());
+
+  if (host.clientWidth > 0 && host.clientHeight > 0 && getRenderer()?.isLost?.()) {
+    throw new Error("Contexte WebGL indisponible");
   }
 
-  const canvas = viewer.getCanvas();
-  const onLost = () => options.onContextLost?.();
-  canvas.addEventListener("webglcontextlost", onLost);
+  let boundCanvas: HTMLCanvasElement | null = null;
+  const onLost = (ev: Event) => {
+    ev.preventDefault();
+    options.onContextLost?.();
+  };
+  const syncCanvasBinding = () => {
+    let next: HTMLCanvasElement | null = null;
+    try {
+      next = viewer.getCanvas() ?? null;
+    } catch {
+      next = null;
+    }
+    if (next === boundCanvas) return;
+    boundCanvas?.removeEventListener("webglcontextlost", onLost);
+    boundCanvas = next;
+    boundCanvas?.addEventListener("webglcontextlost", onLost);
+  };
+  syncCanvasBinding();
 
   // 3Dmol.js installe un ResizeObserver et un IntersectionObserver qui redessinent chacun la scène dès
-  // la création (deux rendus inutiles, coûteux avec les effets). On les remplace par un seul observateur
-  // qui ne redessine que si la taille de l'hôte a réellement changé.
-  const internals = viewer as unknown as { divwatcher?: ResizeObserver; intwatcher?: IntersectionObserver };
+  // la création. On les remplace par un seul observateur qui ajuste le rendu et le cadrage si besoin.
+  const internals = viewer as unknown as {
+    divwatcher?: ResizeObserver;
+    intwatcher?: IntersectionObserver;
+    WIDTH?: number;
+    HEIGHT?: number;
+    ASPECT?: number;
+    fov?: number;
+    CAMERA_Z?: number;
+    animationTimers?: Set<number>;
+    pauseAnimate?: () => void;
+    _handleLostContext?: () => void;
+    resize?: () => GLViewer;
+  };
   internals.divwatcher?.disconnect();
   internals.intwatcher?.disconnect();
-  let lastSize = { w: host.clientWidth, h: host.clientHeight };
-  const resizeIfNeeded = () => {
-    if (disposed) return;
-    const w = host.clientWidth;
-    const h = host.clientHeight;
-    if (w === lastSize.w && h === lastSize.h) return;
-    lastSize = { w, h };
-    if (w > 0 && h > 0) viewer.resize();
-  };
-  const sizeWatcher = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => resizeIfNeeded()) : null;
-  sizeWatcher?.observe(host);
 
   let style: MolStyle = "stick";
   let labels = false;
@@ -203,22 +285,59 @@ export async function createEngine(host: HTMLElement, options: EngineOptions): P
   let symbols: string[] = [];
   let extent: ReturnType<typeof extentOf> = null;
   let zoomFactor = 1;
+  let baseHalfHeight = 1;
   let homeView: { pos: Quat; quat: Quat } | null = null;
   /** Vue après cadrage 3Dmol + inclinaison, avant le facteur de zoom (sert à recalculer la vue maison par style). */
   let homeBase: { pos: Quat; quat: Quat } | null = null;
-  const CAMERA_Z = (viewer as unknown as { CAMERA_Z?: number }).CAMERA_Z ?? 150;
-  /** Reproduit `GLViewer.zoom(factor, 0)` sans rendu (pas de limites de zoom configurées). */
-  const zoomedZ = (z: number, factor: number): number => Math.min(CAMERA_Z - 1, CAMERA_Z - (CAMERA_Z - z) / factor);
+  const CAMERA_Z = internals.CAMERA_Z ?? 150;
+  const animMs = (ms: number): number => (options.reduceMotion ? 0 : ms);
+
+  const syncViewEffects = () => {
+    if (!options.effects) return;
+    const webgl1 = isWebGL1();
+    if (style === "line") {
+      viewer.setViewStyle(webgl1 ? { style: "none" } : ({ style: "ambientOcclusion", strength: 0.65, radius: 1.8 } as never));
+    } else {
+      viewer.setViewStyle({
+        style: webgl1 ? "outline" : "outline ambientOcclusion",
+        color: "#04060d",
+        width: 0.04,
+        pushback: 0.35,
+        maxpixels: 2,
+        strength: 0.65,
+        radius: 1.8,
+      } as never);
+    }
+    if (!webgl1) {
+      const r = getRenderer() as (RendererLike & { _AOradius?: number }) | undefined;
+      if (r) r._AOradius = 1.8;
+    }
+  };
+  syncViewEffects();
+
+  /** Reproduit `GLViewer.zoom(factor, 0)` sans rendu. */
+  const zoomedZ = (z: number, factor: number): number => Math.min(CAMERA_Z - 1, CAMERA_Z - (CAMERA_Z - z) / Math.max(0.05, factor));
   const homeFromBase = (): { pos: Quat; quat: Quat } | null =>
     homeBase ? { pos: [homeBase.pos[0], homeBase.pos[1], homeBase.pos[2], zoomedZ(homeBase.pos[3], zoomFactor)], quat: homeBase.quat } : null;
+
   let viewAnimation = 0;
   let initialTilt: { x: number; y: number } | undefined;
   let spinning = false;
   let currentProjection: Projection = "perspective";
   let disposed = false;
 
+  const getAspect = (): number => {
+    const w = host.clientWidth || internals.WIDTH || 1;
+    const h = host.clientHeight || internals.HEIGHT || 1;
+    const raw = w / Math.max(1, h);
+    return Number.isFinite(raw) && raw > 0 ? raw : 1;
+  };
+
+  let lastSize = { w: internals.WIDTH ?? host.clientWidth, h: internals.HEIGHT ?? host.clientHeight };
+  let lastAspect = getAspect();
+
   const toEngineAtom = (a: AtomSpec): EngineAtom => ({
-    index: (a.serial ?? a.index ?? 0) + 1,
+    index: (a.index ?? a.serial ?? 0) + 1,
     symbol: a.elem ?? "?",
     x: a.x ?? 0,
     y: a.y ?? 0,
@@ -237,7 +356,15 @@ export async function createEngine(host: HTMLElement, options: EngineOptions): P
     }
     return style === "line" ? Math.max(r, 0.07) : r;
   };
-  const computeZoomFactor = () => framing(extent, maxAtomRadius()).zoomFactor;
+  const computeZoomFactor = () =>
+    extent
+      ? computeFitZoomFactor({
+          extentRadius: extent.radius,
+          maxAtomRadius: maxAtomRadius(),
+          aspect: getAspect(),
+          baseHalfHeight,
+        })
+      : 1;
 
   const applyStyle = () => {
     if (disposed) return;
@@ -313,7 +440,7 @@ export async function createEngine(host: HTMLElement, options: EngineOptions): P
 
   /**
    * Calcule et applique la vue « maison » : rotation identité, cadrage 3Dmol sur la structure,
-   * inclinaison initiale, puis facteur de zoom (rayons rendus + aération).
+   * inclinaison initiale, puis facteur de zoom (rayons rendus + ratio d'aspect + aération).
    */
   const computeHome = () => {
     if (disposed) return;
@@ -323,9 +450,47 @@ export async function createEngine(host: HTMLElement, options: EngineOptions): P
     if (initialTilt?.x) viewer.rotate(initialTilt.x, "x", 0);
     if (initialTilt?.y) viewer.rotate(initialTilt.y, "y", 0);
     homeBase = readView(viewer);
+    const fovRad = ((internals.fov ?? 20) * Math.PI) / 180;
+    baseHalfHeight = homeBase ? Math.max(0.5, (CAMERA_Z - homeBase.pos[3]) * Math.tan(fovRad * 0.5)) : 1;
+    zoomFactor = computeZoomFactor();
     homeView = homeFromBase();
     if (homeView) viewer.setView([...homeView.pos, ...homeView.quat] as ViewArray);
   };
+
+  const resizeIfNeeded = () => {
+    if (disposed) return;
+    const w = host.clientWidth;
+    const h = host.clientHeight;
+    const wasLost = Boolean(getRenderer()?.isLost?.());
+    const wasZero = lastSize.w <= 0 || lastSize.h <= 0;
+    if (w <= 0 || h <= 0) {
+      lastSize = { w, h };
+      return;
+    }
+    if (w === lastSize.w && h === lastSize.h && !wasLost) return;
+    lastSize = { w, h };
+    const nextAspect = getAspect();
+    const crossedPortrait = (lastAspect < 1) !== (nextAspect < 1) || Math.abs(nextAspect - lastAspect) > 0.15;
+    lastAspect = nextAspect;
+
+    viewer.resize();
+    syncCanvasBinding();
+    if (wasZero || wasLost || crossedPortrait) {
+      if (homeBase) {
+        zoomFactor = computeZoomFactor();
+        homeView = homeFromBase();
+        if (wasZero && homeView) viewer.setView([...homeView.pos, ...homeView.quat] as ViewArray);
+      }
+      if (wasLost) {
+        syncViewEffects();
+        applyStyle();
+        return;
+      }
+    }
+    viewer.render();
+  };
+  const sizeWatcher = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => resizeIfNeeded()) : null;
+  sizeWatcher?.observe(host);
 
   const engine: MoleculeEngine = {
     setStructure(sdf, structureOptions) {
@@ -344,7 +509,7 @@ export async function createEngine(host: HTMLElement, options: EngineOptions): P
       scheme = { prop: "elem", map: elementColorMap(symbols) };
       if (structureOptions?.style) style = structureOptions.style;
       if (structureOptions?.labels !== undefined) labels = structureOptions.labels;
-      zoomFactor = computeZoomFactor();
+      syncViewEffects();
       const model = viewer.addModel(sdf, "sdf", { keepH: true });
       if (hoverable) {
         viewer.setHoverable(
@@ -367,11 +532,12 @@ export async function createEngine(host: HTMLElement, options: EngineOptions): P
       if (next === style) return;
       style = next;
       const previous = zoomFactor;
+      syncViewEffects();
       zoomFactor = computeZoomFactor();
       homeView = homeFromBase();
       applyStyle();
       // Le cadrage dépend des rayons rendus : ajustement du zoom en douceur, sans toucher à l'orientation.
-      if (!disposed && zoomFactor !== previous) viewer.zoom(zoomFactor / previous, 160);
+      if (!disposed && zoomFactor !== previous) viewer.zoom(zoomFactor / previous, animMs(160));
     },
     setLabels(on) {
       if (on === labels) return;
@@ -392,8 +558,13 @@ export async function createEngine(host: HTMLElement, options: EngineOptions): P
     setSpin(on) {
       if (disposed || on === spinning) return;
       spinning = on;
-      if (on) viewer.spin("y", 0.45, true);
-      else viewer.spin(false);
+      if (on) {
+        // Safari < 17.4 ne fournit pas `Element.checkVisibility()` ; n'activer ce filtre que s'il existe.
+        const onlyWhenVisible = typeof host.checkVisibility === "function";
+        viewer.spin("y", 0.45, onlyWhenVisible);
+      } else {
+        viewer.spin(false);
+      }
     },
     setProjection(projection) {
       if (disposed || projection === currentProjection) return;
@@ -410,7 +581,7 @@ export async function createEngine(host: HTMLElement, options: EngineOptions): P
       }
       const target = homeView;
       const from = readView(viewer);
-      if (!animate || !from) {
+      if (!animate || options.reduceMotion || !from) {
         viewer.setView([...target.pos, ...target.quat] as ViewArray);
         return;
       }
@@ -428,27 +599,38 @@ export async function createEngine(host: HTMLElement, options: EngineOptions): P
     },
     rotate(degrees, axis) {
       if (disposed) return;
-      viewer.rotate(degrees, axis, 120);
+      viewer.rotate(degrees, axis, animMs(120));
     },
     zoom(factor) {
       if (disposed) return;
-      viewer.zoom(factor, 120);
+      viewer.zoom(factor, animMs(120));
     },
     translate(dx, dy) {
       if (disposed) return;
-      viewer.translate(dx, dy, 120);
+      viewer.translate(dx, dy, animMs(120));
     },
     resize() {
       resizeIfNeeded();
     },
     pngDataUrl() {
-      return viewer.pngURI();
+      if (disposed || getRenderer()?.isLost?.()) return "";
+      syncCanvasBinding();
+      if (!boundCanvas || boundCanvas.width <= 0 || boundCanvas.height <= 0) return "";
+      viewer.render();
+      return boundCanvas.toDataURL("image/png");
     },
     dispose() {
       if (disposed) return;
       disposed = true;
       cancelAnimationFrame(viewAnimation);
+      sizeWatcher?.disconnect();
+      // Empêche `_handleLostContext` ou un resize tardif de ressusciter un contexte WebGL démonté.
+      internals.resize = () => viewer;
+      internals._handleLostContext = () => undefined;
       try {
+        internals.pauseAnimate?.();
+        internals.animationTimers?.forEach((id) => window.clearInterval(id));
+        internals.animationTimers?.clear();
         viewer.spin(false);
         viewer.removeAllLabels();
         viewer.removeAllShapes();
@@ -456,15 +638,21 @@ export async function createEngine(host: HTMLElement, options: EngineOptions): P
       } catch {
         /* le visualiseur peut déjà être dans un état invalide (contexte perdu) */
       }
-      canvas.removeEventListener("webglcontextlost", onLost);
-      sizeWatcher?.disconnect();
+      const c = boundCanvas;
+      boundCanvas = null;
+      if (c) {
+        c.removeEventListener("webglcontextlost", onLost);
+        (c as unknown as { _3dmol_viewer?: unknown })._3dmol_viewer = undefined;
+      }
+      const renderer = getRenderer();
+      cleanupRendererResources(renderer);
       try {
-        const gl = (canvas.getContext("webgl2") ?? canvas.getContext("webgl")) as WebGLRenderingContext | null;
+        const gl = (renderer?._gl ?? c?.getContext("webgl2") ?? c?.getContext("webgl")) as WebGLRenderingContext | null | undefined;
         gl?.getExtension("WEBGL_lose_context")?.loseContext();
       } catch {
         /* ignore */
       }
-      canvas.remove();
+      c?.remove();
     },
   };
   return engine;

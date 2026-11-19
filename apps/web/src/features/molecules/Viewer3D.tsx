@@ -23,6 +23,8 @@ export interface Viewer3DProps {
   origin: Structure3dOrigin;
   /** Rayons (Å) imposés par élément pour le style « espace rempli » (cristaux ioniques). */
   fixedRadii?: Record<string, number>;
+  /** Orientation initiale personnalisée (degrés x, y) ; remplace le réglage par défaut de l'origine. */
+  initialTilt?: { x: number; y: number };
   /** Libellé personnalisé facultatif pour le badge d'origine (ex. modèle éducatif B-ADN). */
   originBadgeText?: string;
   originTitleText?: string;
@@ -50,7 +52,7 @@ const INITIAL_TILT: Record<Structure3dOrigin, { x: number; y: number } | undefin
   "nexus-unit-cell-from-measured-lattice": { x: 22, y: -34 },
 };
 
-export function Viewer3D({ sdf, moleculeId, moleculeName, origin, fixedRadii, originBadgeText, originTitleText, fallback }: Viewer3DProps) {
+export function Viewer3D({ sdf, moleculeId, moleculeName, origin, fixedRadii, initialTilt, originBadgeText, originTitleText, fallback }: Viewer3DProps) {
   const d = useDict();
   const t = d.molecules.viewer3d;
   const toast = useToast();
@@ -94,6 +96,7 @@ export function Viewer3D({ sdf, moleculeId, moleculeName, origin, fixedRadii, or
     createEngine(host, {
       antialias,
       effects,
+      reduceMotion,
       onHover: (atom) => setHovered(atom),
       onClick: (atom) => {
         setPicks((prev) => {
@@ -132,9 +135,9 @@ export function Viewer3D({ sdf, moleculeId, moleculeName, origin, fixedRadii, or
     const engine = engineRef.current;
     if (!engine || status.kind !== "ready") return;
     try {
-      engine.setStructure(sdf, { fixedRadii, initialTilt: INITIAL_TILT[origin], style, labels });
+      engine.setStructure(sdf, { fixedRadii, initialTilt: initialTilt ?? INITIAL_TILT[origin], style, labels });
       engine.setProjection(projection);
-      engine.setSpin(spin);
+      engine.setSpin(spin && !reduceMotion);
       setPicks([]);
       setHovered(null);
     } catch (e) {
@@ -143,7 +146,7 @@ export function Viewer3D({ sdf, moleculeId, moleculeName, origin, fixedRadii, or
     }
     // Les réglages d'affichage sont réappliqués par leurs propres effets.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sdf, fixedRadii, origin, engineTick]);
+  }, [sdf, fixedRadii, initialTilt, origin, engineTick]);
 
   useEffect(() => {
     engineRef.current?.setStyle(style);
@@ -174,7 +177,8 @@ export function Viewer3D({ sdf, moleculeId, moleculeName, origin, fixedRadii, or
     const onChange = () => {
       const active = Boolean(document.fullscreenElement && shellRef.current && document.fullscreenElement === shellRef.current);
       setFullscreen(active);
-      window.setTimeout(() => engineRef.current?.resize(), 50);
+      requestAnimationFrame(() => engineRef.current?.resize());
+      window.setTimeout(() => engineRef.current?.resize(), 60);
     };
     document.addEventListener("fullscreenchange", onChange);
     return () => document.removeEventListener("fullscreenchange", onChange);
@@ -194,7 +198,8 @@ export function Viewer3D({ sdf, moleculeId, moleculeName, origin, fixedRadii, or
     }
     // Repli sans API Fullscreen (ex. iOS) : panneau fixe plein cadre.
     setFullscreen((f) => {
-      window.setTimeout(() => engineRef.current?.resize(), 50);
+      requestAnimationFrame(() => engineRef.current?.resize());
+      window.setTimeout(() => engineRef.current?.resize(), 60);
       return !f;
     });
   }, []);
@@ -214,13 +219,26 @@ export function Viewer3D({ sdf, moleculeId, moleculeName, origin, fixedRadii, or
     const host = hostRef.current;
     if (!engine || !host) return;
     try {
+      const dataUrl = engine.pngDataUrl();
+      if (!dataUrl) {
+        toast.push(d.status.error, "error");
+        return;
+      }
       const img = new Image();
+      img.onerror = () => toast.push(d.status.error, "error");
       img.onload = () => {
+        if (img.naturalWidth === 0 || img.naturalHeight === 0) {
+          toast.push(d.status.error, "error");
+          return;
+        }
         const c = document.createElement("canvas");
         c.width = img.naturalWidth;
         c.height = img.naturalHeight;
         const ctx = c.getContext("2d");
-        if (!ctx) return;
+        if (!ctx) {
+          toast.push(d.status.error, "error");
+          return;
+        }
         const g = ctx.createRadialGradient(c.width * 0.5, c.height * 0.42, 10, c.width * 0.5, c.height * 0.5, Math.max(c.width, c.height) * 0.75);
         g.addColorStop(0, "#132544");
         g.addColorStop(1, "#04060d");
@@ -236,7 +254,7 @@ export function Viewer3D({ sdf, moleculeId, moleculeName, origin, fixedRadii, or
         a.click();
         toast.push(d.actions.export + " : PNG", "ok");
       };
-      img.src = engine.pngDataUrl();
+      img.src = dataUrl;
     } catch (e) {
       console.warn("[nexus] export PNG impossible", e);
       toast.push(d.status.error, "error");
