@@ -4,7 +4,7 @@
 
 **NEXUS LAB** est le laboratoire scientifique numérique de l'écosystème Arkanos : une application web progressive (PWA), **mobile-first** et **local-first**, en français, pour explorer les éléments chimiques, examiner des molécules et conserver ses recherches dans des projets privés — avec ou sans connexion.
 
-Version actuelle : **0.8.0 — Phase 5 NEXUS AI : assistant scientifique pédagogique local-d'abord**. Voir [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md) et [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md).
+Version actuelle : **0.8.1 — Phase 5 NEXUS AI : assistant scientifique pédagogique local-d'abord (correctif UI/PWA)**. Voir [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md) et [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md).
 
 ## Ce qui fonctionne dans cette version
 
