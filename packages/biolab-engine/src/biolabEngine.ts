@@ -16,7 +16,7 @@ import {
   type ValidationIssue,
   type ValidationResult,
 } from "@nexus-lab/simulation-contracts";
-import { checkBioLabSafety } from "./safety";
+import { checkBioLabLabelSafety } from "./safety";
 import {
   actionPotentialScene,
   dialysisScene,
@@ -964,7 +964,11 @@ export function validateBioLabInput(raw: unknown): ValidationResult {
   } else if (inp.scenarioId === "central-dogma") {
     const p = inp.params as Partial<CentralDogmaInput["params"]>;
     if (typeof p.label === "string") {
-      const safety = checkBioLabSafety(p.label);
+      // `label` sert uniquement à nommer la simulation de l'utilisateur : on applique le garde-fou
+      // de libellé, qui bloque les termes réellement interdits mais pas le vocabulaire biologique
+      // neutre (« virus », « plasmide »), sinon un intitulé comme « comparaison virus / bactéries »
+      // rendrait la simulation inutilisable.
+      const safety = checkBioLabLabelSafety(p.label);
       if (!safety.safe) {
         issues.push({ code: "SAFETY_BLOCKED", message: safety.reason ?? "Contenu bloqué par sécurité.", path: "params.label", severity: "error" });
       }
