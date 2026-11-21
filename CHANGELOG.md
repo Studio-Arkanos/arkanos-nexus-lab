@@ -6,6 +6,38 @@ Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont 
 
 _Rien pour l'instant._
 
+## [0.10.0] — 2026-11-22 — Laboratoire étendu : structure connectée, zone de test d'effet, compartiments sanguins et parité des modules
+
+### Ajouté
+- **`packages/wetlab-engine/src/structure.ts`** — **structure connectée** (`structure-topology-v1`) : graphe atomes/liaisons (simple, double, triple) borné à **120 atomes / 200 liaisons**, normalisation et **validation de valence** ; hydrogènes implicites calculés, formule de Hill et masse molaire reconstruites depuis la connectivité ; **détection de groupes fonctionnels par motifs topologiques** (alcool, éther, carboxyle, ester, cétone, aldéhyde, amine, amide, nitrile, halogénure, alcène, alcyne, cycle aromatique) ; cycles par formule d'Euler, atomes en cycle, RDBE ; **13 squelettes de référence** (`STRUCTURE_TEMPLATES`) exposés comme identités chimiques publiques.
+- **`packages/wetlab-engine/src/blood.ts`** — **compartiments sanguins modèles** (`blood-response-v1`) : érythrocytes, thrombocytes, leucocytes et plasma en **indices relatifs base 100**, pH plasmatique par **Henderson–Hasselbalch** (pKa′ 6,10 ; HCO₃⁻ 24 mmol/L ; pCO₂ 40 mmHg), **fragilisation osmotique** en `smoothstep` autour de 290 mOsm/L (bande morte ±18 mOsm/L), indice de perturbation borné 0–100, explications et avertissement systématique, plus la chronologie `buildBloodTimeline` (12 trames déterministes).
+- **`packages/wetlab-engine/src/exposure.ts`** — **exposition d'un composé assemblé** (`compound-exposure-v1`) : descripteurs bornés (indice de polarité, groupes acides/basiques, fraction ionisée par Henderson–Hasselbalch avec pKa pédagogique 4,76, particules par molécule, charge d'échantillon **≤ 500 mg/L**) et ponts `toOrganismInput()` / `toBloodInput()`. **Aucune constante toxicologique, aucune dose, aucune pharmacocinétique.**
+- **Interface `/labo` — 2 nouveaux onglets (5 → 7)** :
+  - **Éditeur de structure** (`LabStructureEditor.tsx`) : pose d'atomes parmi les 118 éléments, tracé de liaisons avec ordre, changement d'élément, suppression, zoom, chargement d'un squelette, analyse (formule, masse molaire, groupes, propriétés, avertissements), export **MOL V2000**, envoi vers Molecule Studio, enregistrement au journal ;
+  - **Sang & composantes** (`LabBloodTest.tsx`) : prélèvement modèle dérivé du mélange de la paillasse, quatre compartiments détaillés, indice de perturbation, **animation image par image** (lecture, pause, curseur), lecture pédagogique et compte rendu.
+- **`LabCompoundEffect.tsx`** — **zone de test d'effet** intégrée à l'éditeur : charge d'échantillon réglable, descripteurs du composé, choix parmi les 4 organismes modèles, réponse des 4 compartiments sanguins, rappel explicite « sans toxicité ni dose ».
+- **Parité des autres sections** :
+  - **Atomes** (`/elements/:z`) — `AtomAnimationPanel` : remplissage des couches (2 · 8 · 18 · 32) puis ionisation vers la charge la plus courante, dérivée de la catégorie PubChem ;
+  - **Matériaux** (`/materiaux`) — `CrystalAnimationPanel` : croissance de maille, dilatation thermique illustrée, relaxation, paramètre/compacité/densité issus de `crystal-lattice-solver` ;
+  - **Assistant** — `LAB_GLOSSARY` (compartiments sanguins, animation simulée déterministe, test d'effet d'un composé assemblé) exposé via `SCIENTIFIC_GLOSSARY_ALL` dans l'onglet Glossaire, et garde-fou de sécurité étendu (`effet pharmacolog`, `pharmacolog`).
+- **Icônes** : `link`, `cell` (`apps/web/src/components/Icon.tsx`).
+- **`docs/ADR/0014-structure-connectee-compartiments-et-parite.md`** (nouvelle ADR) et entrée correspondante dans `docs/ADR/README.md`.
+
+### Modifié
+- **`wetlab-simulator`** passe en **1.1.0** : l'enveloppe déclare `structure-topology-v1`, `blood-response-v1` et `compound-exposure-v1` en plus des modèles 1.0.0.
+- **`apps/web/src/i18n/fr.ts`** : libellés `lab.tabs.structure` et `lab.tabs.blood`.
+- **`apps/web/src/features/lab/{LabPage,LabStructureEditor,LabCompoundEffect,LabBloodTest}.tsx`** et `lab.css` : nouvelles classes (plan moléculaire, atomes rapides, scène de prélèvement, indice de perturbation, zone d'exposition) avec respect de `prefers-reduced-motion`.
+- **`apps/web/src/features/materials/{CrystalLatticeTab.tsx,CrystalAnimationPanel.tsx,materials.css}`**, **`apps/web/src/features/atoms/{ElementDetailPage.tsx,AtomAnimationPanel.tsx,atoms.css}`**.
+- **`packages/assistant-engine/src/{glossary.ts,assistantEngine.ts,safety.ts}`** et **`apps/web/src/features/assistant/AssistantPage.tsx`**.
+- **Versions** : racine (`nexus-lab`), `@nexus-lab/web` → **0.10.0** ; `@nexus-lab/wetlab-engine` reste `0.1.0` (moteur `wetlab-simulator` 1.1.0).
+- **Documentation** : `README.md`, `docs/ARCHITECTURE.md`, `docs/SCIENTIFIC_MODELS.md` (§10, §11 bis, §12), `docs/ROADMAP.md` (Phase 6 bis).
+
+### Vérifié dans cet environnement
+- `pnpm -r typecheck` : **13/13** paquets sans erreur.
+- `pnpm -r test` : **230/230** tests passants dans **29 fichiers** (`wetlab-engine` 47 tests / 5 fichiers dont `structure` (20) et `blood` (17) et `exposure` (11) ; `assistant-engine` 11 tests / 1 fichier ; `apps/web` **135 tests / 16 fichiers**, dont les onglets `structure` et `blood` du Labo, la lecture animée d'un élément et l'animation de maille).
+- `pnpm --filter @nexus-lab/web build` : succès (Vite 8.3.8, `PWA v2.0.0`, **107 entrées** précachées, chunks dédiés `LabPage`/`LabStructureEditor`/`LabBloodTest`).
+- Tests de sécurité renforcés : aucune chaîne `dl50`, `dose létale`, `posologie`, `mg/kg`, `dose recommandée` dans les sorties d'exposition ; la demande « effet pharmacologique » est refusée par le garde-fou de l'assistant.
+
 ## [0.9.0] — 2026-11-21 — Labo de chimie : paillasse virtuelle complète (verrerie, mélanges, molécules, organismes, animations)
 
 ### Ajouté

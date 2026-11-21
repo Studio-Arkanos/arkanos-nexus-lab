@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import {
   buildReportDraft,
   QUIZ_BANK,
-  SCIENTIFIC_GLOSSARY,
+  SCIENTIFIC_GLOSSARY_ALL,
   type AssistantAnswer,
   type GlossaryEntry,
   type PedagogicalLevel,
@@ -95,7 +95,7 @@ export default function AssistantPage() {
 
   const filteredGlossary = useMemo(() => {
     const q = glossaryQuery.trim().toLowerCase();
-    return SCIENTIFIC_GLOSSARY.filter((entry: GlossaryEntry) => {
+    return SCIENTIFIC_GLOSSARY_ALL.filter((entry: GlossaryEntry) => {
       if (glossaryCategory !== "all" && entry.category !== glossaryCategory) return false;
       if (!q) return true;
       return (

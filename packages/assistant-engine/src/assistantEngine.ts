@@ -10,7 +10,10 @@ import {
   type ScientificEngine,
   type ValidationResult,
 } from "@nexus-lab/simulation-contracts";
-import { SCIENTIFIC_GLOSSARY } from "./glossary.ts";
+import { LAB_GLOSSARY, SCIENTIFIC_GLOSSARY, SCIENTIFIC_GLOSSARY_ALL } from "./glossary.ts";
+
+/** Base de recherche : glossaire historique puis entrées Labo / BioLab (0.10.0). */
+const GLOSSARY_ENTRIES = [...SCIENTIFIC_GLOSSARY, ...LAB_GLOSSARY];
 import { checkAssistantSafety } from "./safety.ts";
 import type {
   AssistantAnswer,
@@ -432,10 +435,10 @@ export function resolveAssistantQuerySync(
   const queryWords = qFold
     .split(/[^a-z0-9]+/)
     .filter((w) => w.length >= 3 && !IGNORED_WORDS.has(w));
-  let bestEntry = null as (typeof SCIENTIFIC_GLOSSARY)[number] | null;
+  let bestEntry = null as (typeof SCIENTIFIC_GLOSSARY_ALL)[number] | null;
   let bestScore = 0;
 
-  for (const entry of SCIENTIFIC_GLOSSARY) {
+  for (const entry of GLOSSARY_ENTRIES) {
     let score = 0;
     const termFold = fold(entry.term);
     if (termFold.includes(qFold) || qFold.includes(termFold)) score += 12;

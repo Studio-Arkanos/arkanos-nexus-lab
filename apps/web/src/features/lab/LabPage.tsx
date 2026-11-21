@@ -1,12 +1,14 @@
 /**
  * Module « Labo de chimie » — paillasse virtuelle complète.
  *
- * Cinq onglets partagent un même état scientifique :
+ * Sept onglets partagent un même état scientifique :
  *  1. `bench` : verrerie, instruments, versements, mesures ;
  *  2. `reactions` : réactions, animation de la verrerie, courbes et schémas ;
- *  3. `builder` : atelier d'assemblage de molécules ;
- *  4. `organisms` : effet d'un échantillon sur organismes modèles ;
- *  5. `atlas` : familles de molécules, verrerie et instruments.
+ *  3. `builder` : atelier de composition (formule brute) ;
+ *  4. `structure` : éditeur de structure connectée (atomes + liaisons) ;
+ *  5. `organisms` : effet d'un échantillon sur organismes modèles ;
+ *  6. `blood` : prélèvement modèle (globules, plaquettes, leucocytes, plasma) animé ;
+ *  7. `atlas` : familles de molécules, verrerie et instruments.
  *
  * Tous les calculs passent par le moteur `wetlab-simulator` (L1) exécuté localement : les
  * résultats portent des métadonnées complètes (méthode, hypothèses, limites, empreinte d'entrée).
@@ -25,6 +27,7 @@ import {
   SPECIES,
   VESSELS,
   labToCsv,
+  type BloodResult,
   type LabInput,
   type LabMoleculeDraft,
   type LabOutput,
@@ -39,11 +42,13 @@ import { LabReactions } from "./LabReactions";
 import { LabMoleculeBuilder } from "./LabMoleculeBuilder";
 import { LabOrganisms } from "./LabOrganisms";
 import { LabAtlas } from "./LabAtlas";
+import { LabStructureEditor } from "./LabStructureEditor";
+import { LabBloodTest } from "./LabBloodTest";
 import { PhScale } from "./LabCharts";
 import { AtomChip, type BenchSpecies } from "./LabBench";
 import "./lab.css";
 
-type LabTab = "bench" | "reactions" | "builder" | "organisms" | "atlas";
+type LabTab = "bench" | "reactions" | "builder" | "structure" | "organisms" | "blood" | "atlas";
 
 const DEFAULT_STEPS: LabStep[] = [
   { kind: "add", speciesId: "eau", volumeMl: 40 },
@@ -182,7 +187,7 @@ export default function LabPage() {
       summary: output.summaryFr.slice(0, 320),
       observations: output.reactions.map((r) => `${r.equation} (${r.convertedPercent} %)`).join(" · "),
       engineId: meta?.engine ?? "wetlab-simulator",
-      engineVersion: meta?.engineVersion ?? "1.0.0",
+      engineVersion: meta?.engineVersion ?? "1.1.0",
     });
     if (saved) toast.push(s.reactions.savedReport, "ok");
   }
@@ -196,7 +201,7 @@ export default function LabPage() {
       }.`,
       observations: draft.properties.map((p) => `${p.labelFr} = ${p.value} ${p.unit}`).join(" · "),
       engineId: meta?.engine ?? "wetlab-simulator",
-      engineVersion: meta?.engineVersion ?? "1.0.0",
+      engineVersion: meta?.engineVersion ?? "1.1.0",
     });
     if (saved) toast.push(s.builder.savedToJournal, "ok");
   }
@@ -208,7 +213,21 @@ export default function LabPage() {
       summary: `${result.observableFr} : référence ${result.baseline} → observé ${result.observed} ${result.unit} (${result.effectFr}).`,
       observations: result.explanationFr,
       engineId: meta?.engine ?? "wetlab-simulator",
-      engineVersion: meta?.engineVersion ?? "1.0.0",
+      engineVersion: meta?.engineVersion ?? "1.1.0",
+    });
+    if (saved) toast.push(s.reactions.savedReport, "ok");
+  }
+
+  async function saveBloodReport(result: BloodResult) {
+    const saved = await labReportsStore.save({
+      kind: "biolab",
+      title: `Prélèvement modèle — perturbation ${result.disturbanceIndex}/100`,
+      summary: `pH plasmatique ${result.plasmaPh} · bicarbonates ${result.bicarbonateRemaining} mmol/L. ${result.components
+        .map((c) => `${c.nameFr} : ${c.observed} (${c.deltaPercent > 0 ? "+" : ""}${c.deltaPercent} %)`)
+        .join(" · ")}.`,
+      observations: result.driversFr.join(" ; "),
+      engineId: meta?.engine ?? "wetlab-simulator",
+      engineVersion: meta?.engineVersion ?? "1.1.0",
     });
     if (saved) toast.push(s.reactions.savedReport, "ok");
   }
@@ -241,9 +260,11 @@ export default function LabPage() {
             ["bench", "beaker", s.tabs.bench],
             ["reactions", "flask", s.tabs.reactions],
             ["builder", "molecule", s.tabs.builder],
+            ["structure", "link", s.tabs.structure],
             ["organisms", "dna", s.tabs.organisms],
+            ["blood", "cell", s.tabs.blood],
             ["atlas", "book", s.tabs.atlas],
-          ] as Array<[LabTab, "beaker" | "flask" | "molecule" | "dna" | "book", string]>
+          ] as Array<[LabTab, "beaker" | "flask" | "molecule" | "link" | "dna" | "cell" | "book", string]>
         ).map(([id, icon, label]) => (
           <button
             key={id}
@@ -450,6 +471,12 @@ export default function LabPage() {
       {tab === "builder" && (
         <LabMoleculeBuilder onMoleculeChange={setMoleculeAtoms} onSaveReport={(draft) => void saveMoleculeReport(draft)} />
       )}
+
+      {tab === "structure" && (
+        <LabStructureEditor onMoleculeChange={setMoleculeAtoms} onSaveReport={(draft) => void saveMoleculeReport(draft)} />
+      )}
+
+      {tab === "blood" && <LabBloodTest output={output} onSaveReport={(r: BloodResult) => void saveBloodReport(r)} />}
 
       {tab === "organisms" && (
         <LabOrganisms

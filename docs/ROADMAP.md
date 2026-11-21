@@ -89,6 +89,20 @@ Reste à faire pour clore formellement la phase 1 : vérification manuelle sur u
 - ✅ **Tests & PWA** : **214 tests passants** (`typecheck` 13/13, PWA 107 entrées précachées).
 - ⏳ **Stabilisation universelle (suite)** : tests Windows, Linux, Android ; validation PWA outillée ; optimisation appareils modestes à partir de mesures réelles (indicateurs §19) ; audits sécurité et licences ; builds reproductibles ; tests de bout en bout (Playwright) et audit d'accessibilité outillé.
 
+## Phase 6 bis — Extension du laboratoire et parité des modules ✅ livrée en 0.10.0 (2026-11-22)
+
+- ✅ **Structure connectée (`structure-topology-v1`, `wetlab-simulator 1.1.0`)** : éditeur atome par atome et liaison par liaison (simple/double/triple), hydrogènes implicites par valence, formule de Hill et masse molaire recalculées, **groupes fonctionnels par motifs topologiques**, cycles (formule d'Euler) et RDBE, 13 squelettes de référence comme identités chimiques publiques, export MOL V2000, bornes 120 atomes / 200 liaisons.
+
+- ✅ **Zone de test d'effet (`compound-exposure-v1`)** : le composé assemblé est traduit en descripteurs bornés (polarité, groupes acides/basiques, fraction ionisée, particules par molécule, charge ≤ 500 mg/L) qui alimentent `organism-response-v1` **et** `blood-response-v1`. Aucune donnée de toxicité, aucune dose, aucune indication : les squelettes portant un nom de médicament ne sont que des identités chimiques (connectivité + formule + masse molaire).
+
+- ✅ **Compartiments sanguins modèles (`blood-response-v1`, 7ᵉ onglet `/labo`)** : érythrocytes, thrombocytes, leucocytes et plasma en indices relatifs base 100, pH plasmatique par Henderson–Hasselbalch, fragilisation osmotique en `smoothstep`, indice de perturbation 0–100 et chronologie de 12 trames déterministes (aucune numération, aucune interprétation clinique).
+
+- ✅ **Animations simulées de parité** : lecture animée de l'atome (`/elements/:z`), animation de maille cristalline (`/materiaux`), prélèvement sanguin et plan moléculaire (`/labo`) — toutes calculées par le moteur, parcourables au curseur, avec `prefers-reduced-motion` respecté.
+
+- ✅ **Assistant** : trois entrées de glossaire (compartiments sanguins, animation simulée déterministe, test d'effet d'un composé assemblé) et garde-fou étendu à `pharmacolog`.
+
+- ✅ **Tests & PWA** : **230 tests passants** (`typecheck` 13/13, 29 fichiers, PWA 107 entrées précachées).
+
 ## Transversal (chaque phase)
 
 - Mise à jour datée des jeux de données, CHANGELOG, tests, documentation des modèles.

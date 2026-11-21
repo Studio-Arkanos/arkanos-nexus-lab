@@ -36,7 +36,7 @@ import {
 } from "./types";
 
 export const WETLAB_ENGINE_ID = "wetlab-simulator";
-export const WETLAB_ENGINE_VERSION = "1.0.0";
+export const WETLAB_ENGINE_VERSION = "1.1.0";
 export const WETLAB_MODEL_LEVEL = "L1" as const;
 
 export const SAFETY_NOTICE_FR =

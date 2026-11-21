@@ -46,7 +46,9 @@ export type IconName =
   | "gauge"
   | "wave"
   | "flame"
-  | "thermometer";
+  | "thermometer"
+  | "link"
+  | "cell";
 
 const paths: Record<IconName, string> = {
   home: "M3 11.5 12 4l9 7.5M5 10v10h5v-6h4v6h5V10",
@@ -95,6 +97,8 @@ const paths: Record<IconName, string> = {
   wave: "M2 12c2.2 0 2.2-6 4.4-6s2.2 12 4.4 12 2.2-12 4.4-12 2.2 6 4.4 6H22",
   flame: "M12 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-1.6.8-3 2-4.4.6 1 1.4 1.6 2.2 1.8C11 7.4 11.4 5.2 12 3z",
   thermometer: "M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0zM12 8v8",
+  link: "M9.5 14.5 14.5 9.5M8 12 5.5 14.5a3.5 3.5 0 0 0 5 5L13 17M16 12l2.5-2.5a3.5 3.5 0 0 0-5-5L11 7",
+  cell: "M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 8.5m-1.5 0a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M7.5 9.5c1.5 1 1.5 4 3 4.5M16.5 14c-1.5-.5-2-3.5-3.5-4",
 };
 
 export function Icon({ name, size = 20, ...rest }: { name: IconName; size?: number } & SVGProps<SVGSVGElement>) {

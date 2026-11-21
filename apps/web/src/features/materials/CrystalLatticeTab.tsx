@@ -9,6 +9,7 @@ import type { CalculationMetadata } from "@nexus-lab/simulation-contracts";
 import { CalculationMeta } from "@/components/CalculationMeta";
 import { Icon } from "@/components/Icon";
 import { Badge, Notice, Panel, downloadText, useToast } from "@/components/ui";
+import { CrystalAnimationPanel } from "./CrystalAnimationPanel";
 import { Viewer2D } from "@/features/molecules/Viewer2D";
 import { Viewer3D } from "@/features/molecules/Viewer3D";
 import { fmtNumber, useDict } from "@/i18n";
@@ -294,6 +295,8 @@ export function CrystalLatticeTab({ presetMaterialId }: { presetMaterialId: stri
       </Panel>
 
       {error && <Notice kind="error">{error}</Notice>}
+
+      <CrystalAnimationPanel result={result} system={system} symbol={primarySymbol.trim() || "X"} />
 
       {result && (
         <div className="grid-2" style={{ alignItems: "start" }}>

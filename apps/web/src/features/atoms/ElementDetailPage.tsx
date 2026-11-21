@@ -7,6 +7,7 @@ import { CATEGORY_CSS, elementRepository } from "@/scientific/elementRepository"
 import { electronShells, valenceElectronsApprox } from "@/scientific/electrons";
 import { historyStore } from "@/storage/history";
 import { AddToProjectButton } from "@/features/projects/AddToProjectButton";
+import { AtomAnimationPanel } from "./AtomAnimationPanel";
 import { BohrModel } from "./BohrModel";
 import { compareStore, useCompareSelection } from "./compareStore";
 import "./atoms.css";
@@ -45,6 +46,19 @@ export default function ElementDetailPage() {
   const next = elementRepository.byAtomicNumber(el.atomicNumber + 1);
   const inCompare = compare.includes(el.atomicNumber);
   const src = elementRepository.dataset.source;
+  // Ion le plus courant (lecture pédagogique, catégories PubChem en anglais) :
+  // alcalins +1, alcalino-terreux +2, halogènes −1, chalcogènes (non-métaux du groupe 16) −2.
+  const commonCharge =
+    el.category === "Alkali metal"
+      ? 1
+      : el.category === "Alkaline earth metal"
+        ? 2
+        : el.category === "Halogen"
+          ? -1
+          : el.category === "Nonmetal" && el.group === 16
+            ? -2
+            : 0;
+  const totalElectrons = el.atomicNumber;
 
   return (
     <div className="page">
@@ -175,6 +189,14 @@ export default function ElementDetailPage() {
         <Panel title={d.elements.bohrTitle}>
           <BohrModel el={el} />
         </Panel>
+
+        <AtomAnimationPanel
+          symbol={el.symbol}
+          nameFr={el.nameFr}
+          protons={el.atomicNumber}
+          electrons={totalElectrons}
+          commonCharge={commonCharge}
+        />
 
         <div className="stack">
           <Panel title={d.elements.history}>

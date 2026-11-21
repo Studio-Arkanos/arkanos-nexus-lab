@@ -1,4 +1,4 @@
-# SCIENTIFIC_MODELS — méthodes, hypothèses et limites (NEXUS LAB 0.9.0)
+# SCIENTIFIC_MODELS — méthodes, hypothèses et limites (NEXUS LAB 0.10.0)
 
 Chaque valeur affichée porte un **statut** :
 
@@ -173,7 +173,7 @@ l'organisme (paramécie : battement des cils ; daphnie : fréquence cardiaque ; 
 plantule : turgescence). **Aucune constante toxicologique, aucune dose létale, aucun DL50** :
 l'avertissement est affiché avec chaque résultat, et BioLab conserve son interdiction propre.
 
-## 10. Moteurs enregistrés (0.9.0)
+## 10. Moteurs enregistrés (0.10.0)
 
 | Moteur | Version | Niveau | Enveloppe / Implémentation | Entrée | Disponible | Métadonnées clés |
 |---|---|---|---|---|---|---|
@@ -184,7 +184,7 @@ l'avertissement est affiché avec chaque résultat, et BioLab conserve son inter
 | `virtual-lab` | 1.0.0 | L3 | `virtual-lab-v1` (Web Worker + `AbortSignal`) | `{ experimentId, params }` | oui | 5 expériences virtuelles reproductibles, graphiques & exports CSV/JSON ; modèles idéalisés |
 | `crystal-lattice-solver` | 1.0.0 | L2 | `crystallographic-bravais-cell-and-sdf-v2000` (Web Worker) | `{ system, a_A, c_A?, ... }` | oui | volume, Z, coordinence, APF, ρ_th CODATA 2022, SDF V2000 ; aucune extrapolation macroscopique |
 | `biolab-simulator` | 1.0.0 | L3 | `biolab-*` (Web Worker + `AbortSignal`) | `{ scenarioId, params }` | oui | 4 scénarios éducatifs abstraits, export CSV, garde-fou sécurité actif |
-| `wetlab-simulator` | 1.0.0 | L1 | `acid-base-neutrality-v1` + `wetlab-reactions-v1` + `molecule-builder-v1` + `organism-response-v1` + `wetlab-animation-v1` (thread principal, < 5 ms) | `{ experiment: { vesselId, steps, tools, targetTemperatureC?, modelOrganismId? }, moleculeAtoms? }` | oui | pH par électroneutralité exacte, conductivité de Kohlrausch simplifiée, 5 réactions stœchiométriques documentées, atelier de molécules (formule brute seule), organismes modèles bornés sans donnée de toxicité, animations déterministes et export MOL du schéma |
+| `wetlab-simulator` | 1.1.0 | L1 | `acid-base-neutrality-v1` + `wetlab-reactions-v1` + `molecule-builder-v1` + `structure-topology-v1` + `organism-response-v1` + `blood-response-v1` + `compound-exposure-v1` + `wetlab-animation-v1` (thread principal, < 5 ms) | `{ experiment: { vesselId, steps, tools, targetTemperatureC?, modelOrganismId? }, moleculeAtoms?, structure? }` | oui | pH par électroneutralité exacte, conductivité de Kohlrausch simplifiée, 5 réactions stœchiométriques documentées, atelier de molécules (formule brute **et** structure connectée), compartiments sanguins modèles, exposition d'un composé assemblé, organismes modèles bornés sans donnée de toxicité, animations déterministes et export MOL du schéma |
 | `nexus-assistant` | 1.0.0 | L1 | `nexus-assistant-v1` (local-first + délégation L1) | `{ query, level }` | oui | citations embarquées, glossaire 3 niveaux, délégation déterministe `nexus-mass` & `equation-balancer`, garde-fou unifié |
 
 Règle : un moteur n'apparaît « opérationnel » dans l'interface que si `isAvailable()` renvoie `true` à l'exécution (test `engines.test.ts`).
@@ -199,13 +199,22 @@ Les seuils ne sont pas des grandeurs scientifiques mais des conventions d'ingén
 
 Effets implémentés (`PROFILE_EFFECTS`) : en profil **Essentiel**, la fiche molécule s'ouvre en 2D (3D disponible à la demande), sans anticrénelage ni effets (occlusion ambiante, contours) ; en Standard et Avancé, 3D automatique avec anticrénelage et effets. Aucun autre effet n'est revendiqué (ADR‑0006, ADR‑0007).
 
-## 12. Ce que NEXUS LAB 0.9.0 ne fait pas
+## 11 bis. Structure connectée, compartiments et exposition (0.10.0)
+
+- **`structure-topology-v1`** : graphe d'atomes/liaisons (120 atomes / 200 liaisons maximum), hydrogènes implicites par valence usuelle, formule de Hill et masse molaire reconstruites, **groupes fonctionnels détectés par motifs topologiques** (alcool, éther, carboxyle, ester, cétone, aldéhyde, amine, amide, nitrile, halogénure, alcène, alcyne, cycle aromatique), cycles par formule d'Euler, RDBE. La détection ne repose **jamais** sur un nom ni sur une correspondance de formule.
+- **`blood-response-v1`** : quatre compartiments (érythrocytes, thrombocytes, leucocytes, plasma) exprimés en **indices relatifs base 100**. pH plasmatique par Henderson–Hasselbalch (pKa′ 6,10 ; HCO₃⁻ 24 mmol/L ; pCO₂ 40 mmHg) ; fragilisation osmotique en `smoothstep` autour de 290 mOsm/L (bande morte ±18 mOsm/L) ; indice de perturbation borné 0–100 ; chronologie de 12 trames **déterministes** (f(0) = repos).
+- **`compound-exposure-v1`** : un composé assemblé est décrit par sa seule identité chimique (formule, masse molaire, groupes fonctionnels, aromaticité). Descripteurs bornés : indice de polarité (hétéroatomes / atomes lourds), fraction ionisée par Henderson–Hasselbalch (pKa pédagogique 4,76), particules par molécule (van 't Hoff simplifié), charge d'échantillon **≤ 500 mg/L**. Ces descripteurs alimentent `organism-response-v1` et `blood-response-v1`. **Aucune constante toxicologique, aucune dose, aucune pharmacocinétique.**
+- **Animations de parité** : `AtomAnimationPanel` (remplissage 2 · 8 · 18 · 32 puis ion courant, dérivé de la catégorie PubChem) et `CrystalAnimationPanel` (croissance, dilatation, relaxation de la maille à partir du résultat `crystal-lattice-solver`). Toutes sont des suites finies de trames calculées, sans source d'entropie, avec curseur et respect de `prefers-reduced-motion`.
+
+## 12. Ce que NEXUS LAB 0.10.0 ne fait pas
 
 - Pas de génération de conformères 3D locale (ETKDG/MMFF absents de RDKit MinimalLib), pas d'import `InChI=...` en entrée, pas de surfaces moléculaires, d'orbitales ni de trajectoires ; les mesures 3D ne sont pas des mesures expérimentales (voir §6.3).
 - Pas de prédiction thermodynamique (`ΔG°`, `ΔH°`), de cinétique chimique réelle, de propriétés mécaniques/électriques/thermiques extrapolées d'une maille cristalline, ni de modèle biologique clinique ou expérimental.
 - L'assistant NEXUS AI n'improvise jamais une valeur ou un calcul hors des moteurs déterministes et ne donne ni diagnostic médical ni procédure expérimentale.
 - Aucune information opératoire (quantités pratiques, conditions de synthèse, procédures, posologies) n'est — ni ne sera — fournie ; voir `SECURITY.md`.
 - Le Labo de chimie ne calcule ni cinétique temporelle réelle, ni spectres, ni thermodynamique : il travaille à l'équilibre, avec activité = concentration et volumes additifs. Les organismes modèles ne fournissent **aucune** valeur de toxicité (ni DL50, ni dose létale, ni donnée écotoxicologique).
+- La structure connectée ne produit **aucune géométrie 3D**, aucun conformère, aucun spectre et aucune propriété pharmacologique : elle décrit une topologie et une valence. Les noms de médicaments présents dans les squelettes de référence ne sont que des **identités chimiques publiques** (connectivité + formule + masse molaire), sans dose, sans indication et sans effet.
+- Les compartiments sanguins ne constituent ni une numération, ni un test de coagulation, ni une interprétation clinique : ce sont des indices relatifs bornés.
 
 ## 13. Versions de modèles et de moteurs
 

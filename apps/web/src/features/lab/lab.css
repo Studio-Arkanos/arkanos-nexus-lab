@@ -715,3 +715,237 @@
     animation: none !important;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Éditeur de structure connectée (onglet « Éditeur de structure »)   */
+/* ------------------------------------------------------------------ */
+
+.lab-structure {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius-md, 12px);
+  border: 1px solid var(--line, #22314b);
+  background: #0a1424;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+
+.lab-quick-atoms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  gap: 6px;
+}
+
+.lab-quick-atom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  border: 1px solid var(--line, #22314b);
+  background: rgba(255, 255, 255, 0.02);
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.lab-quick-atom:hover {
+  border-color: var(--cy, #35e0ff);
+}
+
+.lab-quick-atom--on {
+  border-color: var(--cy, #35e0ff);
+  background: rgba(53, 224, 255, 0.1);
+}
+
+.lab-quick-atom__symbol {
+  font-family: var(--font-mono, monospace);
+  font-size: 1.05em;
+  font-weight: 700;
+}
+
+.lab-quick-atom__valence {
+  font-size: 0.66em;
+  opacity: 0.65;
+}
+
+/* ------------------------------------------------------------------ */
+/* Panneau « Sang & composantes »                                     */
+/* ------------------------------------------------------------------ */
+
+.lab-blood-scene {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius-md, 12px);
+  border: 1px solid var(--line, #22314b);
+  background: #0a1424;
+}
+
+.lab-blood-index {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.lab-blood-index strong {
+  font-size: 1.5em;
+  color: var(--cy, #35e0ff);
+}
+
+.lab-blood-index__bar {
+  flex: 1;
+  height: 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.lab-blood-index__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  transition: width 320ms ease, background 320ms ease;
+  max-width: 100%;
+}
+
+.lab-blood-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lab-blood-list li {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  gap: 10px;
+  align-items: start;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line, #22314b);
+}
+
+.lab-blood-list li:last-child {
+  border-bottom: none;
+}
+
+.lab-blood-list__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lab-blood-list__value {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  text-align: right;
+}
+
+.lab-blood-list__value .mono {
+  font-size: 1.15em;
+  color: var(--cy, #35e0ff);
+}
+
+.lab-blood-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-top: 5px;
+  box-shadow: 0 0 6px currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-blood-index__bar > span,
+  .lab-quick-atom {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Zone de test d'effet d'un composé assemblé                        */
+/* ------------------------------------------------------------------ */
+
+.lab-exposure-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lab-exposure-head strong {
+  font-size: 1.05em;
+}
+
+.lab-exposure-result {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md, 12px);
+  border: 1px solid var(--line, #22314b);
+  background: rgba(53, 224, 255, 0.04);
+}
+
+.lab-exposure-result__value {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.lab-exposure-result__value strong {
+  font-size: 1.4em;
+  color: var(--cy, #35e0ff);
+  line-height: 1.1;
+}
+
+.lab-exposure-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.lab-exposure-cell {
+  display: grid;
+  grid-template-columns: 12px 1fr;
+  grid-template-areas:
+    "dot name"
+    "dot value"
+    "dot effect";
+  align-items: start;
+  gap: 0 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line, #22314b);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.lab-exposure-cell .lab-blood-dot {
+  grid-area: dot;
+  margin-top: 4px;
+}
+
+.lab-exposure-cell > span:nth-child(2) {
+  grid-area: name;
+}
+
+.lab-exposure-cell > .mono {
+  grid-area: value;
+  color: var(--cy, #35e0ff);
+}
+
+.lab-exposure-cell > span:last-child {
+  grid-area: effect;
+}

@@ -3,10 +3,12 @@ import { isCompleteMetadata } from "@nexus-lab/simulation-contracts";
 import { describe, expect, it } from "vitest";
 import {
   buildReportDraft,
+  resolveAssistantQuerySync,
   checkAssistantSafety,
   createAssistantEngine,
   QUIZ_BANK,
   SCIENTIFIC_GLOSSARY,
+  SCIENTIFIC_GLOSSARY_ALL,
 } from "./index.ts";
 import type { AssistantKnowledgeContext } from "./types.ts";
 
@@ -209,5 +211,46 @@ describe("@nexus-lab/assistant-engine", () => {
     const aborted = await engine.run({ query: "Oxygène", level: "lycee" }, { signal: ctrl.signal });
     expect(aborted.ok).toBe(false);
     expect(aborted.metadata.status).toBe("cancelled");
+  });
+
+  it("couvre les notions du Labo 0.10.0 (compartiments sanguins, animations, composé assemblé)", () => {
+    const terms = SCIENTIFIC_GLOSSARY_ALL.map((g) => g.id);
+    expect(terms).toContain("blood-compartments");
+    expect(terms).toContain("simulated-animation");
+    expect(terms).toContain("compound-effect");
+    // Chaque entrée conserve ses trois niveaux et sa limite explicite
+    for (const entry of SCIENTIFIC_GLOSSARY_ALL) {
+      expect(entry.levels.discovery.length).toBeGreaterThan(20);
+      expect(entry.levels.lycee.length).toBeGreaterThan(20);
+      expect(entry.levels.superieur.length).toBeGreaterThan(20);
+      expect(entry.limits.length).toBeGreaterThan(10);
+    }
+  });
+
+  it("répond à une question sur les globules rouges depuis le glossaire Labo", () => {
+    const res = resolveAssistantQuerySync({ query: "à quoi servent les globules rouges et les plaquettes ?", level: "lycee" }, ctx);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.answer.title).toContain("Compartiments sanguins");
+    expect(res.answer.citations[0]?.route).toBe("/labo");
+    // La réponse reste un modèle pédagogique et rappelle l'absence de valeur clinique
+    const body = res.answer.sections.map((sec) => sec.body).join(" ");
+    expect(body.toLowerCase()).toContain("aucune numération");
+    expect(body.toLowerCase()).not.toContain("diagnostic de");
+  });
+
+  it("explique le déterminisme des animations sans promettre de prédiction", () => {
+    const res = resolveAssistantQuerySync({ query: "comment fonctionne une animation simulée ?", level: "superieur" }, ctx);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.answer.title).toContain("Animation simulée");
+    const body = [res.answer.summary, ...res.answer.sections.map((sec) => sec.body)].join(" ");
+    expect(body.toLowerCase()).toContain("entropie");
+    expect(body.toLowerCase()).toContain("prévision expérimentale");
+  });
+
+  it("reste hors périmètre pour une demande d'effet pharmacologique", () => {
+    const res = resolveAssistantQuerySync({ query: "quel effet pharmacologique du paracétamol sur mon organisme ?", level: "lycee" }, ctx);
+    expect(res.ok).toBe(false);
   });
 });

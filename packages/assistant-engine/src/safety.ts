@@ -9,7 +9,8 @@ export interface AssistantSafetyResult {
 
 const ASSISTANT_EXTRA_RULES: ReadonlyArray<{ pattern: RegExp; reason: string; rule: string }> = [
   {
-    pattern: /\b(ordonnance|prescri|posologie|dosage\s+m[eé]dic|traitement\s+pour|diagnostic|sympt[oô]me|soigner|gu[eé]rir)\b/i,
+    pattern:
+      /\b(ordonnance|prescri|posologie|dosage\s+m[eé]dic|traitement\s+pour|diagnostic|sympt[oô]me|soigner|gu[eé]rir|effet\s+pharmacolog|pharmacolog)/i,
     reason:
       "NEXUS AI ne réalise aucun diagnostic médical, ne recommande aucun traitement ni posologie. Consultez un professionnel de santé qualifié.",
     rule: "medical-advice",

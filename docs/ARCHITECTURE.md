@@ -1,6 +1,6 @@
-# ARCHITECTURE — NEXUS LAB 0.9.0
+# ARCHITECTURE — NEXUS LAB 0.10.0
 
-Document de référence pour la structure du dépôt et les responsabilités de chaque partie. Les décisions structurantes sont consignées dans `docs/ADR/`. Le cahier des charges technique (v1.0) fixe la cible ; ce document décrit **ce qui existe réellement** à la version 0.9.0 et signale explicitement ce qui n'existe pas encore.
+Document de référence pour la structure du dépôt et les responsabilités de chaque partie. Les décisions structurantes sont consignées dans `docs/ADR/`. Le cahier des charges technique (v1.0) fixe la cible ; ce document décrit **ce qui existe réellement** à la version 0.10.0 et signale explicitement ce qui n'existe pas encore.
 
 ## 1. Principes (inchangés depuis 0.1.0, précisés par le cahier des charges §0.2)
 
@@ -22,7 +22,7 @@ nexus-lab/
 ├── .npmrc                       # engine-strict, save-exact
 ├── tsconfig.base.json           # strict, ES2022, DOM + WebWorker, résolution bundler
 ├── apps/
-│   └── web/                     # application Web + PWA (@nexus-lab/web 0.9.0) — seule application existante
+│   └── web/                     # application Web + PWA (@nexus-lab/web 0.10.0) — seule application existante
 │       ├── index.html, public/  # coque HTML, favicon, icônes PWA
 │       ├── vite.config.ts       # alias @ → src, @data → ../../scientific-data ; VitePWA (WASM pré-caché) ; worker ES ; __APP_VERSION__
 │       ├── vitest.config.ts     # happy-dom, fake-indexeddb, doublure virtual:pwa-register
@@ -209,7 +209,7 @@ Bornes : titre 200, description 4 000, notes 50 000 caractères, 500 éléments 
 - `packages/biolab-engine` (6) : garde-fou sécurité biologique, cinétique de Michaelis-Menten + CSV, osmose van 't Hoff, code génétique 64 codons, bilan respiratoire scolaire + B-ADN PDB/SDF, `AbortSignal`.
 - `packages/assistant-engine` (7) : garde-fou unifié, délégation `equation-balancer` & `nexus-mass`, recherche éléments/molécules/matériaux, glossaire 3 niveaux, aveu `out-of-scope`, quiz & compte rendu, `AbortSignal`.
 - `packages/wetlab-engine` (25) : pH par électroneutralité (HCl 0,1 M → 1,00 ; NaOH 0,1 M → 13,00 ; demi-neutralisation acétique ≈ pKa), conservation de la masse et équilibre de charge, précipitation Cu(OH)₂, rédox Fe/Cu²⁺, dégagement de CO₂, estérification K ≈ 4, titrage + équivalence interpolée, indicateurs (hélianthine, BBT acide/base, phénolphtaléine), conductivité, atelier de molécules (Hill, masse, RDBE, familles), export MOL V2000, organismes modèles bornés + avertissements, animations déterministes, protocoles pédagogiques.
-- `apps/web` (133) : adaptateurs, 9 moteurs, modules/profils/préférences, manifestes SHA-256, stockage & migrations IndexedDB `v1→v2→v3`, rendu de toutes les pages dont `MoleculeStudioPage`, `SimulationsPage`, `LabPage`, `MaterialsPage`, `BioLabPage` et `AssistantPage`.
+- `apps/web` (135) : adaptateurs, 9 moteurs, modules/profils/préférences, manifestes SHA-256, stockage & migrations IndexedDB `v1→v2→v3`, rendu de toutes les pages dont `MoleculeStudioPage`, `SimulationsPage`, `LabPage`, `MaterialsPage`, `BioLabPage` et `AssistantPage`.
 
 Ce que les tests **ne couvrent pas** : installation PWA réelle, exécution réelle des Workers en navigateur complet, rendu WebGL, gestes tactiles, lecteurs d'écran — à vérifier dans un navigateur (procédure dans README).
 
