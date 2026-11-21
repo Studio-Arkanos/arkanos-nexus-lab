@@ -206,7 +206,40 @@ Effets implémentés (`PROFILE_EFFECTS`) : en profil **Essentiel**, la fiche mol
 - **`compound-exposure-v1`** : un composé assemblé est décrit par sa seule identité chimique (formule, masse molaire, groupes fonctionnels, aromaticité). Descripteurs bornés : indice de polarité (hétéroatomes / atomes lourds), fraction ionisée par Henderson–Hasselbalch (pKa pédagogique 4,76), particules par molécule (van 't Hoff simplifié), charge d'échantillon **≤ 500 mg/L**. Ces descripteurs alimentent `organism-response-v1` et `blood-response-v1`. **Aucune constante toxicologique, aucune dose, aucune pharmacocinétique.**
 - **Animations de parité** : `AtomAnimationPanel` (remplissage 2 · 8 · 18 · 32 puis ion courant, dérivé de la catégorie PubChem) et `CrystalAnimationPanel` (croissance, dilatation, relaxation de la maille à partir du résultat `crystal-lattice-solver`). Toutes sont des suites finies de trames calculées, sans source d'entropie, avec curseur et respect de `prefers-reduced-motion`.
 
-## 12. Ce que NEXUS LAB 0.10.0 ne fait pas
+## 11 ter. Schémas détaillés, quatre nouveaux scénarios et atlas enrichi (0.11.0)
+
+### 11 ter.1 — Schémas calculés (`bio-scene-v2`)
+
+Chaque simulation BioLab renvoie désormais un **`BioScene`** : une suite finie de trames, chacune composée de primitives SVG (`path`, `circle`, `ellipse`, `rect`, `line`, `polygon`, `text`, `arrow`) et d'annotations optionnelles. Les scènes sont **construites par le moteur** (`packages/biolab-engine/src/scenes.ts`), jamais par l'interface : le rendu React ne fait que projeter les primitives reçues.
+
+| Contrainte | Règle appliquée |
+|---|---|
+| Déterminisme | Aucun `Math.random`, aucune horloge, aucune lecture réseau ; la même entrée produit la même scène sérialisée. |
+| Cadre | Canvas **460 × 280**, cadre (6, 6) → (454, 274) ; toute coordonnée et tout libellé restent à ≥ 2 px des bords. |
+| Lisibilité | Bandeau haut (titre + valeurs), zone de dessin, bandeau bas (légende mesurée, entrées écartées si elles ne tiennent pas). **Aucun chevauchement de textes** n'est admis. |
+| Animation | Chaque trame est distincte (`dedupe`) : une scène ne peut pas être « plate ». |
+| Limites | Chaque scène porte `legendFr` et `limitationsFr`, affichées en permanence sous le schéma. |
+
+Les huit scénarios produisent une scène dédiée : `enzyme-active-site`, `membrane-osmosis`, `central-dogma`, `metabolism-pathway`, `photosynthesis-chloroplast`, `mitosis-phases`, `dialysis-gradient`, `action-potential-trace`. Le test `garantit la mise en page des schémas` vérifie, sur les huit scénarios **et sur des cas extrêmes**, que tout reste dans le cadre, qu'aucun libellé n'en recouvre un autre et qu'aucune trame n'est dupliquée.
+
+Côté interface, `BioScenePlayer` ajoute lecture/pause, curseur de trame, bascule des annotations, légende et encart « Ce que ce schéma ne montre pas ». La lecture automatique est **désactivée** si `prefers-reduced-motion: reduce` est actif ; le curseur reste utilisable.
+
+### 11 ter.2 — Quatre nouveaux scénarios (`biolab-simulator 1.1.0`)
+
+| Scénario | Modèle | Variables | Limites déclarées |
+|---|---|---|---|
+| `photosynthesis` | Produit de deux saturations michaéliennes (lumière K = 0,35 ; CO₂ K = 0,40) et d'un facteur thermique en cloche (optimum 25 °C), **facteur limitant explicite** | éclairement 0–1, CO₂ 0–1, 5–40 °C, 1–240 min | Pas de flux photonique, de photosystèmes détaillés, de photorespiration ni de rendement agronomique |
+| `mitosis` | Croissance discrète **2ⁿ** sur 5 phases (prophase, métaphase, anaphase, télophase, cytodiérèse) | 1–100 cellules initiales, 1–6 cycles, 10–1 440 min | Pas de durée réelle, de points de contrôle, de méiose, d'anomalies chromosomiques |
+| `dialysis` | Deux compartiments de volume égal, relaxation du premier ordre (k = 0,05 / 0,09 / 0,14 min⁻¹ selon diffusion / dialyse / filtration), matière conservée | 0–1 000 mmol/L de part et d'autre, 1–360 min | Pas de débit, de pression hydrostatique, de sélectivité membranaire ; **aucune application rénale ou thérapeutique** |
+| `action-potential` | Trace de membrane **tout-ou-rien** : repos −70 mV, seuil −55 mV (stimulus 0,35), pic ≈ +30 mV, période réfractaire raccourcie par la température | stimulus 0–1, 5–45 °C, 2–60 ms | Pas de conductance ionique, de cinétique de canaux, de propagation axonale ; aucune valeur normative |
+
+### 11 ter.3 — Atlas cellulaire enrichi
+
+Les trois modèles cellulaires décrivent maintenant, pour chaque compartiment : un **ordre de lecture**, un **secteur** (`membrane`, `cytosol`, `noyau`, `endosymbiote`, `paroi`), une **taille réelle** indicative, une liste de **fonctions** et des **partenaires** (références vérifiées par test). Chaque cellule porte `dimensionsNote`, `sizeComparisonFr` et un **parcours guidé** (`guidedTour`) permettant de visiter les compartiments dans un ordre pédagogique. Une vue **comparer deux cellules** liste les compartiments réellement absents de l'autre modèle, sans rien inférer.
+
+Cellule animale : membrane, noyau/nucléole, réticulum, Golgi, mitochondrie, ribosomes, lysosome, cytosquelette. Cellule végétale : paroi pectocellulosique, membrane, vacuole centrale, noyau, chloroplaste, mitochondrie, réticulum, dictyosomes, ribosomes. Procaryote : enveloppe et paroi, nucléoïde, ribosomes 70S, mention schématique des plasmides (sans gène ni séquence), flagelle, pili — **aucun protocole de culture ni de manipulation génétique**.
+
+## 12. Ce que NEXUS LAB 0.11.0 ne fait pas
 
 - Pas de génération de conformères 3D locale (ETKDG/MMFF absents de RDKit MinimalLib), pas d'import `InChI=...` en entrée, pas de surfaces moléculaires, d'orbitales ni de trajectoires ; les mesures 3D ne sont pas des mesures expérimentales (voir §6.3).
 - Pas de prédiction thermodynamique (`ΔG°`, `ΔH°`), de cinétique chimique réelle, de propriétés mécaniques/électriques/thermiques extrapolées d'une maille cristalline, ni de modèle biologique clinique ou expérimental.
@@ -215,6 +248,8 @@ Effets implémentés (`PROFILE_EFFECTS`) : en profil **Essentiel**, la fiche mol
 - Le Labo de chimie ne calcule ni cinétique temporelle réelle, ni spectres, ni thermodynamique : il travaille à l'équilibre, avec activité = concentration et volumes additifs. Les organismes modèles ne fournissent **aucune** valeur de toxicité (ni DL50, ni dose létale, ni donnée écotoxicologique).
 - La structure connectée ne produit **aucune géométrie 3D**, aucun conformère, aucun spectre et aucune propriété pharmacologique : elle décrit une topologie et une valence. Les noms de médicaments présents dans les squelettes de référence ne sont que des **identités chimiques publiques** (connectivité + formule + masse molaire), sans dose, sans indication et sans effet.
 - Les compartiments sanguins ne constituent ni une numération, ni un test de coagulation, ni une interprétation clinique : ce sont des indices relatifs bornés.
+- Les schémas BioLab sont des **représentations** (L0/L1) : géométrie idéalisée, hors échelle, sans structure 3D réelle ; ils ne remplacent ni une micrographie ni un résultat expérimental.
+- La photosynthèse modélisée ne fournit aucun rendement agronomique ; la mitose ne décrit aucun protocole de culture ; la dialyse n'a aucune portée rénale, médicale ou thérapeutique ; le potentiel d'action ne porte aucune valeur normative, clinique ou pharmacologique.
 
 ## 13. Versions de modèles et de moteurs
 
@@ -231,7 +266,9 @@ Effets implémentés (`PROFILE_EFFECTS`) : en profil **Essentiel**, la fiche mol
 | Équilibreur matriciel exact | equation-balancer 1.0.0 | `packages/reaction-engine/src/balancerEngine.ts` |
 | Simulateur laboratoire virtuel | virtual-lab 1.0.0 | `packages/reaction-engine/src/virtualLabEngine.ts` |
 | Solveur cristallographique L2 | crystal-lattice-solver 1.0.0 | `packages/materials-engine/src/latticeEngine.ts` |
-| Simulateur BioLab éducatif L3 | biolab-simulator 1.0.0 | `packages/biolab-engine/src/biolabEngine.ts` |
+| Simulateur BioLab éducatif L3 | biolab-simulator 1.1.0 | `packages/biolab-engine/src/biolabEngine.ts` |
+| Schémas détaillés BioLab | bio-scene-v2 | `packages/biolab-engine/src/scenes.ts` |
+| Atlas cellulaire enrichi | cell-atlas-v2 | `packages/biolab-engine/src/cellModels.ts` |
 | Assistant scientifique local L1 | nexus-assistant 1.0.0 | `packages/assistant-engine/src/assistantEngine.ts` |
 | Modèle acido-basique (électroneutralité) | acid-base-neutrality-v1 | `packages/wetlab-engine/src/acidBase.ts` |
 | Réactions du labo de chimie | wetlab-reactions-v1 | `packages/wetlab-engine/src/reactions.ts` |
@@ -239,6 +276,6 @@ Effets implémentés (`PROFILE_EFFECTS`) : en profil **Essentiel**, la fiche mol
 | Export MOL du schéma | molfile-v2000-schematic | `packages/wetlab-engine/src/labware.ts` |
 | Réponse des organismes modèles | organism-response-v1 | `packages/wetlab-engine/src/organism.ts` |
 | Animations déterministes | wetlab-animation-v1 | `packages/wetlab-engine/src/animation.ts` |
-| Moteur du labo de chimie | wetlab-simulator 1.0.0 | `packages/wetlab-engine/src/wetlabEngine.ts` |
+| Moteur du labo de chimie | wetlab-simulator 1.1.0 | `packages/wetlab-engine/src/wetlabEngine.ts` |
 
 Versions indépendantes de celle de l'application (SemVer, cahier des charges §14) : un changement de résultat pour une même entrée exige une version majeure du moteur, une entrée dans `CHANGELOG.md` et la mise à jour de ce document. Les jeux de données ont leur propre version (date de récupération, voir `DATA_SOURCES.md`).

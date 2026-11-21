@@ -6,6 +6,40 @@ Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont 
 
 _Rien pour l'instant._
 
+## [0.11.0] — 2026-11-15 — BioLab enrichi : schémas calculés, quatre expériences supplémentaires et atlas cellulaire approfondi
+
+### Ajouté
+- **`packages/biolab-engine/src/scenes.ts`** — **schémas calculés par le moteur** (modèle **`bio-scene-v2`**) : huit constructeurs purs (`enzymeScene`, `membraneScene`, `dogmaScene`, `metabolismScene`, `photosynthesisScene`, `mitosisScene`, `dialysisScene`, `actionPotentialScene`) produisant des trames de primitives SVG (`path`, `circle`, `ellipse`, `rect`, `line`, `polygon`, `text`, `arrow`) + annotations. Canvas normalisé **460 × 280** en trois zones (titre et valeurs, dessin, légende), **légende mesurée** qui écarte les entrées trop larges, et **trames dédupliquées** (aucune animation plate). Aucun aléatoire, aucune horloge : la même entrée produit la même scène sérialisée.
+- **Quatre scénarios BioLab supplémentaires** (`biolab-simulator 1.1.0`, catalogue 4 → 8) :
+  - **`photosynthesis`** — produit de deux saturations michaéliennes (lumière K = 0,35 ; CO₂ K = 0,40) et d'un facteur thermique en cloche (optimum 25 °C) ; le **facteur limitant est nommé** dans le résumé, les métriques et le schéma ;
+  - **`mitosis`** — croissance discrète **2ⁿ** sur cinq phases (prophase, métaphase, anaphase, télophase, cytodiérèse), chronologie calculée par cycle, trame de bilan bornée à 32 cellules dessinées ;
+  - **`dialysis`** — deux compartiments de volume égal, relaxation du premier ordre (k = 0,05 / 0,09 / 0,14 min⁻¹ pour diffusion simple / dialyse / filtration), **matière conservée** (vérifiée par test) ;
+  - **`action-potential`** — trace **tout-ou-rien** (repos −70 mV, seuil −55 mV à 35 % de stimulus, pic ≈ +30 mV), période réfractaire modulée par la température, pas de temps affiné pour éviter les artefacts de pointe.
+  - Chaque scénario porte sa `BioModelDisclosure` complète, le badge `pedagogicalModel` et des références ; `validateBioLabInput` couvre les nouvelles bornes.
+- **`packages/biolab-engine/src/cellModels.ts`** — **atlas cellulaire enrichi (`cell-atlas-v2`)** : pour chaque compartiment, `order` (lecture), `sector` (`membrane`, `cytosol`, `noyau`, `endosymbiote`, `paroi`), `realSizeNote`, `functions[]` et `partners[]` (intégrité vérifiée par test). Nouvelles formes d'organites (`reticulum`, `stack`, `chain`, `star`, `elongated`). Chaque cellule expose `dimensionsNote`, `sizeComparisonFr` et un `guidedTour`. Compartiments ajoutés : lysosome, cytosquelette, dictyosomes, ribosomes 70S, mention schématique des plasmides (sans gène, sans séquence), pili. Cellule végétale : membrane distincte de la paroi.
+- **`apps/web/src/features/biolab/BioScenePlayer.tsx`** — lecteur de schéma : lecture/pause, curseur de trame, bascule des annotations, légende permanente, encart « **Ce que ce schéma ne montre pas** » et version de modèle affichée. La **lecture automatique est désactivée** lorsque `prefers-reduced-motion: reduce` est actif (le curseur reste utilisable).
+- **`apps/web/src/features/biolab/BioCellSelector.tsx`** — sélecteur SVG d'organites **accessible** (rôles `button`, `aria-pressed`, navigation clavier) qui dessine chaque compartiment selon sa forme réelle, numéroté dans l'ordre de lecture.
+- **Atlas `/biolab`** : fiches d'organites détaillées (fonctions, taille réelle, abstraction, partenaires, secteur), **visite guidée** pas à pas, **comparaison de deux cellules** listant les compartiments réellement absents de l'autre modèle, ordre de grandeur par cellule.
+- **Simulations `/biolab`** : panneaux de paramètres et contrôles pour les quatre nouveaux scénarios (éclairement, CO₂, température, durée ; cellules initiales, cycles, temps de doublement ; mode de séparation, concentrations, durée ; stimulus, température, fenêtre d'observation) et schéma animé en tête du panneau de résultats.
+- **Tests** : `garantit la mise en page des schémas` vérifie, sur les 8 scénarios **et** 5 cas extrêmes (séquence de 90 nt, 100 cellules × 6 cycles, 1 000 mmol/L, 45 °C…), que toute primitive et tout libellé restent dans le cadre à ≥ 2 px des bords, qu'aucun texte n'en recouvre un autre et qu'aucune trame n'est dupliquée ; tests dédiés pour les 8 scénarios (déterminisme, facteur limitant, 2ⁿ, conservation de la matière, tout-ou-rien) et pour l'intégrité de l'atlas (partenaires, parcours guidé).
+
+### Modifié
+- `BIOLAB_ENGINE_VERSION` → **`1.1.0`** ; `BIO_SCENARIO_MODEL` → `bio-scene-v2` ; capacités du moteur étendues (`photosynthesis-limiting-factor`, `mitosis-cell-count`, `dialysis-two-compartment`, `action-potential-threshold`, `bio-scene-v2`).
+- `AppBioLabEngine` (Web Worker) résout désormais les métadonnées sur le **catalogue complet** (`ALL_BIO_SCENARIOS`), y compris les quatre nouveaux scénarios.
+- Dictionnaire `fr` : blocs `atlas` (visite guidée, tailles, secteurs, comparaison) et `sims` (libellés des nouveaux paramètres et du lecteur de schéma).
+- Documentation : [ADR-0015](docs/ADR/0015-biolab-schemas-scenarios-atlas.md), `docs/SCIENTIFIC_MODELS.md` (§11 ter), `docs/ROADMAP.md` (Phase 6 ter), `README.md`.
+
+### Corrections de mise en page (détectées au rendu réel des schémas)
+- Légendes qui se chevauchaient sur les huit scénarios → bandeau mesuré, entrées écartées si trop larges.
+- Libellés hors cadre dans la mitose et la dialyse → zone de dessin normalisée et textes repositionnés.
+- Animations plates sur l'osmose et la dialyse (trames dupliquées) → `dedupe` et échantillonnage linéaire de la série.
+- Texte de métabolisme superposé au bandeau de légende → titres alignés sur le gabarit.
+- Pic du potentiel d'action tronqué par un pas de temps trop grossier (affiché 15,1 mV au lieu de ≈ 26 mV) → pas affiné.
+
+### Notes
+- `typecheck` sans erreur dans les 13 paquets ; **251 tests** (29 fichiers) tous passants ; `build` inchangé (PWA, 107 entrées précachées).
+- Périmètre inchangé : **aucun protocole**, aucun contenu pathogène, toxinique, de dosage ou de diagnostic. La dialyse est explicitement sans portée rénale ou thérapeutique ; les plasmides ne sont qu'une mention schématique ; la mitose ne décrit aucune culture.
+
 ## [0.10.0] — 2026-11-22 — Laboratoire étendu : structure connectée, zone de test d'effet, compartiments sanguins et parité des modules
 
 ### Ajouté

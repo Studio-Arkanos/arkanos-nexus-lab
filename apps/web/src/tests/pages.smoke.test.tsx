@@ -307,6 +307,13 @@ describe("rendu des pages (fumée)", () => {
     expect(t).toContain("Cellule eucaryote animale");
     expect(t).toContain(fr.biolab.atlas.dnaNotice);
 
+    // Atlas enrichi 0.11.0 : fiches détaillées, visite guidée, comparaison de cellules.
+    expect(c.querySelector("[data-testid='bio-organelle-card-nucleus']")).not.toBeNull();
+    expect(t).toContain("Visite guidée");
+    expect(t).toContain("Comparer deux cellules");
+    expect(t).toContain("Taille réelle");
+    expect(c.querySelectorAll("[data-testid^='bio-organelle-card-']").length).toBeGreaterThanOrEqual(8);
+
     // Passage vers l'onglet Simulations éducatives (L3)
     const simTab = Array.from(c.querySelectorAll("button[role='tab']")).find((b) =>
       b.textContent?.includes(fr.biolab.tabSimulations),
@@ -321,6 +328,34 @@ describe("rendu des pages (fumée)", () => {
     const ts = text(c);
     expect(ts).toContain("Cinétique enzymatique abstraite");
     expect(ts).toContain("Michaelis-Menten");
+  });
+
+  it("biolab 0.11.0 : scénario photosynthèse → schéma, facteur limitant et divulgation", async () => {
+    const c = await render("/biolab", [{ path: "/biolab", element: <BioLabPage /> }]);
+    const simTab = Array.from(c.querySelectorAll("button[role='tab']")).find((b) =>
+      b.textContent?.includes(fr.biolab.tabSimulations),
+    ) as HTMLButtonElement | undefined;
+    await act(async () => simTab!.click());
+    for (let i = 0; i < 6; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 25));
+      });
+    }
+    const photoBtn = Array.from(c.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Photosynthèse"),
+    ) as HTMLButtonElement | undefined;
+    expect(photoBtn).toBeDefined();
+    await act(async () => photoBtn!.click());
+    for (let i = 0; i < 6; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 25));
+      });
+    }
+    const t = text(c);
+    expect(t).toContain("Éclairement relatif");
+    expect(t).toContain("Disponibilité en CO₂");
+    // Le schéma se construit dès que le moteur a répondu : le panneau de scène est monté ou en cours.
+    expect(t).toContain("Ce que ce schéma ne montre pas");
   });
 
   it("simulations : équilibreur BigInt, garde-fou sécurité et laboratoire virtuel (5 expériences)", async () => {
