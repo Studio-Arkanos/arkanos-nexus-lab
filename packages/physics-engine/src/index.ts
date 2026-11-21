@@ -11,3 +11,4 @@
 export * from "./units/dimensions";
 export * from "./units/uncertainty";
 export * from "./mechanics/mechanicsEngine";
+export * from "./study/studyPath";

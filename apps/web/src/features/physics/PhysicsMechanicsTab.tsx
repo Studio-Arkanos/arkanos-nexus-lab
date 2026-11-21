@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   MECHANICS_ENGINE_ID,
   formatMeasurement,
@@ -109,8 +110,29 @@ export function PhysicsMechanicsTab() {
   const s = d.physics.mechanics;
   const toast = useToast();
 
-  const [experiment, setExperiment] = useState<MechanicsExperiment>("free-fall");
-  const [params, setParams] = useState<Params>({ ...DEFAULTS["free-fall"] });
+  // Pré-remplissage depuis un lien de parcours guidé (`/physique?exp=free-fall&h=20&g=1.62`).
+  // Lu une seule fois au montage : ensuite l'élève est maître de ses curseurs, et un paramètre d'URL
+  // ne doit pas reprendre la main sur ce qu'il vient de régler.
+  const [search] = useSearchParams();
+  const initial = useMemo(() => {
+    const exp = search.get("exp");
+    const known: MechanicsExperiment[] = ["free-fall", "projectile", "pendulum"];
+    const experiment0 = known.includes(exp as MechanicsExperiment) ? (exp as MechanicsExperiment) : "free-fall";
+    const base = { ...DEFAULTS[experiment0] };
+    const h = Number(search.get("h"));
+    const g = Number(search.get("g"));
+    const angle = Number(search.get("angle"));
+    const speed = Number(search.get("v"));
+    if (Number.isFinite(h) && h > 0) base.height = h;
+    if (Number.isFinite(g) && g > 0) base.gravity = g;
+    if (Number.isFinite(angle) && angle > 0) base.launchAngleDeg = angle;
+    if (Number.isFinite(speed) && speed > 0) base.launchSpeed = speed;
+    return { experiment: experiment0, params: base };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const [experiment, setExperiment] = useState<MechanicsExperiment>(initial.experiment);
+  const [params, setParams] = useState<Params>(initial.params);
   const [result, setResult] = useState<MechanicsResult | null>(null);
   const [meta, setMeta] = useState<CalculationMetadata | null>(null);
   const [error, setError] = useState<string | null>(null);

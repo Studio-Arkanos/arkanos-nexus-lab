@@ -167,6 +167,25 @@ Palier 4 du plan de mise à jour majeure : la capacité « Simulation Engine » 
   `uncertainty-v1` sans les réécrire. L'équation-solveur exact (RREF BigInt) reste à exposer dans
   l'interface, et l'analyse de données (palier 2) reste entièrement à faire.
 
+### Phase 8 — Mode Étude : lisibilité pour un public non spécialiste (0.13)
+
+Retour d'usage : « le site est incompréhensible pour quelqu'un de normal ». Le diagnostic n'était pas
+un défaut scientifique mais un défaut de **façade** — le jargon technique était exposé avant toute
+explication. Ce n'est pas un palier du brief initial : c'est une correction de justesse pédagogique.
+
+- ✅ **Trois parcours guidés** (`study-path-v1`) partant d'une question concrète, ouvrant l'outil réel
+  avec les bonnes valeurs, et se terminant par un défi vérifié par calcul.
+- ✅ **Trois niveaux de lecture** (collège / lycée / adulte) enfin **hors de la page Assistant** : le
+  système existait, il est maintenant utilisé partout où les parcours s'affichent.
+- ✅ **Mode Étude global** : les blocs « méthode et limites » de tous les moteurs affichent une
+  explication en clair au lieu d'un identifiant de moteur, d'un niveau L1/L2 et d'une empreinte
+  SHA-256. La traçabilité complète reste accessible en désactivant le mode.
+- ✅ **Zéro trace** : aucun score, aucune progression, aucune réponse enregistrée.
+- ✅ **Tests** : 18 nouveaux (11 sur les parcours, 7 sur l'interface), **394 au total / 38 fichiers**.
+- ⚠️ **Non vérifié** : lisibilité réelle en classe ou sur vidéoprojecteur.
+- ⏭️ **Suite** : parcours pour les modules restants (matériaux, BioLab, labo de chimie), et
+  réécriture progressive des textes de page qui restent destinés à un public initié.
+
 ## Transversal (chaque phase)
 
 - Mise à jour datée des jeux de données, CHANGELOG, tests, documentation des modèles.

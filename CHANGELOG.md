@@ -2,6 +2,73 @@
 
 Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont en UTC.
 
+## [0.13] — 2026-11-15 — Mode Étude : parcours guidés, trois niveaux de lecture et défis vérifiés par calcul
+
+### Contexte
+
+Retour d'usage après la 0.12 : « le site est incompréhensible pour quelqu'un de normal ». Le constat
+est fondé et il ne visait pas le contenu scientifique, mais la **façade** : un élève ou un visiteur
+curieux rencontrait « L1 », « propagation GUM », « RREF BigInt », « CIP », « nexus-mass 1.1.0 » et
+une empreinte SHA-256 avant d'avoir compris à quoi servait la page.
+
+Un système à trois niveaux de lecture (`discovery` / `lycée` / `supérieur`) existait déjà dans le
+moteur de l'assistant, mais **il était enfermé dans la page Assistant** : les autres modules n'en
+profitaient pas. Le mode Étude étend donc l'existant plutôt que d'ajouter une couche parallèle.
+
+### Ajouté
+
+- **Trois parcours guidés** (`study-path-v1`, dans `physics-engine`), 11 étapes au total :
+  - *D'où vient le 18 de l'eau ?* — lire une fiche d'atome, compter les atomes d'une formule,
+    additionner les masses molaires, en déduire une proportion massique (4 étapes) ;
+  - *Pourquoi la combustion du méthane « équilibrée » ne l'est pas toujours* — compter des deux
+    côtés, résoudre le système, et comprendre ce qu'équilibrer **ne prouve pas** (3 étapes) ;
+  - *Une plume et un marteau tombent-ils en même temps ?* — la formule de chute libre, l'absence de
+    la masse, et le changement de gravité (Terre 9,81 → Lune 1,62) (3 étapes).
+- **Trois niveaux de lecture** (`collège`, `lycée`, `adulte`), choisis au premier passage et mémorisés
+  dans les préférences. Chaque étape est rédigée **distinctement** dans les trois niveaux — un test
+  vérifie que les trois textes diffèrent réellement, faute de quoi le réglage ne serait que décoratif.
+- **Défis vérifiés par calcul**, pas par comparaison de texte : la fonction `check` recalcule l'écart
+  et l'affiche en pourcentage. On ne peut pas réussir en devinant, et un élève qui se trompe
+  apprend *de combien* il se trompe. Indice immédiat, correction complète après deux échecs.
+- **Liens vers l'outil réel** : chaque étape ouvre le module concerné avec les bonnes valeurs
+  pré-remplies (`/physique?exp=free-fall&h=20&g=1.62`). L'élève manipule l'outil, il ne lit pas une
+  capture d'écran.
+- **Mode Étude global** (Paramètres → Mode Étude) : le bloc « méthode et limites » de **tous** les
+  moteurs affiche une explication en clair (« Comment c'est calculé ») au lieu du nom du moteur, de
+  son niveau de modèle et de l'empreinte SHA-256. Aucune fonction n'est retirée : la traçabilité
+  complète reste accessible en désactivant le mode, car elle est une exigence du cahier des charges.
+- **Aucune trace** : ni score, ni prénom, ni progression, ni réponse enregistrée. C'est un choix
+  explicite pour un usage scolaire — rien ne quitte l'appareil, rien ne compare les élèves.
+
+### Tests
+
+- **11 nouveaux tests dans `physics-engine`** (`studyPath.test.ts`) : cohérence du contenu (trois
+  niveaux réellement distincts, routes cibles réelles, identifiants uniques) et surtout **exactitude
+  des corrections** — chaque défi est vérifié avec la bonne réponse (acceptée) et une mauvaise
+  (refusée). Un parcours pédagogique faux serait le pire défaut possible ici : il enseignerait une
+  erreur.
+- **7 nouveaux tests d'interface** (`study.test.tsx`) : choix du niveau, affichage des parcours, défi
+  juste, défi faux avec écart chiffré, déblocage indice → correction, présence du lien pré-rempli
+  vers l'outil, parcours inexistant.
+- **Total : 394 tests / 38 fichiers** (contre 373 / 36). `typecheck` 14/14 sans erreur.
+- Références analytiques recontrôlées indépendamment : `2 × 1,008 + 15,999 = 18,015` ;
+  `w(O) = 88,81 %` ; `√(40/9,81) = 2,019 s` ; `√(40/1,62) = 4,969 s`.
+
+### Mesures
+
+- Bundle : **11 Mo**, **113 entrées de précache** (+4), soit **+30 Kio** pour les trois parcours.
+- Toujours aucune dépendance d'exécution ajoutée.
+
+### Limites assumées
+
+- **Trois parcours seulement** : les autres modules (matériaux, BioLab, laboratoire de chimie)
+  n'ont pas encore de parcours guidé.
+- **Le mode Étude ne réécrit pas tous les textes** de l'application. Il neutralise le jargon des
+  blocs de calcul, mais plusieurs pages restent rédigées pour un public initié. C'est un premier
+  pas honnête, pas une traduction complète.
+- **Non vérifié** : le rendu et la lisibilité réelle sur le PC du fondateur et sur un vidéoprojecteur
+  de classe.
+
 ## [0.12] — 2026-11-15 — Palier 4 : moteur de simulation physique (mécanique, unités, incertitudes)
 
 ### Contexte

@@ -19,6 +19,7 @@ const LabPage = lazy(() => import("@/features/lab/LabPage"));
 const BioLabPage = lazy(() => import("@/features/biolab/BioLabPage"));
 const AssistantPage = lazy(() => import("@/features/assistant/AssistantPage"));
 const PhysicsPage = lazy(() => import("@/features/physics/PhysicsPage"));
+const StudyPage = lazy(() => import("@/features/study/StudyPage"));
 const ComingSoonPage = lazy(() => import("@/features/placeholders/ComingSoonPage"));
 const NotFoundPage = lazy(() => import("@/features/placeholders/NotFoundPage"));
 
@@ -42,6 +43,9 @@ export function AppRoutes() {
         <Route path="/labo" element={<LabPage />} />
         <Route path="/biolab" element={<BioLabPage />} />
         <Route path="/physique" element={<PhysicsPage />} />
+        <Route path="/etude" element={<StudyPage />} />
+        <Route path="/etude/:pathId" element={<StudyPage />} />
+        <Route path="/etude/:pathId/:stepIndex" element={<StudyPage />} />
         <Route path="/assistant" element={<AssistantPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

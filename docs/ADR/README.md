@@ -22,3 +22,4 @@ Format : *Contexte → Décision → Conséquences*. Une ADR n'est jamais modifi
 | [0016](0016-pwa-sous-chemin-et-exactitude-acido-basique.md) | PWA en sous-chemin, exactitude acido-basique et révision transverse 0.11.1 | acceptée | 2026-11-15 |
 | [0017](0017-perf-profil-honore-et-garde-fous-uis.md) | Profil de performance réellement appliqué et garde-fous contre le gel de l'interface (0.11.2) | acceptée | 2026-11-15 |
 | [0018](0018-physique-briques-transversales-et-solutions-analytiques.md) | Physique 0.12 : briques transversales (dimensions, incertitudes) d'abord, solutions analytiques plutôt qu'intégration numérique | acceptée | 2026-11-15 |
+| [0019](0019-mode-etude-parcours-guides.md) | Mode Étude 0.13 : parcours guidés, trois niveaux de lecture et défis vérifiés par calcul | acceptée | 2026-11-15 |
