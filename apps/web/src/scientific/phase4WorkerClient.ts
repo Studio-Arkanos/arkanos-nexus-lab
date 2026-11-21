@@ -6,7 +6,7 @@
 import {
   BIOLAB_ENGINE_ID,
   BIOLAB_ENGINE_VERSION,
-  BIO_SCENARIOS,
+  ALL_BIO_SCENARIOS,
   createBioLabEngine,
   runBioLabSync,
   type BioLabInput,
@@ -173,7 +173,7 @@ export function createAppBioLabEngine(): ScientificEngine<BioLabInput, BioLabOut
         return base.run(input, context);
       }
       const started = Date.now();
-      const s = BIO_SCENARIOS.find((x) => x.id === input?.scenarioId);
+      const s = ALL_BIO_SCENARIOS.find((x) => x.id === input?.scenarioId);
       const meta = await startMetadata({
         engine: spec,
         method: `biolab-${input?.scenarioId ?? "unknown"} (Web Worker)`,

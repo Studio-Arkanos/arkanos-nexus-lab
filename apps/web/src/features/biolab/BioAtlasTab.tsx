@@ -13,6 +13,15 @@ import { Viewer2D } from "@/features/molecules/Viewer2D";
 import { Viewer3D } from "@/features/molecules/Viewer3D";
 import { useDict } from "@/i18n";
 import { BioDisclosureCard } from "./BioDisclosureCard";
+import { BioCellSelector } from "./BioCellSelector";
+
+const SECTOR_LABELS: Record<string, string> = {
+  membrane: "Membrane",
+  cytosol: "Cytosol",
+  noyau: "Noyau",
+  endosymbiote: "Endosymbiote",
+  paroi: "Paroi",
+};
 
 export function BioAtlasTab() {
   const d = useDict();
@@ -20,12 +29,38 @@ export function BioAtlasTab() {
 
   const [cellId, setCellId] = useState<CellModelId>("eukaryote-animal");
   const cell = useMemo(() => CELL_MODELS.find((c) => c.id === cellId) ?? CELL_MODELS[0]!, [cellId]);
-  const [selectedOrgId, setSelectedOrgId] = useState<string>(cell.organelles[0]!.id);
+  const [selectedOrgId, setSelectedOrgId] = useState<string>(
+    cell.guidedTour?.[0] ?? cell.organelles[0]!.id,
+  );
   const [dnaMode, setDnaMode] = useState<"3d" | "2d">("3d");
+  const [compareId, setCompareId] = useState<CellModelId | null>(null);
+
+  const orderedOrganelles = useMemo(
+    () => [...cell.organelles].sort((a, b) => (a.order ?? 99) - (b.order ?? 99)),
+    [cell],
+  );
 
   const activeOrganelle = useMemo(
     () => cell.organelles.find((o) => o.id === selectedOrgId) ?? cell.organelles[0]!,
     [cell, selectedOrgId],
+  );
+
+  const partnerNames = useMemo(
+    () =>
+      (activeOrganelle.partners ?? [])
+        .map((id) => cell.organelles.find((o) => o.id === id)?.name ?? id)
+        .filter(Boolean),
+    [activeOrganelle, cell],
+  );
+
+  const tourIndex = useMemo(
+    () => (cell.guidedTour ?? []).indexOf(activeOrganelle.id),
+    [cell.guidedTour, activeOrganelle.id],
+  );
+
+  const compareCell = useMemo(
+    () => (compareId ? (CELL_MODELS.find((c) => c.id === compareId) ?? null) : null),
+    [compareId],
   );
 
   const bdnaSdf = useMemo(() => buildCanonicalBdnaSdf(10), []);
@@ -34,7 +69,7 @@ export function BioAtlasTab() {
   const handleSelectCell = (id: CellModelId) => {
     setCellId(id);
     const nextCell = CELL_MODELS.find((c) => c.id === id) ?? CELL_MODELS[0]!;
-    setSelectedOrgId(nextCell.organelles[0]!.id);
+    setSelectedOrgId(nextCell.guidedTour?.[0] ?? nextCell.organelles[0]!.id);
   };
 
   return (
@@ -59,147 +94,175 @@ export function BioAtlasTab() {
 
         <div className="grid-2" style={{ alignItems: "start" }}>
           <div className="stack">
-            <svg viewBox="0 0 360 250" className="bio-cell-svg" role="img" aria-label={cell.title}>
-              {cell.id === "eukaryote-plant" ? (
-                <polygon
-                  points="45,25 315,25 335,125 315,225 45,225 25,125"
-                  fill="rgba(47, 209, 130, 0.08)"
-                  stroke="#4de39c"
-                  strokeWidth="4"
-                />
-              ) : cell.id === "prokaryote" ? (
-                <>
-                  <rect
-                    x="45"
-                    y="45"
-                    width="250"
-                    height="150"
-                    rx="75"
-                    fill="rgba(255, 180, 84, 0.07)"
-                    stroke="#ffb454"
-                    strokeWidth="4"
-                  />
-                  <path
-                    d="M 295 120 Q 320 95 338 122 T 355 118"
-                    fill="none"
-                    stroke="#35e0ff"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                  />
-                </>
-              ) : (
-                <ellipse
-                  cx="180"
-                  cy="125"
-                  rx="145"
-                  ry="98"
-                  fill="rgba(53, 224, 255, 0.07)"
-                  stroke="#35e0ff"
-                  strokeWidth="3.5"
-                />
-              )}
-
-              {cell.organelles
-                .filter((o) => o.shape !== "wall")
-                .map((org) => {
-                  const isSel = org.id === activeOrganelle.id;
-                  const sw = isSel ? 3 : 1.5;
-                  return (
-                    <g
-                      key={org.id}
-                      style={{ cursor: "pointer" }}
-                      onClick={() => setSelectedOrgId(org.id)}
-                    >
-                      {org.shape === "circle" && (
-                        <circle
-                          cx={org.x}
-                          cy={org.y}
-                          r={org.id.includes("ribosome") ? 10 : 28}
-                          fill={org.color}
-                          fillOpacity={isSel ? 0.48 : 0.25}
-                          stroke={org.color}
-                          strokeWidth={sw}
-                        />
-                      )}
-                      {org.shape === "oval" && (
-                        <ellipse
-                          cx={org.x}
-                          cy={org.y}
-                          rx={org.id === "vacuole" ? 64 : 36}
-                          ry={org.id === "vacuole" ? 42 : 22}
-                          fill={org.color}
-                          fillOpacity={isSel ? 0.45 : 0.22}
-                          stroke={org.color}
-                          strokeWidth={sw}
-                        />
-                      )}
-                      {org.shape === "capsule" && (
-                        <rect
-                          x={org.x - 24}
-                          y={org.y - 12}
-                          width="48"
-                          height="24"
-                          rx="12"
-                          fill={org.color}
-                          fillOpacity={isSel ? 0.48 : 0.24}
-                          stroke={org.color}
-                          strokeWidth={sw}
-                        />
-                      )}
-                      <text
-                        x={org.x}
-                        y={org.y + 4}
-                        textAnchor="middle"
-                        fill="#eef6ff"
-                        fontSize="10"
-                        fontWeight={isSel ? "700" : "500"}
-                      >
-                        {org.name.split(" ")[0]}
-                      </text>
-                    </g>
-                  );
-                })}
-            </svg>
+            <BioCellSelector cell={cell} selectedId={activeOrganelle.id} onSelect={setSelectedOrgId} />
+            <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+              <Badge tone="cy">
+                {cell.organelles.length} {b.organelleCountSuffix}
+              </Badge>
+              {cell.dimensionsNote && <Badge tone="vio">{cell.dimensionsNote}</Badge>}
+            </div>
+            {cell.sizeComparisonFr && (
+              <p className="small mut" style={{ margin: 0 }}>
+                <strong>{b.orderOfMagnitude} :</strong> {cell.sizeComparisonFr}
+              </p>
+            )}
+            {(cell.guidedTour ?? []).length > 0 && (
+              <div className="bio-tour" role="group" aria-label={b.tourTitle}>
+                <button
+                  type="button"
+                  className="btn btn--sm"
+                  disabled={tourIndex <= 0}
+                  onClick={() => {
+                    const tour = cell.guidedTour ?? [];
+                    const prev = tour[Math.max(0, tourIndex - 1)];
+                    if (prev) setSelectedOrgId(prev);
+                  }}
+                >
+                  <Icon name="chevron-left" size={14} /> {b.tourPrev}
+                </button>
+                <span className="small mut">
+                  {b.tourTitle} : {tourIndex >= 0 ? tourIndex + 1 : "—"} / {(cell.guidedTour ?? []).length}
+                </span>
+                <button
+                  type="button"
+                  className="btn btn--sm btn--primary"
+                  disabled={tourIndex >= (cell.guidedTour ?? []).length - 1}
+                  onClick={() => {
+                    const tour = cell.guidedTour ?? [];
+                    const next = tour[Math.min(tour.length - 1, tourIndex + 1)];
+                    if (next) setSelectedOrgId(next);
+                  }}
+                >
+                  {b.tourNext} <Icon name="chevron-right" size={14} />
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="stack">
             <div className="kicker">{b.organellePickerTitle}</div>
-            <div className="row" style={{ flexWrap: "wrap", gap: 6 }}>
-              {cell.organelles.map((org) => (
-                <button
-                  key={org.id}
-                  type="button"
-                  className={`bio-org-chip ${org.id === activeOrganelle.id ? "bio-org-chip--active" : ""}`}
-                  onClick={() => setSelectedOrgId(org.id)}
-                >
-                  <span
-                    style={{
-                      width: 10,
-                      height: 10,
-                      borderRadius: 99,
-                      background: org.color,
-                      display: "inline-block",
-                    }}
-                  />
-                  <span className="small">{org.name}</span>
-                </button>
-              ))}
-            </div>
-
-            <div className="bio-metric stack" style={{ gap: 6 }}>
-              <div className="row between">
-                <strong>{activeOrganelle.name}</strong>
-                <Badge tone="cy">{d.provenance.pedagogicalModel}</Badge>
-              </div>
-              <p className="small" style={{ margin: 0 }}>{activeOrganelle.role}</p>
-              <p className="mut small" style={{ margin: 0 }}>
-                <strong>Abstraction :</strong> {activeOrganelle.abstractionNote}
-              </p>
+            <div className="bio-organelle-list">
+              {orderedOrganelles.map((org) => {
+                const selected = org.id === activeOrganelle.id;
+                return (
+                  <button
+                    key={org.id}
+                    type="button"
+                    className="bio-organelle-card"
+                    aria-pressed={selected}
+                    onClick={() => setSelectedOrgId(org.id)}
+                    data-testid={`bio-organelle-card-${org.id}`}
+                  >
+                    <span
+                      style={{
+                        width: 11,
+                        height: 11,
+                        borderRadius: 99,
+                        background: org.color,
+                        display: "inline-block",
+                        marginTop: 4,
+                      }}
+                    />
+                    <span style={{ minWidth: 0 }}>
+                      <span className="bio-organelle-card__head">
+                        <strong>
+                          {org.order ? `${org.order}. ` : ""}
+                          {org.name}
+                        </strong>
+                        {org.sector && <span className="small mut">
+                          {b.sectorLabel} : {SECTOR_LABELS[org.sector]}
+                        </span>}
+                      </span>
+                      <span className="small" style={{ display: "block", marginTop: 3 }}>
+                        {selected ? org.role : `${org.role.slice(0, 96)}${org.role.length > 96 ? "…" : ""}`}
+                      </span>
+                      {selected && (org.functions ?? []).length > 0 && (
+                        <ul className="bio-organelle-card__functions">
+                          {(org.functions ?? []).map((f) => (
+                            <li key={f}>{f}</li>
+                          ))}
+                        </ul>
+                      )}
+                      <span className="bio-organelle-card__facts">
+                        {org.realSizeNote && (
+                          <span>
+                            {b.realSizePrefix} : {org.realSizeNote}
+                          </span>
+                        )}
+                        {selected && org.abstractionNote && (
+                          <span>
+                            {b.abstractionPrefix} : {org.abstractionNote}
+                          </span>
+                        )}
+                        {selected && partnerNames.length > 0 && (
+                          <span>
+                            {b.partnersPrefix} : {partnerNames.join(", ")}
+                          </span>
+                        )}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
 
             <BioDisclosureCard disclosure={cell.disclosure} />
           </div>
         </div>
+
+        <Panel title={b.compareTitle} className="stack">
+          <div className="row" style={{ flexWrap: "wrap", gap: 6 }}>
+            {CELL_MODELS.filter((c) => c.id !== cell.id).map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                className={`btn btn--sm ${compareId === c.id ? "btn--primary" : ""}`}
+                onClick={() => setCompareId(compareId === c.id ? null : c.id)}
+              >
+                {c.title.split(" (")[0]}
+              </button>
+            ))}
+          </div>
+          {compareCell ? (
+            <div className="bio-compare">
+              {[cell, compareCell].map((c) => {
+                const ids = new Set(c.organelles.map((o) => o.id));
+                return (
+                  <div key={c.id} className="bio-compare__col">
+                    <h4>{c.title}</h4>
+                    <p className="small mut" style={{ marginTop: 0 }}>
+                      {c.subtitle}
+                    </p>
+                    <p className="small" style={{ margin: "0 0 6px" }}>
+                      {c.dimensionsNote ?? c.scaleNote}
+                    </p>
+                    <ul className="small" style={{ margin: 0, paddingLeft: 16 }}>
+                      {c.organelles.map((o) => (
+                        <li key={o.id}>{o.name}</li>
+                      ))}
+                    </ul>
+                    <p className="bio-compare__missing" style={{ margin: "6px 0 0" }}>
+                      {c.id === cell.id ? b.compareReference : `${b.compareMissing} :`}
+                      {c.id !== cell.id && (
+                        <>
+                          {" "}
+                          {cell.organelles
+                            .filter((o) => !ids.has(o.id))
+                            .map((o) => o.name)
+                            .join(", ") || "aucun"}
+                        </>
+                      )}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="small mut" style={{ margin: 0 }}>
+              {b.compareHint}
+            </p>
+          )}
+        </Panel>
       </Panel>
 
       <div className="grid-2" style={{ alignItems: "start" }}>

@@ -18,3 +18,4 @@ Format : *Contexte → Décision → Conséquences*. Une ADR n'est jamais modifi
 | [0012](0012-nexus-ai-assistant-local-dabord.md) | Phase 5 : NEXUS AI, assistant scientifique pédagogique local-d'abord | acceptée | 2026-11-15 |
 | [0013](0013-labo-de-chimie-virtuel.md) | Phase 6 : Labo de chimie virtuel (`wetlab-simulator`), verrerie, mélanges et organismes modèles | acceptée | 2026-11-21 |
 | [0014](0014-structure-connectee-compartiments-et-parite.md) | Extension 0.10.0 : structure connectée, compartiments sanguins et parité des modules | acceptée | 2026-11-22 |
+| [0015](0015-biolab-schemas-scenarios-atlas.md) | BioLab 0.11.0 : schémas calculés (`bio-scene-v2`), quatre scénarios supplémentaires et atlas cellulaire enrichi | acceptée | 2026-11-15 |

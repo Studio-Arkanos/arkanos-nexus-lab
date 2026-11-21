@@ -144,3 +144,143 @@
   flex-direction: column;
   gap: 8px;
 }
+
+/* ------------------------------------------------------------------ */
+/* Schémas détaillés (bio-scene-v1)                                   */
+/* ------------------------------------------------------------------ */
+
+.bio-scene {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius-md, 12px);
+  border: 1px solid var(--line);
+  background: #0a1424;
+}
+
+.bio-scene__controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.bio-scene__controls input[type="range"] {
+  flex: 1;
+  min-width: 140px;
+}
+
+.bio-scene__legend {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.bio-scene__legend-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 0.82em;
+  color: var(--mut);
+}
+
+.bio-org-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Cellules : fiches d'organites détaillées */
+.bio-organelle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bio-organelle-card {
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  width: 100%;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.bio-organelle-card:hover {
+  border-color: var(--cy);
+}
+
+.bio-organelle-card[aria-pressed="true"] {
+  border-color: var(--cy);
+  background: rgba(53, 224, 255, 0.07);
+}
+
+.bio-organelle-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bio-organelle-card__functions {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  font-size: 0.84em;
+  color: var(--mut);
+}
+
+.bio-organelle-card__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 6px;
+  font-size: 0.82em;
+  color: var(--mut);
+}
+
+.bio-tour {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px dashed var(--line);
+}
+
+.bio-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.bio-compare__col {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.bio-compare__col h4 {
+  margin: 0 0 6px;
+  font-size: 0.95em;
+}
+
+.bio-compare__missing {
+  color: var(--mut);
+  font-size: 0.82em;
+}

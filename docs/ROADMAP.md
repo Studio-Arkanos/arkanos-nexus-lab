@@ -103,6 +103,14 @@ Reste à faire pour clore formellement la phase 1 : vérification manuelle sur u
 
 - ✅ **Tests & PWA** : **230 tests passants** (`typecheck` 13/13, 29 fichiers, PWA 107 entrées précachées).
 
+## Phase 6 ter — BioLab enrichi : schémas, expériences et descriptions ✅ livrée en 0.11.0 (2026-11-15)
+
+- ✅ **Schémas calculés par le moteur (`bio-scene-v2`)** : module `packages/biolab-engine/src/scenes.ts`, huit constructeurs purs, canvas normalisé 460 × 280 en trois zones (titre, dessin, légende), légende mesurée et **trames dédupliquées**. L'interface ne dessine plus rien : `BioScenePlayer` projette les primitives reçues, avec lecture/pause, curseur et désactivation de la lecture automatique sous `prefers-reduced-motion`.
+- ✅ **Mise en page testée** : test `garantit la mise en page des schémas` — tout reste dans le cadre à ≥ 2 px des bords, aucun libellé superposé, aucune trame dupliquée, vérifié sur les 8 scénarios et 5 cas extrêmes (séquence 90 nt, 100 cellules × 6 cycles, 1 000 mmol/L, 45 °C…).
+- ✅ **Quatre scénarios supplémentaires (`biolab-simulator 1.1.0`)** : photosynthèse (facteur limitant nommé), mitose (croissance 2ⁿ sur 5 phases), dialyse/diffusion (deux compartiments, matière conservée), potentiel d'action (tout-ou-rien, seuil −55 mV, réfractaire dépendant de la température). Chacun porte `BioModelDisclosure`, badge `pedagogicalModel` et références.
+- ✅ **Atlas cellulaire enrichi (`cell-atlas-v2`)** : ordre de lecture, secteur, taille réelle, fonctions et partenaires pour chaque compartiment (membrane, noyau, réticulum, Golgi, mitochondrie, lysosome, cytosquelette, paroi, vacuole, chloroplaste, dictyosomes, nucléoïde, ribosomes 70S, flagelle, pili) ; `dimensionsNote`, `sizeComparisonFr`, parcours guidé et vue **comparer deux cellules**.
+- ✅ **Tests & PWA** : **251 tests passants** (`typecheck` 13/13, 29 fichiers).
+
 ## Transversal (chaque phase)
 
 - Mise à jour datée des jeux de données, CHANGELOG, tests, documentation des modèles.

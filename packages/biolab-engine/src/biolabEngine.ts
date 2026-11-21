@@ -17,8 +17,22 @@ import {
   type ValidationResult,
 } from "@nexus-lab/simulation-contracts";
 import { checkBioLabSafety } from "./safety";
+import {
+  actionPotentialScene,
+  dialysisScene,
+  dogmaScene,
+  enzymeScene,
+  membraneScene,
+  metabolismScene,
+  mitosisScene,
+  photosynthesisScene,
+} from "./scenes";
 import type {
+  ActionPotentialInput,
   BioLabInput,
+  DialysisInput,
+  MitosisInput,
+  PhotosynthesisInput,
   BioLabOutput,
   BioScenarioId,
   BioScenarioSpec,
@@ -30,7 +44,7 @@ import type {
 } from "./types";
 
 export const BIOLAB_ENGINE_ID = "biolab-simulator";
-export const BIOLAB_ENGINE_VERSION = "1.0.0";
+export const BIOLAB_ENGINE_VERSION = "1.1.0";
 
 const GAS_CONSTANT_R = 8.314462618; // J·mol⁻¹·K⁻¹ (exact SI 2019 / CODATA)
 
@@ -77,6 +91,7 @@ export const BIO_SCENARIOS: readonly BioScenarioSpec[] = [
     title: "Cinétique enzymatique abstraite (Michaelis-Menten)",
     subtitle: "Vitesse initiale théorique v₀ = Vmax·[S] / (Km + [S]) avec inhibition compétitive schématique.",
     category: "Enzymologie",
+    badge: "pedagogicalModel",
     disclosure: {
       phenomenon: "Catalyse enzymatique à un substrat en régime quasi-stationnaire.",
       abstractionLevel: "L3 — Modèle cinétique hyperbolique idéalisé (1913, Briggs-Haldane).",
@@ -98,6 +113,7 @@ export const BIO_SCENARIOS: readonly BioScenarioSpec[] = [
     title: "Membrane plasmique & osmose (modèle van 't Hoff)",
     subtitle: "Pression osmotique idéale et variation relative du volume cellulaire selon le milieu.",
     category: "Membrane",
+    badge: "pedagogicalModel",
     disclosure: {
       phenomenon: "Flux net d'eau passif à travers une membrane semi-perméable idéale.",
       abstractionLevel: "L3 — Modèle thermodynamique simplifié (loi de van 't Hoff + relaxation exponentielle abstraite).",
@@ -119,6 +135,7 @@ export const BIO_SCENARIOS: readonly BioScenarioSpec[] = [
     title: "Transcription ADN → ARNm & Code génétique",
     subtitle: "Lecture pédagogique d'une courte séquence ADN abstraite vers l'ARNm et la séquence peptidique.",
     category: "Génétique scolaire",
+    badge: "pedagogicalModel",
     disclosure: {
       phenomenon: "Complémentarité des bases (A/T/G/C → A/U/G/C) et traduction par codons triplets.",
       abstractionLevel: "L1 — Correspondance déterministe stricte via le code génétique standard (64 codons).",
@@ -140,6 +157,7 @@ export const BIO_SCENARIOS: readonly BioScenarioSpec[] = [
     title: "Métabolisme énergétique scolaire (Respiration vs Fermentation)",
     subtitle: "Bilan stœchiométrique pédagogique comparé en équivalents ATP, NADH et CO₂ par mole de glucose.",
     category: "Métabolisme",
+    badge: "pedagogicalModel",
     disclosure: {
       phenomenon: "Catabolisme énergétique simplifié du glucose en voie aérobie vs fermentations.",
       abstractionLevel: "L1/L3 — Bilan stœchiométrique académique idéalisé (valeurs manuels standard).",
@@ -158,10 +176,98 @@ export const BIO_SCENARIOS: readonly BioScenarioSpec[] = [
   },
 ];
 
+/** Scénarios ajoutés en 1.1.0 : photosynthèse, mitose, dialyse, potentiel d'action. */
+export const BIO_SCENARIOS_EXTENDED: readonly BioScenarioSpec[] = [
+  {
+    id: "photosynthesis",
+    title: "Photosynthèse (phase claire & cycle de Calvin)",
+    subtitle: "Bilan scolaire 6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂, avec facteur limitant explicite (lumière, CO₂, température).",
+    category: "Métabolisme",
+    badge: "pedagogicalModel",
+    disclosure: {
+      phenomenon: "Conversion de l'énergie lumineuse en énergie chimique dans le chloroplaste.",
+      abstractionLevel: "L1/L3 — Bilan stœchiométrique + réponse saturante pédagogique (loi du facteur limitant).",
+      representedVariables: ["Éclairement relatif", "Disponibilité en CO₂", "Température (5–40 °C)", "Durée d'observation"],
+      ignoredVariables: ["Photosystèmes I/II détaillés", "Photorespiration et fluorescence", "Rendement quantique réel et conductance stomatique"],
+      dataUsed: "Bilans photosynthétiques scolaires (équation globale de la photosynthèse oxygénique).",
+      validityLimits: [
+        "Réponse produit de deux saturations (lumière, CO₂) et d'un facteur thermique en cloche : aucune constante mesurée.",
+        "Aucune prédiction de rendement agricole ni de croissance réelle de plante.",
+      ],
+      illustrationVsPrediction: "Illustration du facteur limitant : le schéma et les valeurs changent avec les paramètres, sans valeur agronomique.",
+    },
+    references: [{ label: "Équation bilan de la photosynthèse oxygénique (biologie générale)" }],
+  },
+  {
+    id: "mitosis",
+    title: "Mitose & prolifération cellulaire (modèle 2ⁿ)",
+    subtitle: "Progression prophase → métaphase → anaphase → télophase → cytodiérèse, avec compte de cellules en 2ⁿ.",
+    category: "Génétique scolaire",
+    badge: "pedagogicalModel",
+    disclosure: {
+      phenomenon: " Division cellulaire conservative : une cellule mère donne deux cellules filles génétiquement identiques (modèle).".trim(),
+      abstractionLevel: "L0/L1 — Chronologie conceptuelle + croissance exponentielle discrète.",
+      representedVariables: ["Nombre de cellules initiales", "Nombre de cycles", "Temps de doublement scolaire", "Phase du cycle"],
+      ignoredVariables: ["Points de contrôle G1/S/G2/M", "Fuseau et kinétochores détaillés", "Méiose, anomalies chromosomiques, apoptose"],
+      dataUsed: "Chronologie classique de la mitose (biologie cellulaire générale).",
+      validityLimits: [
+        "Les durées sont des valeurs scolaires : aucune mesure sur culture réelle, aucun protocole de culture.",
+        "Le modèle suppose une division parfaite, sans mort cellulaire ni phase de latence.",
+      ],
+      illustrationVsPrediction: "Chronologie pédagogique : ne prédit ni croissance tumorale ni comportement cellulaire réel.",
+    },
+    references: [{ label: "Phases de la mitose (biologie cellulaire générale)" }],
+  },
+  {
+    id: "dialysis",
+    title: "Dialyse & diffusion à travers une membrane",
+    subtitle: "Deux compartiments séparés par une membrane : rapprochement exponentiel des concentrations (modèle).",
+    category: "Membrane",
+    badge: "pedagogicalModel",
+    disclosure: {
+      phenomenon: "Diffusion passive d'un soluté le long de son gradient de concentration.",
+      abstractionLevel: "L3 — Loi de Fick simplifiée à deux compartiments (relaxation exponentielle).",
+      representedVariables: ["Concentration interne", "Concentration du bain", "Mode (diffusion, dialyse, filtration)", "Durée"],
+      ignoredVariables: ["Débit de perfusion, pression hydrostatique", "Sélectivité membranaire réelle et colmatage", "Transport actif"],
+      dataUsed: "Modèle à deux compartiments (premier ordre).",
+      validityLimits: [
+        "Aucune sélectivité par taille de molécule : le modèle ne distingue pas les solutés entre eux.",
+        "Aucune application rénale, médicale ou thérapeutique ; aucun protocole de dialyse.",
+      ],
+      illustrationVsPrediction: "Illustration du gradient et de l'équilibre : jamais une prescription de dialyse.",
+    },
+    references: [{ label: "Loi de Fick et modèle à deux compartiments" }],
+  },
+  {
+    id: "action-potential",
+    title: "Potentiel d'action (seuil & dépolarisation)",
+    subtitle: "Potentiel de repos −70 mV, seuil −55 mV, pic ≈ +30 mV : tout-ou-rien et période réfractaire schématiques.",
+    category: "Membrane",
+    badge: "pedagogicalModel",
+    disclosure: {
+      phenomenon: "Dépolarisation transitoire de la membrane d'une cellule excitable au-delà d'un seuil.",
+      abstractionLevel: "L3 — Trace analytique de type Hodgkin-Huxley simplifiée (formes gaussiennes et exponentielle).",
+      representedVariables: ["Intensité du stimulus", "Température (10–40 °C)", "Durée d'observation", "Potentiel de membrane (mV)"],
+      ignoredVariables: ["Conductances Na⁺/K⁺ mesurées", "Propagation axonale et synapses", "Effets de médicaments ou d'anesthésiques"],
+      dataUsed: "Valeurs scolaires de repos (−70 mV), seuil (−55 mV) et pic (+30 mV).",
+      validityLimits: [
+        "Aucune conductance ionique réelle, aucune cinétique de canal, aucune température physiologique imposée.",
+        "Le modèle ne distingue pas types neuronaux ni pathologies.",
+      ],
+      illustrationVsPrediction: "Illustration du tout-ou-rien : aucune valeur diagnostique, pharmacologique ou clinique.",
+    },
+    references: [{ label: "Potentiel d'action — valeurs scolaires classiques" }],
+  },
+];
+
+/** Catalogue complet (8 scénarios depuis 1.1.0). */
+export const ALL_BIO_SCENARIOS: readonly BioScenarioSpec[] = [...BIO_SCENARIOS, ...BIO_SCENARIOS_EXTENDED];
+
 export function findBioScenario(id: BioScenarioId): BioScenarioSpec {
-  return BIO_SCENARIOS.find((s) => s.id === id) ?? BIO_SCENARIOS[0]!;
+  return ALL_BIO_SCENARIOS.find((s) => s.id === id) ?? ALL_BIO_SCENARIOS[0]!;
 }
 
+const r1 = (n: number) => Math.round(n * 10) / 10;
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 
@@ -219,6 +325,14 @@ function runEnzymeKinetics(input: EnzymeKineticsInput): BioLabOutput {
         ? `Un inhibiteur compétitif élève Km apparent à ${r2(kmApp)} mmol/L sans modifier Vmax à saturation.`
         : "Sans inhibiteur ([I]/Ki = 0), la courbe de référence seule est tracée.",
     ],
+    scene: enzymeScene({
+      vMax,
+      km,
+      kmApp,
+      inhibitorRatio,
+      substrateAtMax: maxSubstrate,
+      v0: vAtMaxS,
+    }),
   };
 }
 
@@ -275,6 +389,13 @@ function runMembraneOsmosis(input: MembraneOsmosisInput): BioLabOutput {
       "En milieu hypertonique (C_ext > C_int), l'eau quitte la cellule schématique (plasmolyse / contraction).",
       "Le modèle borne Veq/V₀ dans [0,35 ; 2,20] et n'évalue pas la rupture mécanique membranaire réelle.",
     ],
+    scene: membraneScene({
+      internal_mOsm: internalOsmolarity_mOsm,
+      external_mOsm: externalOsmolarity_mOsm,
+      equilibriumVolume: clampedEqVolume,
+      volumeSeries: points,
+      temperature_C: temperature_C,
+    }),
   };
 }
 
@@ -343,6 +464,14 @@ function runCentralDogma(input: CentralDogmaInput): BioLabOutput {
         ? `Les ${remainder} nucléotide(s) en fin de brin ne forment pas un codon complet et sont ignorés.`
         : "La séquence est un multiple exact de 3 nucléotides.",
     ],
+    scene: dogmaScene({
+      codingDna: cleanDna,
+      templateDna: templateDna3to5,
+      mrna: mrna5to3,
+      codons,
+      aminoAcids3,
+      gcPercent,
+    }),
   };
 }
 
@@ -381,6 +510,14 @@ function runCellularRespiration(input: CellularRespirationInput): BioLabOutput {
         "La fourchette 30–32 ATP par glucose (vs ancien chiffre scolaire 36–38) reflète les valeurs biochimiques modernes (~2,5 ATP/NADH et ~1,5 ATP/FADH₂).",
         "Bilan global idéal : C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O.",
       ],
+      scene: metabolismScene({
+        pathway: 0,
+        glucoseMoles,
+        atpMin,
+        atpMax,
+        co2,
+        o2,
+      }),
     };
   }
 
@@ -408,6 +545,7 @@ function runCellularRespiration(input: CellularRespirationInput): BioLabOutput {
       explanation: [
         "En absence d'oxygène, la réduction du pyruvate en lactate permet de régénérer le NAD⁺ nécessaire à la poursuite de la glycolyse.",
       ],
+      scene: metabolismScene({ pathway: 1, glucoseMoles, atpMin: atp, atpMax: atp, co2: 0, o2: 0, lactate }),
     };
   }
 
@@ -435,7 +573,360 @@ function runCellularRespiration(input: CellularRespirationInput): BioLabOutput {
     explanation: [
       "Bilan théorique abstrait uniquement : aucune consigne fermentaire ni de production n'est fournie.",
     ],
+    scene: metabolismScene({ pathway: 2, glucoseMoles, atpMin: atp, atpMax: atp, co2, o2: 0, ethanol: eth }),
   };
+}
+
+
+/* ------------------------------------------------------------------ */
+/* 5. Photosynthèse (1.1.0)                                            */
+/* ------------------------------------------------------------------ */
+
+function runPhotosynthesis(input: PhotosynthesisInput): BioLabOutput {
+  const spec = findBioScenario("photosynthesis");
+  const { lightIntensity, co2Availability, temperature_C, durationMin } = input.params;
+  const light = clamp01(lightIntensity);
+  const co2 = clamp01(co2Availability);
+
+  // Facteur thermique en cloche : optimum pédagogique à 25 °C, chute aux extrêmes.
+  const thermal =
+    temperature_C <= 25 ? 0.35 + 0.65 * ((temperature_C - 5) / 20) : 1 - 0.55 * ((temperature_C - 25) / 15);
+  const thermalFactor = clampRange(thermal, 0.1, 1);
+
+  // Michaélis pédagogiques : saturation de la lumière (K = 0,35) et du CO₂ (K = 0,4).
+  const lightFactor = light / (light + 0.35);
+  const co2Factor = co2 / (co2 + 0.4);
+  // Facteur limitant explicite : celui qui minimise la réponse relative.
+  const candidates: Array<{ id: string; label: string; factor: number }> = [
+    { id: "lumiere", label: "éclairement", factor: lightFactor },
+    { id: "co2", label: "CO₂", factor: co2Factor },
+    { id: "temperature", label: "température", factor: thermalFactor },
+  ];
+  const limiting = candidates.reduce((a, b) => (b.factor < a.factor ? b : a));
+
+  const rate = lightFactor * co2Factor * thermalFactor;
+  const maxRate = 1 / (1 + 0.35) / (1 + 0.4); // valeur à saturation complète, × 1 thermique
+  const relativeRate = clampRange(rate / maxRate, 0, 1);
+
+  const o2Produced = r2(6 * relativeRate * durationMin * 0.01);
+  const glucoseProduced = r2(relativeRate * durationMin * 0.01);
+  const atpUsed = r2(18 * relativeRate * durationMin * 0.01);
+  const co2Fixed = r2(6 * relativeRate * durationMin * 0.01);
+
+  const limitationFr = `Facteur limitant simulé : ${limiting.label} (indice ${r2(limiting.factor)} sur 1).`;
+  const series: BioSeries[] = [
+    {
+      name: "Débit relatif de photosynthèse",
+      color: "#4de39c",
+      points: Array.from({ length: 21 }, (_, i) => {
+        const l = i / 20;
+        const f = (l / (l + 0.35)) * co2Factor * thermalFactor;
+        return { x: r2(l), y: r3(clampRange(f / maxRate, 0, 1)) };
+      }),
+    },
+  ];
+
+  return {
+    scenarioId: "photosynthesis",
+    title: spec.title,
+    summary: `Débit relatif ${Math.round(relativeRate * 100)} % · ${limitationFr} · ${glucoseProduced} mol de glucose et ${o2Produced} mol de O₂ (modèle, ${r2(durationMin)} min).`,
+    disclosure: spec.disclosure,
+    metrics: [
+      { label: "Débit relatif de photosynthèse", value: String(Math.round(relativeRate * 100)), unit: "%", status: "computed" },
+      { label: "O₂ produit (modèle)", value: String(o2Produced), unit: "mol", status: "computed" },
+      { label: "CO₂ fixé (modèle)", value: String(co2Fixed), unit: "mol", status: "computed" },
+      { label: "ATP/NADPH consommés (modèle)", value: String(atpUsed), unit: "mol équiv.", status: "computed" },
+      { label: "Facteur thermique", value: String(r2(thermalFactor)), unit: "sur 1", status: "computed" },
+    ],
+    chart: {
+      title: "Réponse au facteur lumineux (facteurs CO₂ et température fixés)",
+      xLabel: "Éclairement relatif (0–1)",
+      yLabel: "Débit relatif (0–1)",
+      series,
+    },
+    table: {
+      headers: ["Paramètre", "Valeur du modèle", "Effet sur le débit"],
+      rows: [
+        ["Éclairement relatif", r2(light), r2(lightFactor)],
+        ["Disponibilité CO₂", r2(co2), r2(co2Factor)],
+        ["Température (°C)", r2(temperature_C), r2(thermalFactor)],
+        ["Durée d'observation (min)", r2(durationMin), "—"],
+        ["Débit relatif global", r2(relativeRate), "—"],
+      ],
+    },
+    explanation: [
+      "La phase claire (thylakoïdes) produit ATP et NADPH à partir de la lumière et de l'eau ; le cycle de Calvin (stroma) fixe le CO₂.",
+      limitationFr,
+      "Loi du facteur limitant : augmenter un facteur non limitant ne change presque pas le débit ; le modèle le montre explicitement.",
+      "Aucune valeur agronomique : ni rendement de culture, ni croissance réelle de plante.",
+    ],
+    scene: photosynthesisScene({
+      light,
+      co2,
+      temperature_C,
+      o2Produced,
+      glucoseProduced,
+      atpUsed,
+      limitationFr,
+    }),
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. Mitose (1.1.0)                                                   */
+/* ------------------------------------------------------------------ */
+
+const MITOSIS_PHASES: Array<{ id: string; label: string; detail: string }> = [
+  {
+    id: "prophase",
+    label: "Prophase",
+    detail: "Les chromosomes se condensent, l'enveloppe nucléaire se désorganise (modèle conceptuel).",
+  },
+  {
+    id: "metaphase",
+    label: "Métaphase",
+    detail: "Les chromosomes s'alignent sur la plaque équatoriale, attachés au fuseau.",
+  },
+  {
+    id: "anaphase",
+    label: "Anaphase",
+    detail: "Les chromatides sœurs migrent vers les pôles opposés.",
+  },
+  {
+    id: "telophase",
+    label: "Télophase",
+    detail: "Deux noyaux fils se reconstituent, les chromosomes se décondensent.",
+  },
+  {
+    id: "cytocinese",
+    label: "Cytodiérèse",
+    detail: "Le cytoplasme se sépare : deux cellules filles génétiquement identiques (modèle).",
+  },
+];
+
+function runMitosis(input: MitosisInput): BioLabOutput {
+  const spec = findBioScenario("mitosis");
+  const { initialCells, cycles, doublingTimeMin } = input.params;
+  const finalCells = Math.round(initialCells * 2 ** cycles);
+  const totalTimeMin = r2(cycles * doublingTimeMin);
+
+  // Chronologie : chaque cycle occupe une tranche de temps, découpée en 5 phases.
+  const phases = Array.from({ length: cycles }, (_, c) =>
+    MITOSIS_PHASES.map((p, i) => ({
+      ...p,
+      cycle: c + 1,
+      startMin: r2(c * doublingTimeMin + (i * doublingTimeMin) / 5),
+      cells: c === 0 ? initialCells : Math.round(initialCells * 2 ** c),
+      detail: `Cycle ${c + 1} — ${p.detail}`,
+    })),
+  ).flat();
+
+  const growthSeries: BioSeries = {
+    name: "Cellules décrites (2ⁿ)",
+    color: "#9b7bff",
+    points: Array.from({ length: cycles + 1 }, (_, c) => ({ x: c, y: initialCells * 2 ** c })),
+  };
+
+  return {
+    scenarioId: "mitosis",
+    title: spec.title,
+    summary: `${initialCells} cellule(s) → ${finalCells} après ${cycles} cycle(s) de ${r2(doublingTimeMin)} min, soit ${totalTimeMin} min (modèle 2ⁿ, sans mort cellulaire).`,
+    disclosure: spec.disclosure,
+    metrics: [
+      { label: "Cellules initiales", value: String(initialCells), status: "computed" },
+      { label: "Cellules après division (modèle)", value: String(finalCells), status: "computed" },
+      { label: "Durée totale du modèle", value: String(totalTimeMin), unit: "min", status: "computed" },
+      { label: "Phases décrites", value: String(phases.length), status: "computed" },
+    ],
+    chart: {
+      title: "Croissance discrète du nombre de cellules (2ⁿ)",
+      xLabel: "Cycle de division",
+      yLabel: "Cellules décrites",
+      series: [growthSeries],
+    },
+    table: {
+      headers: ["Cycle", "Phase", "Début modèle (min)", "Cellules décrites"],
+      rows: phases.map((p) => [p.cycle, p.label, p.startMin, p.cells]),
+    },
+    explanation: [
+      "Chaque cycle double le nombre de cellules décrites : c'est une croissance exponentielle discrète, pas une cinétique continue.",
+      "La mitose est conservative : les deux cellules filles reçoivent le même jeu de chromosomes (modèle).",
+      "Aucun protocole de culture, aucune condition de milieu, aucune durée mesurée sur organisme réel.",
+    ],
+    scene: mitosisScene({ phases, initialCells, cycles, finalCells }),
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* 7. Dialyse / diffusion (1.1.0)                                      */
+/* ------------------------------------------------------------------ */
+
+const DIALYSIS_MODE_LABELS: Record<DialysisInput["params"]["mode"], string> = {
+  "diffusion-simple": "Diffusion simple (sans membrane sélective)",
+  dialyse: "Dialyse (membrane semi-perméable)",
+  filtration: "Filtration (gradient imposé, modèle)",
+};
+
+function runDialysis(input: DialysisInput): BioLabOutput {
+  const spec = findBioScenario("dialysis");
+  const { insideConcentration_mM, outsideConcentration_mM, mode, durationMin } = input.params;
+
+  // Constante de transfert pédagogique selon le mode (min⁻¹).
+  const k = mode === "diffusion-simple" ? 0.05 : mode === "dialyse" ? 0.09 : 0.14;
+  // Conservation de la matière : volume identique de part et d'autre (modèle).
+  const mean = (insideConcentration_mM + outsideConcentration_mM) / 2;
+  const samples: Array<{ x: number; y: number; y2: number }> = [];
+  for (let i = 0; i <= 12; i++) {
+    const t = r2((durationMin * i) / 12);
+    const inside = r2(mean + (insideConcentration_mM - mean) * Math.exp(-k * t));
+    samples.push({ x: t, y: inside, y2: r2(2 * mean - inside) });
+  }
+  const finalInside = samples[samples.length - 1]!.y;
+  const finalOutside = samples[samples.length - 1]!.y2;
+  const gradient0 = r2(Math.abs(insideConcentration_mM - outsideConcentration_mM));
+  const gradientEnd = r2(Math.abs(finalInside - finalOutside));
+
+  const series: BioSeries[] = [
+    { name: "Concentration interne", color: "#ffd166", points: samples.map((p) => ({ x: p.x, y: p.y })) },
+    { name: "Concentration du bain", color: "#35e0ff", points: samples.map((p) => ({ x: p.x, y: p.y2 })) },
+  ];
+
+  return {
+    scenarioId: "dialysis",
+    title: spec.title,
+    summary: `${DIALYSIS_MODE_LABELS[mode]} · gradient ${gradient0} → ${gradientEnd} mmol/L après ${r2(durationMin)} min (k = ${k} min⁻¹, modèle à deux compartiments).`,
+    disclosure: spec.disclosure,
+    metrics: [
+      { label: "Mode de séparation", value: DIALYSIS_MODE_LABELS[mode], status: "computed" },
+      { label: "Gradient initial", value: String(gradient0), unit: "mmol/L", status: "computed" },
+      { label: "Gradient final", value: String(gradientEnd), unit: "mmol/L", status: "computed" },
+      { label: "Concentration interne finale", value: String(finalInside), unit: "mmol/L", status: "computed" },
+    ],
+    chart: {
+      title: "Rapprochement des concentrations (deux compartiments)",
+      xLabel: "Temps modèle (min)",
+      yLabel: "Concentration (mmol/L)",
+      series,
+    },
+    table: {
+      headers: ["Temps modèle (min)", "Interne (mmol/L)", "Bain (mmol/L)", "Gradient (mmol/L)"],
+      rows: samples.map((p) => [p.x, p.y, p.y2, r2(Math.abs(p.y - p.y2))]),
+    },
+    explanation: [
+      "Le soluté diffuse du compartiment le plus concentré vers le moins concentré, jusqu'à égalisation dans ce modèle.",
+      "La membrane sélective n'est pas simulée molécule par molécule : le modèle ne distingue ni les tailles ni les charges.",
+      "Aucune application rénale, médicale ou thérapeutique ; aucun protocole de dialyse n'est fourni.",
+    ],
+    scene: dialysisScene({
+      inside_mM: insideConcentration_mM,
+      outside_mM: outsideConcentration_mM,
+      mode,
+      modeLabel: DIALYSIS_MODE_LABELS[mode],
+      series: samples,
+      finalInside,
+      finalOutside,
+    }),
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* 8. Potentiel d'action (1.1.0)                                       */
+/* ------------------------------------------------------------------ */
+
+function runActionPotential(input: ActionPotentialInput): BioLabOutput {
+  const spec = findBioScenario("action-potential");
+  const { stimulus, temperature_C, durationMs } = input.params;
+  const threshold = 0.35;
+  const fired = stimulus >= threshold;
+  // Loi d'Arrhenius simplifiée : la durée du pic diminue quand la température augmente.
+  const speed = clampRange(Math.exp(0.035 * (temperature_C - 25)), 0.45, 1.9);
+  const upMs = 1.4 / speed;
+  const downMs = 2.6 / speed;
+  const refractoryMs = 6 / speed;
+  const peak_mV = 30;
+
+  const trace: Array<{ x: number; y: number }> = [];
+  const stepMs = durationMs > 30 ? 0.5 : 0.25;
+  for (let t = 0; t <= durationMs + 1e-9; t += stepMs) {
+    let mv = -70;
+    if (fired && t <= refractoryMs) {
+      if (t <= upMs) {
+        mv = -70 + (peak_mV + 70) * (t / upMs);
+      } else if (t <= upMs + downMs) {
+        const k = (t - upMs) / downMs;
+        mv = peak_mV - (peak_mV + 90) * k;
+      } else {
+        const k = (t - upMs - downMs) / Math.max(0.5, refractoryMs - upMs - downMs);
+        mv = -90 + 20 * (1 - Math.exp(-3 * k));
+      }
+    } else if (!fired) {
+      // Stimulus sous-liminaire : simple dépolarisation passive et retour au repos.
+      mv = -70 + 8 * stimulus * Math.exp(-t / 3);
+    } else {
+      mv = -70 + 2 * Math.exp(-(t - refractoryMs) / 4);
+    }
+    trace.push({ x: r1(t), y: r1(mv) });
+  }
+
+  const peak = fired ? Math.max(...trace.map((p) => p.y)) : Math.max(...trace.map((p) => p.y));
+  const series: BioSeries[] = [
+    { name: "Potentiel de membrane", color: fired ? "#4de39c" : "#7fd4ff", points: trace },
+    {
+      name: "Seuil (−55 mV)",
+      color: "#ffb454",
+      points: [
+        { x: 0, y: -55 },
+        { x: r1(durationMs), y: -55 },
+      ],
+    },
+  ];
+
+  return {
+    scenarioId: "action-potential",
+    title: spec.title,
+    summary: fired
+      ? `Stimulus ${Math.round(stimulus * 100)} % ≥ seuil ${Math.round(threshold * 100)} % : potentiel d'action déclenché (pic modèle ${r1(peak)} mV, réfractaire ${r1(refractoryMs)} ms à ${r2(temperature_C)} °C).`
+      : `Stimulus ${Math.round(stimulus * 100)} % < seuil : dépolarisation passive, retour au repos (−70 mV).`,
+    disclosure: spec.disclosure,
+    metrics: [
+      { label: "Réponse", value: fired ? "Potentiel d'action" : "Sous-liminaire", status: "computed" },
+      { label: "Seuil du modèle", value: String(Math.round(threshold * 100)), unit: "%", status: "computed" },
+      { label: "Pic de membrane", value: fired ? String(r1(peak)) : "aucun", unit: "mV", status: "computed" },
+      { label: "Période réfractaire (modèle)", value: String(r1(refractoryMs)), unit: "ms", status: "computed" },
+    ],
+    chart: {
+      title: "Trace de potentiel de membrane (tout-ou-rien)",
+      xLabel: "Temps (ms)",
+      yLabel: "Potentiel (mV)",
+      series,
+    },
+    table: {
+      headers: ["Temps (ms)", "Potentiel (mV)"],
+      rows: trace.filter((_, i) => i % 2 === 0).map((p) => [p.x, p.y]),
+    },
+    explanation: [
+      "Le potentiel d'action suit la loi du tout-ou-rien : au-delà du seuil, l'amplitude ne dépend plus de l'intensité du stimulus.",
+      "La température modifie la durée du pic dans le modèle (facteur exponentiel borné), sans prétendre reproduire une cinétique de canaux.",
+      "Aucune application clinique, pharmacologique ou diagnostique ; aucune valeur normative.",
+    ],
+    scene: actionPotentialScene({
+      stimulus,
+      threshold,
+      fired,
+      temperature_C,
+      trace,
+      peak_mV: peak,
+      refractoryMs,
+    }),
+  };
+}
+
+function clamp01(v: number): number {
+  return clampRange(v, 0, 1);
+}
+
+function clampRange(v: number, lo: number, hi: number): number {
+  return v < lo ? lo : v > hi ? hi : v;
 }
 
 export function validateBioLabInput(raw: unknown): ValidationResult {
@@ -444,7 +935,7 @@ export function validateBioLabInput(raw: unknown): ValidationResult {
     return { valid: false, issues: [{ code: "INVALID_INPUT", message: "Entrée attendue sous forme d'objet.", severity: "error" }] };
   }
   const inp = raw as Partial<BioLabInput>;
-  if (!inp.scenarioId || !["enzyme-kinetics", "membrane-osmosis", "central-dogma", "cellular-respiration"].includes(inp.scenarioId)) {
+  if (!inp.scenarioId || !ALL_BIO_SCENARIOS.some((s) => s.id === inp.scenarioId)) {
     issues.push({ code: "INVALID_SCENARIO", message: "Scénario BioLab inconnu.", path: "scenarioId", severity: "error" });
     return { valid: false, issues };
   }
@@ -497,6 +988,57 @@ export function validateBioLabInput(raw: unknown): ValidationResult {
     if (![0, 1, 2].includes(p.pathwayMode as number)) {
       issues.push({ code: "INVALID_PATHWAY", message: "Voie métabolique non reconnue (0, 1 ou 2).", severity: "error" });
     }
+  } else if (inp.scenarioId === "photosynthesis") {
+    const p = inp.params as Partial<PhotosynthesisInput["params"]>;
+    if (typeof p.lightIntensity !== "number" || p.lightIntensity < 0 || p.lightIntensity > 1) {
+      issues.push({ code: "RANGE_LIGHT", message: "L'éclairement relatif doit être entre 0 et 1.", path: "params.lightIntensity", severity: "error" });
+    }
+    if (typeof p.co2Availability !== "number" || p.co2Availability < 0 || p.co2Availability > 1) {
+      issues.push({ code: "RANGE_CO2", message: "La disponibilité en CO₂ doit être entre 0 et 1.", path: "params.co2Availability", severity: "error" });
+    }
+    if (typeof p.temperature_C !== "number" || p.temperature_C < 5 || p.temperature_C > 40) {
+      issues.push({ code: "RANGE_TEMP", message: "Température du modèle photosynthétique entre 5 et 40 °C.", path: "params.temperature_C", severity: "error" });
+    }
+    if (typeof p.durationMin !== "number" || p.durationMin < 1 || p.durationMin > 240) {
+      issues.push({ code: "RANGE_DURATION", message: "Durée d'observation entre 1 et 240 min.", path: "params.durationMin", severity: "error" });
+    }
+  } else if (inp.scenarioId === "mitosis") {
+    const p = inp.params as Partial<MitosisInput["params"]>;
+    if (typeof p.initialCells !== "number" || !Number.isInteger(p.initialCells) || p.initialCells < 1 || p.initialCells > 100) {
+      issues.push({ code: "RANGE_CELLS", message: "Le nombre de cellules initiales doit être un entier entre 1 et 100.", path: "params.initialCells", severity: "error" });
+    }
+    if (typeof p.cycles !== "number" || !Number.isInteger(p.cycles) || p.cycles < 1 || p.cycles > 6) {
+      issues.push({ code: "RANGE_CYCLES", message: "Le nombre de cycles doit être un entier entre 1 et 6 (au-delà, le modèle perd sa lisibilité).", path: "params.cycles", severity: "error" });
+    }
+    if (typeof p.doublingTimeMin !== "number" || p.doublingTimeMin < 10 || p.doublingTimeMin > 1440) {
+      issues.push({ code: "RANGE_DOUBLING", message: "Le temps de doublement doit être entre 10 et 1 440 min.", path: "params.doublingTimeMin", severity: "error" });
+    }
+  } else if (inp.scenarioId === "dialysis") {
+    const p = inp.params as Partial<DialysisInput["params"]>;
+    if (typeof p.insideConcentration_mM !== "number" || p.insideConcentration_mM < 0 || p.insideConcentration_mM > 1000) {
+      issues.push({ code: "RANGE_CIN", message: "Concentration interne entre 0 et 1 000 mmol/L.", path: "params.insideConcentration_mM", severity: "error" });
+    }
+    if (typeof p.outsideConcentration_mM !== "number" || p.outsideConcentration_mM < 0 || p.outsideConcentration_mM > 1000) {
+      issues.push({ code: "RANGE_COUT", message: "Concentration du bain entre 0 et 1 000 mmol/L.", path: "params.outsideConcentration_mM", severity: "error" });
+    }
+    const modes = ["diffusion-simple", "dialyse", "filtration"];
+    if (typeof p.mode !== "string" || !modes.includes(p.mode)) {
+      issues.push({ code: "INVALID_MODE", message: "Mode de séparation non reconnu.", path: "params.mode", severity: "error" });
+    }
+    if (typeof p.durationMin !== "number" || p.durationMin < 1 || p.durationMin > 360) {
+      issues.push({ code: "RANGE_DURATION", message: "Durée d'observation entre 1 et 360 min.", path: "params.durationMin", severity: "error" });
+    }
+  } else if (inp.scenarioId === "action-potential") {
+    const p = inp.params as Partial<ActionPotentialInput["params"]>;
+    if (typeof p.stimulus !== "number" || p.stimulus < 0 || p.stimulus > 1) {
+      issues.push({ code: "RANGE_STIMULUS", message: "L'intensité du stimulus doit être entre 0 et 1.", path: "params.stimulus", severity: "error" });
+    }
+    if (typeof p.temperature_C !== "number" || p.temperature_C < 5 || p.temperature_C > 45) {
+      issues.push({ code: "RANGE_TEMP", message: "Température entre 5 et 45 °C.", path: "params.temperature_C", severity: "error" });
+    }
+    if (typeof p.durationMs !== "number" || p.durationMs < 2 || p.durationMs > 60) {
+      issues.push({ code: "RANGE_DURATION", message: "Fenêtre d'observation entre 2 et 60 ms.", path: "params.durationMs", severity: "error" });
+    }
   }
 
   return { valid: issues.every((i) => i.severity !== "error"), issues };
@@ -512,6 +1054,18 @@ export function runBioLabSync(input: BioLabInput): BioLabOutput {
       return runCentralDogma(input);
     case "cellular-respiration":
       return runCellularRespiration(input);
+    case "photosynthesis":
+      return runPhotosynthesis(input);
+    case "mitosis":
+      return runMitosis(input);
+    case "dialysis":
+      return runDialysis(input);
+    case "action-potential":
+      return runActionPotential(input);
+    default: {
+      const exhaustive: never = input;
+      throw new Error(`Scénario BioLab non pris en charge : ${String((exhaustive as { scenarioId?: string }).scenarioId)}`);
+    }
   }
 }
 
@@ -537,14 +1091,25 @@ export function createBioLabEngine(): ScientificEngine<BioLabInput, BioLabOutput
     version: BIOLAB_ENGINE_VERSION,
     name: "Simulateur biochimique et cellulaire abstrait",
     modelLevel: "L3",
-    capabilities: ["enzyme-kinetics-abstract", "membrane-osmosis-model", "central-dogma-code", "cellular-respiration-balance", "safety-guard"],
+    capabilities: [
+      "enzyme-kinetics-abstract",
+      "membrane-osmosis-model",
+      "central-dogma-code",
+      "cellular-respiration-balance",
+      "photosynthesis-limiting-factor",
+      "mitosis-cell-count",
+      "dialysis-two-compartment",
+      "action-potential-threshold",
+      "bio-scene-v2",
+      "safety-guard",
+    ],
     async isAvailable() {
       return true;
     },
     validateInput: validateBioLabInput,
     async run(input: BioLabInput, context?: EngineContext): Promise<EngineResult<BioLabOutput>> {
       const started = Date.now();
-      const spec = BIO_SCENARIOS.find((s) => s.id === (input as Partial<BioLabInput>)?.scenarioId);
+      const spec = ALL_BIO_SCENARIOS.find((s) => s.id === (input as Partial<BioLabInput>)?.scenarioId);
       const meta = await startMetadata({
         engine: { id: BIOLAB_ENGINE_ID, version: BIOLAB_ENGINE_VERSION, modelLevel: "L3" },
         method: `biolab-${(input as Partial<BioLabInput>)?.scenarioId ?? "unknown"}`,

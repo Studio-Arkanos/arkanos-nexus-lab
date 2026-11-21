@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import {
-  BIO_SCENARIOS,
+  ALL_BIO_SCENARIOS,
   biolabToCsv,
   type BioLabInput,
   type BioLabOutput,
   type BioScenarioId,
   type BioSeries,
+  type DialysisMode,
 } from "@nexus-lab/biolab-engine";
+import { BioScenePlayer } from "./BioScenePlayer";
 import type { CalculationMetadata } from "@nexus-lab/simulation-contracts";
 import { CalculationMeta } from "@/components/CalculationMeta";
 import { Icon } from "@/components/Icon";
@@ -77,6 +79,7 @@ const DNA_PRESETS = [
 
 export function BioSimulationsTab() {
   const d = useDict();
+  const st = d.biolab.sims;
   const b = d.biolab.sims;
   const toast = useToast();
 
@@ -101,6 +104,28 @@ export function BioSimulationsTab() {
   const [glucoseMoles, setGlucoseMoles] = useState(1);
   const [pathwayMode, setPathwayMode] = useState<0 | 1 | 2>(0);
 
+  // Photosynthesis (1.1.0)
+  const [lightIntensity, setLightIntensity] = useState(0.7);
+  const [co2Availability, setCo2Availability] = useState(0.5);
+  const [photoTempC, setPhotoTempC] = useState(25);
+  const [photoDuration, setPhotoDuration] = useState(30);
+
+  // Mitosis (1.1.0)
+  const [initialCells, setInitialCells] = useState(1);
+  const [cycles, setCycles] = useState(2);
+  const [doublingTime, setDoublingTime] = useState(90);
+
+  // Dialysis (1.1.0)
+  const [insideConc, setInsideConc] = useState(200);
+  const [outsideConc, setOutsideConc] = useState(40);
+  const [dialysisMode, setDialysisMode] = useState<DialysisMode>("dialyse");
+  const [dialysisDuration, setDialysisDuration] = useState(60);
+
+  // Action potential (1.1.0)
+  const [stimulus, setStimulus] = useState(0.5);
+  const [apTempC, setApTempC] = useState(25);
+  const [apDuration, setApDuration] = useState(20);
+
   const [output, setOutput] = useState<BioLabOutput | null>(null);
   const [meta, setMeta] = useState<CalculationMetadata | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -110,14 +135,49 @@ export function BioSimulationsTab() {
     if (!engine) return;
     const ctrl = new AbortController();
 
-    const input: BioLabInput =
-      scenarioId === "enzyme-kinetics"
-        ? { scenarioId, params: { vMax, km, maxSubstrate: maxSub, inhibitorRatio: inhRatio } }
-        : scenarioId === "membrane-osmosis"
-          ? { scenarioId, params: { internalOsmolarity_mOsm: osmInt, externalOsmolarity_mOsm: osmExt, temperature_C: tempC } }
-          : scenarioId === "central-dogma"
-            ? { scenarioId, params: { codingDna: dnaSeq, label: dnaNote } }
-            : { scenarioId, params: { glucoseMoles, pathwayMode } };
+    const inputs: { [K in BioScenarioId]: Extract<BioLabInput, { scenarioId: K }> } = {
+      "enzyme-kinetics": {
+        scenarioId: "enzyme-kinetics",
+        params: { vMax, km, maxSubstrate: maxSub, inhibitorRatio: inhRatio },
+      },
+      "membrane-osmosis": {
+        scenarioId: "membrane-osmosis",
+        params: {
+          internalOsmolarity_mOsm: osmInt,
+          externalOsmolarity_mOsm: osmExt,
+          temperature_C: tempC,
+        },
+      },
+      "central-dogma": { scenarioId: "central-dogma", params: { codingDna: dnaSeq, label: dnaNote } },
+      "cellular-respiration": { scenarioId: "cellular-respiration", params: { glucoseMoles, pathwayMode } },
+      photosynthesis: {
+        scenarioId: "photosynthesis",
+        params: {
+          lightIntensity,
+          co2Availability,
+          temperature_C: photoTempC,
+          durationMin: photoDuration,
+        },
+      },
+      mitosis: {
+        scenarioId: "mitosis",
+        params: { initialCells, cycles, doublingTimeMin: doublingTime },
+      },
+      dialysis: {
+        scenarioId: "dialysis",
+        params: {
+          insideConcentration_mM: insideConc,
+          outsideConcentration_mM: outsideConc,
+          mode: dialysisMode,
+          durationMin: dialysisDuration,
+        },
+      },
+      "action-potential": {
+        scenarioId: "action-potential",
+        params: { stimulus, temperature_C: apTempC, durationMs: apDuration },
+      },
+    };
+    const input: BioLabInput = inputs[scenarioId];
 
     void engine.run(input, { signal: ctrl.signal }).then((res) => {
       if (ctrl.signal.aborted) return;
@@ -132,7 +192,34 @@ export function BioSimulationsTab() {
     });
 
     return () => ctrl.abort();
-  }, [scenarioId, vMax, km, maxSub, inhRatio, osmInt, osmExt, tempC, dnaSeq, dnaNote, glucoseMoles, pathwayMode]);
+  }, [
+    scenarioId,
+    vMax,
+    km,
+    maxSub,
+    inhRatio,
+    osmInt,
+    osmExt,
+    tempC,
+    dnaSeq,
+    dnaNote,
+    glucoseMoles,
+    pathwayMode,
+    lightIntensity,
+    co2Availability,
+    photoTempC,
+    photoDuration,
+    initialCells,
+    cycles,
+    doublingTime,
+    insideConc,
+    outsideConc,
+    dialysisMode,
+    dialysisDuration,
+    stimulus,
+    apTempC,
+    apDuration,
+  ]);
 
   const handleSaveReport = async () => {
     if (!output) return;
@@ -151,7 +238,7 @@ export function BioSimulationsTab() {
     <div className="bio-layout">
       <Panel title={b.scenariosTitle} className="stack">
         <div className="bio-scenario-list">
-          {BIO_SCENARIOS.map((sc) => (
+          {ALL_BIO_SCENARIOS.map((sc) => (
             <button
               key={sc.id}
               type="button"
@@ -265,6 +352,207 @@ export function BioSimulationsTab() {
               </label>
             </div>
           )}
+          {scenarioId === "photosynthesis" && (
+            <div className="bio-controls">
+              <label className="field">
+                <span>
+                  {st.photoLight} ({Math.round(lightIntensity * 100)} %)
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={lightIntensity}
+                  onChange={(e) => setLightIntensity(Number(e.target.value))}
+                />
+              </label>
+              <label className="field">
+                <span>
+                  {st.photoCo2} ({Math.round(co2Availability * 100)} %)
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={co2Availability}
+                  onChange={(e) => setCo2Availability(Number(e.target.value))}
+                />
+              </label>
+              <label className="field">
+                <span>
+                  {st.photoTemp} ({photoTempC} °C)
+                </span>
+                <input
+                  type="range"
+                  min={5}
+                  max={40}
+                  step={1}
+                  value={photoTempC}
+                  onChange={(e) => setPhotoTempC(Number(e.target.value))}
+                />
+              </label>
+              <label className="field">
+                <span>
+                  {st.photoDuration} ({photoDuration} min)
+                </span>
+                <input
+                  type="range"
+                  min={5}
+                  max={120}
+                  step={5}
+                  value={photoDuration}
+                  onChange={(e) => setPhotoDuration(Number(e.target.value))}
+                />
+              </label>
+            </div>
+          )}
+
+          {scenarioId === "mitosis" && (
+            <div className="bio-controls">
+              <label className="field">
+                <span>
+                  {st.mitosisCells} ({initialCells})
+                </span>
+                <input
+                  type="range"
+                  min={1}
+                  max={8}
+                  step={1}
+                  value={initialCells}
+                  onChange={(e) => setInitialCells(Number(e.target.value))}
+                />
+              </label>
+              <label className="field">
+                <span>
+                  {st.mitosisCycles} ({cycles})
+                </span>
+                <input
+                  type="range"
+                  min={1}
+                  max={4}
+                  step={1}
+                  value={cycles}
+                  onChange={(e) => setCycles(Number(e.target.value))}
+                />
+              </label>
+              <label className="field">
+                <span>
+                  {st.mitosisDoubling} ({doublingTime} min)
+                </span>
+                <input
+                  type="range"
+                  min={60}
+                  max={240}
+                  step={10}
+                  value={doublingTime}
+                  onChange={(e) => setDoublingTime(Number(e.target.value))}
+                />
+              </label>
+            </div>
+          )}
+
+          {scenarioId === "dialysis" && (
+            <div className="bio-controls">
+              <div className="field">
+                <label htmlFor="bio-dialysis-mode">{st.dialysisMode}</label>
+                <select
+                  id="bio-dialysis-mode"
+                  className="select"
+                  value={dialysisMode}
+                  onChange={(e) => setDialysisMode(e.target.value as DialysisMode)}
+                >
+                  <option value="diffusion-simple">Diffusion simple</option>
+                  <option value="dialyse">Dialyse (membrane semi-perméable)</option>
+                  <option value="filtration">Filtration (gradient imposé)</option>
+                </select>
+              </div>
+              <label className="field">
+                <span>
+                  {st.dialysisInside} ({insideConc} mmol/L)
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={400}
+                  step={10}
+                  value={insideConc}
+                  onChange={(e) => setInsideConc(Number(e.target.value))}
+                />
+              </label>
+              <label className="field">
+                <span>
+                  {st.dialysisOutside} ({outsideConc} mmol/L)
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={400}
+                  step={10}
+                  value={outsideConc}
+                  onChange={(e) => setOutsideConc(Number(e.target.value))}
+                />
+              </label>
+              <label className="field">
+                <span>
+                  {st.dialysisDuration} ({dialysisDuration} min)
+                </span>
+                <input
+                  type="range"
+                  min={10}
+                  max={180}
+                  step={10}
+                  value={dialysisDuration}
+                  onChange={(e) => setDialysisDuration(Number(e.target.value))}
+                />
+              </label>
+            </div>
+          )}
+
+          {scenarioId === "action-potential" && (
+            <div className="bio-controls">
+              <label className="field">
+                <span>
+                  {st.apStimulus} ({Math.round(stimulus * 100)} % · seuil 35 %)
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={stimulus}
+                  onChange={(e) => setStimulus(Number(e.target.value))}
+                />
+              </label>
+              <label className="field">
+                <span>
+                  {st.apTemp} ({apTempC} °C)
+                </span>
+                <input
+                  type="range"
+                  min={10}
+                  max={40}
+                  step={1}
+                  value={apTempC}
+                  onChange={(e) => setApTempC(Number(e.target.value))}
+                />
+              </label>
+              <label className="field">
+                <span>
+                  {st.apDuration} ({apDuration} ms)
+                </span>
+                <input
+                  type="range"
+                  min={4}
+                  max={40}
+                  step={1}
+                  value={apDuration}
+                  onChange={(e) => setApDuration(Number(e.target.value))}
+                />
+              </label>
+            </div>
+          )}
         </Panel>
 
         {error && <Notice kind="error">{error}</Notice>}
@@ -317,6 +605,8 @@ export function BioSimulationsTab() {
                 </div>
               </div>
             )}
+
+            {output.scene && <BioScenePlayer scene={output.scene} />}
 
             {output.chart && (
               <BioChartSvg
