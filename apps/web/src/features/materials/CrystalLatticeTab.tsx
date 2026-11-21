@@ -10,8 +10,10 @@ import { CalculationMeta } from "@/components/CalculationMeta";
 import { Icon } from "@/components/Icon";
 import { Badge, Notice, Panel, downloadText, useToast } from "@/components/ui";
 import { CrystalAnimationPanel } from "./CrystalAnimationPanel";
+import { usePreferences } from "@/app/PreferencesContext";
 import { Viewer2D } from "@/features/molecules/Viewer2D";
 import { Viewer3D } from "@/features/molecules/Viewer3D";
+import { PROFILE_EFFECTS } from "@/services/capabilities";
 import { fmtNumber, useDict } from "@/i18n";
 import { elementRepository } from "@/scientific/elementRepository";
 import { CRYSTAL_LATTICE_SOLVER_ID, engineRegistry } from "@/scientific/engines/registry";
@@ -32,6 +34,7 @@ export function CrystalLatticeTab({ presetMaterialId }: { presetMaterialId: stri
   const d = useDict();
   const m = d.materials.lattice;
   const toast = useToast();
+  const { profile } = usePreferences();
 
   const [selectedPresetId, setSelectedPresetId] = useState<string>(presetMaterialId ?? "cuivre");
   const [system, setSystem] = useState<CrystalSystemKey>("fcc");
@@ -42,7 +45,9 @@ export function CrystalLatticeTab({ presetMaterialId }: { presetMaterialId: stri
   const [primaryMass, setPrimaryMass] = useState("63.546");
   const [secondaryMass, setSecondaryMass] = useState("35.45");
   const [fixedRadii, setFixedRadii] = useState<Record<string, number> | undefined>(undefined);
-  const [viewMode, setViewMode] = useState<"3d" | "2d">("3d");
+  // Pas de 3D d'office sur un appareil classé « essentiel » (contexte WebGL coûteux, risque de gel
+  // du fil principal sur matériel modeste). Lu au montage : l'utilisateur peut toujours basculer.
+  const [viewMode, setViewMode] = useState<"3d" | "2d">(() => (PROFILE_EFFECTS[profile].auto3d ? "3d" : "2d"));
 
   const [result, setResult] = useState<CrystalLatticeResult | null>(null);
   const [meta, setMeta] = useState<CalculationMetadata | null>(null);

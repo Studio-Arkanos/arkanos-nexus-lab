@@ -471,6 +471,16 @@ html[data-reduce-motion="true"] * {
   transition-duration: 0.01ms !important;
   animation-duration: 0.01ms !important;
 }
+/* Animations en boucle : elles ne consomment du temps de calcul que tant qu'elles tournent.
+   `animation-duration: 0.01ms` les rend invisibles mais les laisse en `infinite`, donc le
+   navigateur continue de repeindre à chaque cycle. On les arrête franchement — pour le réglage
+   « réduire les animations » ET pour le profil de performance « essentiel » (matériel modeste,
+   où une animation permanente suffit à rendre l'interface poussive). */
+html[data-reduce-motion="true"] *,
+html[data-profile="essential"] * {
+  animation-iteration-count: 1 !important;
+  animation-fill-mode: both !important;
+}
 
 /* ---------- Page ---------- */
 .page {

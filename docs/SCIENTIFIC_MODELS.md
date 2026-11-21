@@ -212,7 +212,9 @@ Les seuils ne sont pas des grandeurs scientifiques mais des conventions d'ingén
 - **Avancé** si WebGL2 présent, mémoire annoncée ≥ 8 Go et ≥ 8 cœurs annoncés ;
 - **Standard** sinon. Une information non exposée par le navigateur (`null`) ne pénalise pas l'appareil.
 
-Effets implémentés (`PROFILE_EFFECTS`) : en profil **Essentiel**, la fiche molécule s'ouvre en 2D (3D disponible à la demande), sans anticrénelage ni effets (occlusion ambiante, contours) ; en Standard et Avancé, 3D automatique avec anticrénelage et effets. Aucun autre effet n'est revendiqué (ADR‑0006, ADR‑0007).
+Effets implémentés (`PROFILE_EFFECTS`) : en profil **Essentiel**, la fiche molécule **et** les vues 3D du BioLab (B-ADN) et des Mailles cristallines s'ouvrent en 2D (3D disponible à la demande), sans anticrénelage ni effets (occlusion ambiante, contours) ; en Standard et Avancé, 3D automatique avec anticrénelage et effets. Profil Essentiel également : pas de `backdrop-filter` sur les barres de navigation, et animations en boucle arrêtées (ADR‑0006, ADR‑0007, ADR‑0017).
+
+Depuis la 0.11.2, `auto3d` gouverne **toutes** les ouvertures automatiques de vue 3D, et non plus la seule fiche molécule : sans cela, chaque visite du BioLab ou des Mailles créait un contexte WebGL supplémentaire sur des appareils que l'application avait elle-même classés « essentiels ». Le profil décide de ce qui s'exécute sans demande de l'utilisateur ; il ne retire jamais un choix — le basculement 2D/3D manuel reste actif dans tous les profils. Aucun autre effet n'est revendiqué.
 
 ## 11 bis. Structure connectée, compartiments et exposition (0.10.0)
 

@@ -2,9 +2,66 @@
 
 Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont en UTC.
 
-## [Non publié]
+## [0.11.2] — 2026-11-15 — Interface figée au changement de section : 3D imposée, flou des barres, animations en boucle
 
-_Rien pour l'instant._
+### Contexte
+
+Signalement du fondateur, après la 0.11.1 : « quand j'ai parlé de mauvais fonctionnement, je parlais
+des boutons… des fois, le défilement ne fonctionne plus, les boutons sont inutilisables et on peut
+pratiquement rien faire. » Précisions recueillies : **PC sous Windows 8, Opera**, et le blocage
+survient **au changement de section**, « le plus souvent dans le BioLab ».
+
+### Diagnostic
+
+Un gel du défilement *et* des boutons sur un ordinateur n'est pas un défaut tactile : c'est le fil
+principal du navigateur qui est saturé. Trois causes distinctes ont été établies dans le code, et
+chacune suffisait à produire le symptôme sur un PC modeste.
+
+- **La 3D s'ouvrait d'office, y compris sur un appareil classé « essentiel ».** Le BioLab s'ouvre sur
+  l'onglet *Atlas* (`BioLabPage`), dont la vue B-ADN démarrait en `"3d"` ; la section Mailles
+  cristallines démarrait de même en `"3d"`. Or chaque vue 3D crée un **contexte WebGL** (3Dmol.js)
+  et le logiciel de rendu peut bloquer le fil principal sur matériel modeste. Surtout, la
+  recommandation de performance calculée par l'application (`PROFILE_EFFECTS[...].auto3d`) était
+  **ignorée** partout sauf sur la fiche molécule : un appareil détecté comme faible recevait quand
+  même la 3D la plus coûteuse, à chaque changement de section.
+- **Deux calques de flou permanents.** `backdrop-filter: blur(8px)` restait appliqué sur la barre
+  supérieure **collante** et sur la barre de navigation **fixe**. Sur un PC modeste, cela impose au
+  compositeur de re-flouter toute la zone à chaque défilement et à chaque repeint.
+- **Les animations en boucle ne s'arrêtaient jamais.** Le réglage « réduire les animations »
+  appliquait `animation-duration: 0.01ms`, ce qui accélère une animation mais ne l'arrête pas :
+  `animation-iteration-count: infinite` continuait de repeindre indéfiniment (bulles, agitation,
+  flamme, pouls d'activité du labo).
+
+### Corrigé
+
+- **Profil de performance réellement honoré** : `BioAtlasTab` (vue B-ADN) et `CrystalLatticeTab`
+  (Mailles) n'ouvrent la 3D que si `PROFILE_EFFECTS[profile].auto3d` est vrai. Sur un appareil
+  « essentiel », la section s'ouvre en 2D ; les boutons 2D/3D restent disponibles, rien n'est
+  retiré à l'utilisateur.
+- **Flou conditionné au profil** : `backdrop-filter` n'est plus appliqué en dur sur `.topbar` et
+  `.bottombar` ; il est réservé aux profils non « essentiels`. Le fond est rendu opaque à la place,
+  aucune information n'est perdue.
+- **Animations réellement arrêtées** : `animation-iteration-count: 1` et `animation-fill-mode: both`
+  pour le réglage « réduire les animations » **et** pour le profil « essentiel ».
+- **Chien de garde sur l'analyse de l'atelier de molécules** (`MoleculeStudioPage`) : si le moteur
+  n'a pas répondu au bout de **30 s** (Web Worker tué par le navigateur, WebAssembly bloqué, onglet
+  mis en veille), le calcul est abandonné, l'état passe en erreur et un message l'explique. Le
+  dernier résultat connu est conservé — **aucune valeur n'est inventée**. Le bouton « Annuler le
+  calcul » existait déjà et reste le premier recours.
+
+### Vérifications
+
+- `typecheck` : 13 paquets, aucune erreur.
+- `test` : **268 tests, 32 fichiers, tous passants** (contre 260 en 0.11.1). Huit nouveaux tests :
+  cinq dans `apps/web/src/tests/performanceProfile.test.ts` (classement d'un appareil modeste,
+  BioLab et Mailles sans 3D imposée, barres sans flou en dur, animations réellement arrêtées) et
+  trois dans `pages.smoke.test.tsx` (profil « essentiel », règles CSS de repli présentes, atelier
+  jamais figé sans issue).
+- `build` : OK dans les deux configurations (`/` et `/nexus-lab/app/`), PWA 107 entrées précachées.
+- **Non vérifié** : la disparition du gel sur le PC du fondateur. Aucun navigateur n'est disponible
+  dans l'environnement de développement (téléchargement de Chromium bloqué : `ECONNRESET`). Le
+  diagnostic repose sur la lecture du code et sur des mesures dans happy-dom (aucune boucle de
+  rendu, aucune fuite de nœuds au changement d'onglet), pas sur une reproduction du gel.
 
 ## [0.11.1] — 2026-11-15 — Révision complète du laboratoire : pH, conductivité, assistant, exports, PWA et journal d'expériences
 

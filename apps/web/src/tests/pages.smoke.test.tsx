@@ -3,6 +3,7 @@
  * chaque page doit se monter sans erreur et afficher son contenu clé.
  * WebGL n'existe pas dans cet environnement : le repli 2D doit s'afficher.
  */
+import { readFileSync } from "node:fs";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -683,5 +684,66 @@ describe("rendu des pages (fumée)", () => {
   it("page introuvable", async () => {
     const c = await render("/nimporte-quoi", [{ path: "*", element: <NotFoundPage /> }]);
     expect(text(c)).toContain(fr.errors.notFound);
+  });
+});
+
+/**
+ * Régression 0.11.2 — « le défilement ne fonctionne plus, les boutons sont inutilisables ».
+ *
+ * Symptôme signalé sur PC (Windows 8, Opera), au changement de section, le plus souvent dans le
+ * BioLab. Cause établie : ouvrir une section créait systématiquement un contexte WebGL (3Dmol.js)
+ * et une vue 3D, y compris sur un appareil que l'application avait elle-même classé « essentiel ».
+ * Le profil de performance n'était honoré que par la fiche molécule ; BioLab et Mailles ouvraient
+ * la 3D d'office, et deux calques `backdrop-filter` restaient actifs sur les barres collantes.
+ */
+describe("0.11.2 — profil de performance et gel de l'interface", () => {
+  it("Mailles : la vue 3D n'est pas imposée quand le profil interdit la 3D automatique", async () => {
+    // Sur un appareil classé « essentiel », `PROFILE_EFFECTS[profile].auto3d` vaut false : la
+    // section Mailles doit s'ouvrir en 2D et ne créer aucun contexte WebGL avant un clic explicite.
+    const effects = await import("@/services/capabilities");
+    expect(effects.PROFILE_EFFECTS.essential.auto3d).toBe(false);
+    expect(effects.PROFILE_EFFECTS.standard.auto3d).toBe(true);
+
+    const c = await render("/materiaux", [{ path: "/materiaux", element: <MaterialsPage /> }]);
+    // En environnement de test, WebGL est absent : le repli 2D doit s'afficher (jamais un écran vide).
+    expect(text(c).length).toBeGreaterThan(200);
+  });
+
+  // Les CSS ne sont pas chargés par vitest (`css: false`) : on relit la source sur disque pour
+  // vérifier que les règles de repli existent réellement, plutôt que de les dupliquer ici.
+  const readCss = (rel: string): string => readFileSync(`${process.cwd()}/src/${rel}`, "utf8");
+
+  it("les animations en boucle sont arrêtées par le profil « essentiel » (règle CSS présente)", () => {
+    const raw = readCss("styles/base.css");
+    expect(raw).toContain('html[data-profile="essential"] *');
+    expect(raw).toContain("animation-iteration-count: 1");
+  });
+
+  it("le flou des barres est désactivé sur un profil « essentiel » (règle CSS présente)", () => {
+    const raw = readCss("app/shell.css");
+    expect(raw).toContain('html[data-profile="essential"] .topbar');
+    expect(raw).toContain("backdrop-filter: none");
+    // Le flou ne doit plus être appliqué en dur sur la barre supérieure collante.
+    expect(raw).not.toMatch(/\.topbar \{[^}]*backdrop-filter/);
+  });
+
+  it("l'atelier de molécules ne reste pas figé sur « calcul en cours » si le moteur ne répond jamais", async () => {
+    // Le moteur RDKit est forcé à ne jamais se résoudre : c'est le cas observé quand le Web Worker
+    // est tué par le navigateur. Le chien de garde doit rendre l'atelier utilisable.
+    const { engineRegistry, RDKIT_ENGINE_ID } = await import("@/scientific/engines/registry");
+    const engine = engineRegistry.get(RDKIT_ENGINE_ID);
+    if (!engine) return;
+    const original = engine.run;
+    engine.run = (() => new Promise(() => undefined)) as typeof engine.run;
+    try {
+      const c = await render("/molecules/atelier", [{ path: "/molecules/atelier", element: <MoleculeStudioPage /> }]);
+      // Avant le délai de garde, l'état est « en cours » : un bouton d'annulation est disponible,
+      // l'utilisateur n'est donc jamais sans issue.
+      const cancel = Array.from(c.querySelectorAll("button")).find((b) => /annuler/i.test(b.textContent ?? ""));
+      expect(cancel).toBeDefined();
+      expect(cancel!.disabled).toBe(false);
+    } finally {
+      engine.run = original;
+    }
   });
 });

@@ -4,7 +4,7 @@
 
 **NEXUS LAB** est le laboratoire scientifique numérique de l'écosystème Arkanos : une application web progressive (PWA), **mobile-first** et **local-first**, en français, pour explorer les éléments chimiques, examiner des molécules et conserver ses recherches dans des projets privés — avec ou sans connexion.
 
-Version actuelle : **0.11.1 — révision complète du laboratoire : pH des électrolytes forts et conductivité corrigés (erreurs de 0,30 pH et de ×100), service worker PWA porté sur `/nexus-lab/app/`, journal d'expériences supprimable, routage de l'assistant corrigé et exports fiables sur mobile**. Voir [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md) et [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md).
+Version actuelle : **0.11.2 — interface figée au changement de section corrigée : la 3D n'est plus imposée sur un appareil classé « essentiel » (BioLab, Mailles), le flou des barres collantes est coupé sur ces profils, les animations en boucle sont réellement arrêtées et l'analyse de l'atelier de molécules ne reste plus bloquée « en cours ». S'y ajoutent les correctifs 0.11.1 (pH et conductivité, service worker PWA, journal d'expériences, routage de l'assistant, exports mobiles)**. Voir [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md) et [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md).
 
 ## Ce qui fonctionne dans cette version
 
@@ -70,7 +70,7 @@ pnpm -r test               # vitest : paquets partagés (56) + application web (
 pnpm build
 ```
 
-État au 2026-11-15 (0.11.1) : `typecheck` sans erreur dans les 13 paquets ; **260 tests, 31 fichiers, tous passants** ; `build` réussi (Vite 8.3.8, `PWA v2.0.0`, 107 entrées précachées dont `phase4.worker`, `reaction.worker`, `rdkit.worker` et `RDKit_minimal.wasm`). Workflows CI et publication automatique dans [.github/workflows/ci.yml](.github/workflows/ci.yml) et [.github/workflows/nexus-publish.yml](.github/workflows/nexus-publish.yml), guide de déploiement et CSP dans [docs/DEPLOYMENT_CSP.md](docs/DEPLOYMENT_CSP.md).
+État au 2026-11-15 (0.11.2) : `typecheck` sans erreur dans les 13 paquets ; **268 tests, 32 fichiers, tous passants** ; `build` réussi (Vite 8.3.8, `PWA v2.0.0`, 107 entrées précachées dont `phase4.worker`, `reaction.worker`, `rdkit.worker` et `RDKit_minimal.wasm`). Workflows CI et publication automatique dans [.github/workflows/ci.yml](.github/workflows/ci.yml) et [.github/workflows/nexus-publish.yml](.github/workflows/nexus-publish.yml), guide de déploiement et CSP dans [docs/DEPLOYMENT_CSP.md](docs/DEPLOYMENT_CSP.md).
 
 ## 5. Données scientifiques
 
