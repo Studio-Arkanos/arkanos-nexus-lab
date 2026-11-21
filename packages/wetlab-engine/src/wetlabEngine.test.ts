@@ -25,6 +25,7 @@ import {
   indicatorColor,
   labToCsv,
   organismResponse,
+  runReactions,
   stepsToContents,
   type WetLabEngineInput,
 } from "./index";
@@ -80,7 +81,7 @@ describe("@nexus-lab/wetlab-engine — équilibre acido-basique", () => {
       spectatorCationsMol: 0,
       spectatorAnionsMol: 0.1,
     });
-    expect(strong.ph).toBeCloseTo(1, 1);
+    expect(strong.ph).toBeCloseTo(1, 2); // HCl 0,1 mol/L → 1,00 exactement (avant 0.11.1 : 0,70 par double comptage)
 
     // NaOH 0,1 mol/L : pOH = 1 → pH = 13
     const base = computePh({
@@ -90,7 +91,64 @@ describe("@nexus-lab/wetlab-engine — équilibre acido-basique", () => {
       spectatorCationsMol: 0.1,
       spectatorAnionsMol: 0,
     });
-    expect(base.ph).toBeCloseTo(13, 1);
+    expect(base.ph).toBeCloseTo(13, 2); // NaOH 0,1 mol/L → 13,00 exactement (avant 0.11.1 : 13,30)
+  });
+
+  it("ne double pas la charge des électrolytes forts (pH et conductivité de référence)", () => {
+    // Non-régression 0.11.1 : les ions Cl⁻ / Na⁺ de HCl et NaOH étaient comptés deux fois
+    // (SPECIES_FIXED_CHARGE + ajout « espèce forte »), ce qui donnait pH 0,70 et 13,30.
+    const run = (speciesId: string, concentrationMPerL: number, volumeMl = 100) =>
+      runReactions({
+        contents: [
+          {
+            speciesId,
+            mol: (concentrationMPerL * volumeMl) / 1000,
+            volumeMl,
+            concentrationMPerL,
+          },
+        ],
+        volumeMl,
+        temperatureC: 25,
+        stirring: true,
+        heating: false,
+      });
+
+    const hcl = run("chlorure-d-hydrogene", 0.1);
+    expect(hcl.ph).toBeCloseTo(1, 2);
+    // σ(HCl 0,1 mol/L) ≈ Λ°(H₃O⁺) + Λ°(Cl⁻) = 350 + 76 = 426 S·cm²·mol⁻¹ → ≈ 42,6 mS/cm.
+    expect(hcl.conductivityMSmPerCm).toBeGreaterThan(35);
+    expect(hcl.conductivityMSmPerCm).toBeLessThan(50);
+
+    const naoh = run("hydroxyde-de-sodium", 0.1);
+    expect(naoh.ph).toBeCloseTo(13, 2);
+    // σ(NaOH 0,1 mol/L) ≈ 50,1 + 199 = 249 S·cm²·mol⁻¹ → ≈ 25 mS/cm.
+    expect(naoh.conductivityMSmPerCm).toBeGreaterThan(20);
+    expect(naoh.conductivityMSmPerCm).toBeLessThan(30);
+
+    // Un acide faible reste correctement dissocié à ~1 % : sa conductivité ne doit pas être
+    // celle d'un électrolyte fort (≈ 42 mS/cm) mais celle de sa fraction ionisée.
+    const acetic = run("acide-acetique", 0.1);
+    expect(acetic.ph).toBeCloseTo(2.88, 1);
+    expect(acetic.conductivityMSmPerCm).toBeLessThan(2);
+
+    // Sel neutre : pH 7 et conductivité ionique réelle (NaCl 0,1 mol/L ≈ 12,6 mS/cm).
+    const nacl = run("chlorure-de-sodium", 0.1);
+    expect(nacl.ph).toBeCloseTo(7, 2);
+    expect(nacl.conductivityMSmPerCm).toBeGreaterThan(10);
+    expect(nacl.conductivityMSmPerCm).toBeLessThan(15);
+
+    // Équivalence acide fort / base forte : neutralité exacte conservée.
+    const equi = runReactions({
+      contents: [
+        { speciesId: "chlorure-d-hydrogene", mol: 0.01, volumeMl: 100, concentrationMPerL: 0.1 },
+        { speciesId: "hydroxyde-de-sodium", mol: 0.01, volumeMl: 100, concentrationMPerL: 0.1 },
+      ],
+      volumeMl: 200,
+      temperatureC: 25,
+      stirring: true,
+      heating: false,
+    });
+    expect(equi.ph).toBeCloseTo(7, 2);
   });
 
   it("respecte l'équation d'Henderson-Hasselbalch à demi-neutralisation d'un acide faible", () => {

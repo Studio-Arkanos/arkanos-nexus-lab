@@ -362,7 +362,11 @@ export function createWetLabEngine(deps: WetLabEngineDeps): ScientificEngine<Wet
         });
       }
       const water = contents.find((c) => c.speciesId === WATER_ID);
-      if (!water && contents.length > 0) {
+      const aqueousWithoutWater =
+        !water &&
+        contents.length > 0 &&
+        contents.every((c) => findSpecies(c.speciesId)?.state !== "aqueous" && c.speciesId !== WATER_ID);
+      if (aqueousWithoutWater) {
         metrics.push({
           labelFr: "Solvant",
           value: "aucun solvant aqueux versé",

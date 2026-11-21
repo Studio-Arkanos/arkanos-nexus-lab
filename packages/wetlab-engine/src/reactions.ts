@@ -9,7 +9,7 @@
  * - ses charges « fixes » (équivalents par mole) portées par des ions spectateurs ;
  * - éventuellement un couple acide/base faible traité par `computePh` (électroneutralité exacte).
  */
-import { computePh, indicatorColor, type IndicatorZone } from "./acidBase";
+import { computePh, dissociatedFraction, indicatorColor, KW, type IndicatorZone } from "./acidBase";
 import { findSpecies, INDICATOR_BY_SPECIES, WATER_ID } from "./catalog";
 import type { LabReactionRecord, LabSolutionState, LabSpeciesSpec } from "./types";
 
@@ -287,10 +287,21 @@ export function runReactions(ctx: ReactionContext): ReactionOutcome {
   // Les ions Fe²⁺ formés par oxydation sont des cations spectateurs (charge +2).
   spectatorCationsMol += 2 * copperFormed;
 
-  // Les ions issus des acides forts/base fortes sont comptés comme spectateurs (ils ne
-  // participent pas à l'équilibre : cf. acidBase.ts, convention « électrolyte fort »).
-  spectatorCationsMol += basesMol.filter((b) => b.pka > 13.5).reduce((sum, b) => sum + b.mol, 0);
-  spectatorAnionsMol += acidsMol.filter((a) => a.pka < -1).reduce((sum, a) => sum + a.mol, 0);
+  // Les espèces fortes (acide pKa < −1, base pKa > 13,5) sont totalement dissociées :
+  // `computePh` les exclut de l'équilibre, mais **leur ion déjà compté** l'est une seule fois
+  // via `SPECIES_FIXED_CHARGE` (Cl⁻ de HCl, Na⁺ de NaOH…). L'ion H₃O⁺ / HO⁻ correspondant est
+  // lui-même traité par le terme Kw/x de l'électroneutralité : aucune charge ne doit être
+  // rajoutée ici, sinon le pH est faussé de 0,30 unité (HCl 0,1 mol/L donnerait 0,70).
+  // Cas non couvert : une espèce forte absente de `SPECIES_FIXED_CHARGE` romprait le bilan de
+  // charge ; on le signale explicitement plutôt que d'inventer une charge.
+  for (const s of [...acidsMol.filter((x) => x.pka < -1), ...basesMol.filter((x) => x.pka > 13.5)]) {
+    const fixed = SPECIES_FIXED_CHARGE[s.id];
+    if (!fixed || (fixed.cations === 0 && fixed.anions === 0)) {
+      warningsFr.push(
+        `Espèce forte « ${s.id} » sans ion spectateur déclaré : son bilan de charge n'est pas modélisé, le pH peut être décalé.`,
+      );
+    }
+  }
 
   const phResolved = computePh({ volumeL, acidsMol, basesMol, spectatorCationsMol, spectatorAnionsMol });
   if (!phResolved.ok) {
@@ -299,19 +310,35 @@ export function runReactions(ctx: ReactionContext): ReactionOutcome {
   const ph = phResolved.ph;
 
   /* ---------------- 7. Conductivité (Kohlrausch simplifié) ---------------- */
+  // σ (mS/cm) = Σ c_i (mol/L) · |z_i| · Λ_i (S·cm²/mol).
+  // `IONIC_MOBILITY` stocke Λ/10 : les valeurs 35 / 20 / 7,6 correspondent aux conductivités
+  // ioniques limites 350 / 199 / 76 S·cm²·mol⁻¹ (H₃O⁺, HO⁻, Cl⁻ à 25 °C). Le facteur 10 restitue
+  // donc des mS/cm directement, sans le 0,1 qui divisait par 100 le résultat (HCl 0,1 mol/L
+  // affichait 0,78 mS/cm au lieu de ≈ 40 mS/cm). Les ions des couples faibles ne sont comptés
+  // qu'à hauteur de leur fraction dissociée, sinon un acide faible serait surestimé ×50.
+  const LAMBDA_PER_MOBILITY = 10;
+  const hConcMolPerL = phResolved.hydroniumMol / Math.max(volumeL, 1e-6);
   let conductivity = 0;
   for (const [id, mol] of Object.entries(speciesMol)) {
     if (mol <= EPS) continue;
     const s = speciesOf(id);
     if (!s?.ions) continue;
+    const cTot = mol / Math.max(volumeL, 1e-6);
+    const weakAcid = s.pkaKind === "acid" && typeof s.pka === "number" && s.pka >= -1;
+    const weakBase = s.pkaKind === "base" && typeof s.pka === "number" && s.pka <= 13.5;
+    const fraction = weakAcid
+      ? dissociatedFraction(ph, s.pka as number)
+      : weakBase
+        ? 1 - dissociatedFraction(ph, s.pka as number)
+        : 1;
     for (const ion of s.ions) {
       if (ion.symbol === "H3O+" || ion.symbol === "HO-") continue; // comptés via le pH exact
-      const c = (mol * ion.count) / Math.max(volumeL, 1e-6);
-      conductivity += c * Math.abs(ion.charge) * (IONIC_MOBILITY[ion.symbol] ?? 4) * 0.1;
+      const c = cTot * ion.count * fraction;
+      conductivity += c * Math.abs(ion.charge) * (IONIC_MOBILITY[ion.symbol] ?? 4) * LAMBDA_PER_MOBILITY;
     }
   }
-  conductivity += (phResolved.hydroniumMol / Math.max(volumeL, 1e-6)) * 3.5;
-  conductivity += (phResolved.hydroxideMol / Math.max(volumeL, 1e-6)) * 2.0;
+  conductivity += hConcMolPerL * (IONIC_MOBILITY["H3O+"] ?? 35) * LAMBDA_PER_MOBILITY;
+  conductivity += (KW / Math.max(hConcMolPerL, 1e-30)) * (IONIC_MOBILITY["HO-"] ?? 20) * LAMBDA_PER_MOBILITY;
 
   /* ---------------- 8. Couleur perçue ---------------- */
   let colorHex = "#bde9ff";

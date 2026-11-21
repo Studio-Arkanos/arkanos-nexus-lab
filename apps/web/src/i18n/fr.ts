@@ -126,6 +126,9 @@ export const fr = {
     recentElements: "Derniers éléments consultés",
     experiments: "Expériences enregistrées",
     experimentsNone: "Aucune expérience enregistrée. Ouvrez Simulations pour lancer un équilibrage ou une mesure virtuelle.",
+    experimentsOpen: "Ouvrir le journal (module concerné)",
+    experimentsDelete: "Supprimer cette expérience",
+    experimentsDeleted: "Expérience supprimée du journal local.",
     storage: "Stockage local",
     storageUsed: "utilisé",
     storageUnknown: "Estimation indisponible sur ce navigateur.",
@@ -693,7 +696,7 @@ export const fr = {
     kicker: "Module 07 — Phase 4",
     title: "BioLab — Modèles éducatifs du vivant",
     subtitle:
-      "Atlas cellulaire schématique, double hélice B-ADN pédagogique, biomolécules de référence et 4 simulations abstraites avec hypothèses visibles.",
+      "Atlas cellulaire schématique, double hélice B-ADN pédagogique, biomolécules de référence et 8 simulations abstraites avec hypothèses visibles.",
     tabAtlas: "Atlas cellulaire & Biomolécules",
     tabSimulations: "Simulations éducatives (L3)",
     safetyBanner:

@@ -323,7 +323,7 @@ export function CrystalLatticeTab({ presetMaterialId }: { presetMaterialId: stri
                 <button
                   type="button"
                   className="btn btn--sm"
-                  onClick={() => downloadText(`nexus-lab-maille-${system}-${primarySymbol}.mol`, result.sdf3d)}
+                  onClick={() => downloadText(`nexus-lab-maille-${system}-${primarySymbol}.mol`, result.sdf3d, "chemical/x-mdl-molfile")}
                 >
                   <Icon name="download" size={14} /> MOL
                 </button>

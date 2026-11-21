@@ -61,7 +61,7 @@ export const engineRegistry = new EngineRegistry()
   )
   .register(
     createAppBioLabEngine(),
-    "4 modèles biologiques/biochimiques abstraits et strictement éducatifs (cinétique enzymatique, osmose, code génétique, bilan énergétique scolaire) en Web Worker.",
+    "8 scénarios biologiques/biochimiques abstraits et strictement éducatifs (cinétique enzymatique, osmose, dogme central, respiration cellulaire, photosynthèse, mitose, dialyse, potentiel d'action) en Web Worker, avec schémas calculés.",
   )
   .register(
     wetLabEngine,

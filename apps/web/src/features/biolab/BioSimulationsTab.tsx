@@ -565,7 +565,7 @@ export function BioSimulationsTab() {
                 <button
                   type="button"
                   className="btn btn--sm"
-                  onClick={() => downloadText(`nexus-lab-biolab-${output.scenarioId}.csv`, biolabToCsv(output))}
+                  onClick={() => downloadText(`nexus-lab-biolab-${output.scenarioId}.csv`, biolabToCsv(output), "text/csv")}
                 >
                   <Icon name="download" size={14} /> CSV
                 </button>

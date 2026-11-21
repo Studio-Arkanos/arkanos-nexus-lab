@@ -284,9 +284,17 @@ export function CompareTray() {
           <button type="button" className="btn btn--ghost btn--sm" onClick={() => compareStore.clear()}>
             {d.actions.clear}
           </button>
-          <Link to="/elements/comparer" className={`btn btn--primary btn--sm ${compare.length < 2 ? "" : ""}`} aria-disabled={compare.length < 2}>
-            <Icon name="compare" size={16} /> {d.actions.compare}
-          </Link>
+          {compare.length < 2 ? (
+            // Un lien désactivé restait cliquable et menait à une page vide : on affiche un
+            // bouton réellement inactif tant que deux éléments ne sont pas sélectionnés.
+            <button type="button" className="btn btn--sm" disabled title={d.elements.compareHint}>
+              <Icon name="compare" size={16} /> {d.actions.compare}
+            </button>
+          ) : (
+            <Link to="/elements/comparer" className="btn btn--primary btn--sm">
+              <Icon name="compare" size={16} /> {d.actions.compare}
+            </Link>
+          )}
         </div>
       </div>
       {compare.length < 2 && <Notice kind="info">{d.elements.compareHint}</Notice>}
