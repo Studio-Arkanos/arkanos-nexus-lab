@@ -131,6 +131,15 @@ Reste à faire pour clore formellement la phase 1 : vérification manuelle sur u
 - ✅ **Mesures** : aucune boucle de rendu détectée au changement d'onglet (comptage des mutations DOM) et aucune fuite de nœuds sur douze allers-retours — le gel venait bien du rendu 3D et des effets, pas d'une boucle React.
 - ⚠️ **Non vérifié** : disparition du gel sur le PC du fondateur (aucun navigateur dans l'environnement de développement).
 
+### Phase 6 sexies — vue 2D des structures (0.11.2)
+
+- ✅ **`projection-2d-v1`** : projection orthographique déterministe des structures qui n'existent qu'en 3D (maille cristalline, B-ADN), avec choix automatique du point de vue parmi les axes et une **vue oblique** (lacet 32°, tangage 24°).
+- ✅ **Défaut corrigé sur la fiche NaCl** : 27 atomes confondus à l'écran en vue axiale, **0 recouvrement** après correction. Le critère minimise d'abord les atomes indiscernables, puis l'aire apparente.
+- ✅ **Contrôles** : huit points de vue et zoom 50–400 % sur les structures 3D projetées.
+- ✅ **Rendu** : doubles liaisons au bon décalage (normale normalisée), charges en exposant Unicode, étiquettes triées par profondeur, traits raccourcis sous les étiquettes.
+- ✅ **Recouvrements signalés** et non masqués, calculés sur les seuls atomes dessinés.
+- ✅ **Tests** : 16 nouveaux (12 sur la projection, 4 sur le modèle de scène) ; total **284 tests / 34 fichiers**.
+
 ## Transversal (chaque phase)
 
 - Mise à jour datée des jeux de données, CHANGELOG, tests, documentation des modèles.

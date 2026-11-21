@@ -49,14 +49,27 @@ chacune suffisait à produire le symptôme sur un PC modeste.
   dernier résultat connu est conservé — **aucune valeur n'est inventée**. Le bouton « Annuler le
   calcul » existait déjà et reste le premier recours.
 
+### Amélioré — vue 2D des structures
+
+- **Nouveau modèle `projection-2d-v1`** (`packages/chemistry/src/projection2d.ts`) : projection orthographique déterministe d'une structure 3D, avec choix automatique du point de vue.
+- **Défaut corrigé, visible sur la fiche NaCl** : la maille cristalline (27 atomes en 3 × 3 × 3) se projetait intégralement sur elle-même dans les trois vues axiales — **27 atomes confondus à l'écran**, dessin illisible. L'algorithme minimise désormais d'abord le nombre d'atomes indiscernables, ce qui sélectionne la vue oblique et ramène le recouvrement à **zéro**. Aucune donnée scientifique n'est modifiée : la projection est une isométrie, vérifiée par test (Pythagore entre distance projetée et écart de profondeur).
+- **Sélecteur de point de vue et zoom** sur les structures 3D projetées (Mailles cristallines, B-ADN) : huit points de vue dont une vue oblique, zoom de 50 % à 400 %, retour à la taille réelle.
+- **Recouvrements signalés, jamais masqués** : quand des atomes restent indiscernables dans le point de vue choisi, l'interface le dit et invite à en changer. Seuls les atomes réellement dessinés sont comptés.
+- **Liaisons plus lisibles** : doubles liaisons dessinées avec le décalage perpendiculaire correct quelle que soit l'orientation (l'ancien code utilisait une normale non normalisée), triples liaisons et traits aromatiques pointillés harmonisés, raccourcissement des traits sous les étiquettes calculé par étiquette.
+- **Charges en exposant Unicode** (`⁺`, `⁻`, `²⁻`) au lieu d'un `tspan` dont l'alignement dépendait de la police.
+- **Étiquettes sans chevauchement** : ordre de dessin par profondeur, liaisons du fond vers l'avant.
+- **Accessibilité** : le dessin est annoncé par un `<title>` relié par `aria-labelledby` plutôt que par un `aria-label` concaténé ; les contrôles ont des libellés explicites.
+
 ### Vérifications
 
 - `typecheck` : 13 paquets, aucune erreur.
-- `test` : **268 tests, 32 fichiers, tous passants** (contre 260 en 0.11.1). Huit nouveaux tests :
-  cinq dans `apps/web/src/tests/performanceProfile.test.ts` (classement d'un appareil modeste,
+- `test` : **284 tests, 34 fichiers, tous passants** (contre 254 consignés en 0.11.1). Trente nouveaux tests depuis la 0.11.1 : cinq dans `apps/web/src/tests/performanceProfile.test.ts` (classement d'un appareil modeste,
   BioLab et Mailles sans 3D imposée, barres sans flou en dur, animations réellement arrêtées) et
   trois dans `pages.smoke.test.tsx` (profil « essentiel », règles CSS de repli présentes, atelier
-  jamais figé sans issue).
+  jamais figé sans issue), douze pour `projection-2d-v1` (isométrie sur les huit points de vue,
+  déterminisme, séparation des empilements périodiques, recouvrements, structure vide) et quatre sur
+  le modèle de scène 2D (hydrogènes repliés, CH₄ étiqueté, structure plane non annoncée comme
+  projetée, recouvrement calculé sur les seuls atomes dessinés).
 - `build` : OK dans les deux configurations (`/` et `/nexus-lab/app/`), PWA 107 entrées précachées.
 - **Non vérifié** : la disparition du gel sur le PC du fondateur. Aucun navigateur n'est disponible
   dans l'environnement de développement (téléchargement de Chromium bloqué : `ECONNRESET`). Le

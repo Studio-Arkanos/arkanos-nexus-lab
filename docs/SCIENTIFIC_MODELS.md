@@ -216,6 +216,30 @@ Effets implémentés (`PROFILE_EFFECTS`) : en profil **Essentiel**, la fiche mol
 
 Depuis la 0.11.2, `auto3d` gouverne **toutes** les ouvertures automatiques de vue 3D, et non plus la seule fiche molécule : sans cela, chaque visite du BioLab ou des Mailles créait un contexte WebGL supplémentaire sur des appareils que l'application avait elle-même classés « essentiels ». Le profil décide de ce qui s'exécute sans demande de l'utilisateur ; il ne retire jamais un choix — le basculement 2D/3D manuel reste actif dans tous les profils. Aucun autre effet n'est revendiqué.
 
+## 11 quater. Rendu 2D des structures (`projection-2d-v1`, L1)
+
+Le rendu 2D d'une structure n'invente aucune coordonnée : il ne fait que **choisir un point de vue** et projeter. Deux familles de structures sont concernées.
+
+**Structures réellement 2D** (les 30 fiches de la bibliothèque, coordonnées de dessin PubChem, `z = 0`) : rien n'est projeté, les coordonnées sont utilisées telles quelles. La représentation est topologique, comme dans un manuel :
+- les hydrogènes portés par un carbone sont masqués ;
+- les hydrogènes portés par un hétéroatome sont repliés dans l'étiquette (`OH`, `NH₂`) ;
+- un carbone sans voisin visible (CH₄) reste étiqueté, faute de quoi il disparaîtrait.
+
+**Structures 3D** (maille cristalline de `crystal-lattice-solver`, double hélice B-ADN canonique) : elles n'existent que sous forme 3D. Leur vue 2D applique une **projection orthographique** après rotation rigide.
+
+Points de vue disponibles : `xy`, `xz`, `yz` (et leurs symétriques arrière), plus une vue **oblique** `iso` (lacet 32°, tangage 24°, valeurs fixes). Le mode `auto` choisit parmi `xy`, `xz`, `yz` et `iso`.
+
+**Critère de choix** — l'algorithme minimise d'abord le nombre d'atomes **indiscernables** à l'écran (deux atomes à moins de 1 % de l'étendue l'un de l'autre), puis maximise l'aire apparente, puis l'étendue totale. L'ordre est important : un dessin qui superpose des atomes ne montre rien, quelle que soit sa taille.
+
+Cette hiérarchie corrige un défaut constaté : la maille NaCl de la fiche bibliothèque (27 atomes en 3 × 3 × 3) se projetait **intégralement sur elle-même** dans les trois vues axiales — 27 atomes confondus à l'écran, dessin inutilisable. La vue oblique les sépare (0 recouvrement), et `auto` la sélectionne d'elle-même.
+
+**Garanties.** Une projection orthographique et une rotation sont des isométries : la distance entre deux atomes projetés, combinée à leur écart de profondeur, redonne exactement la distance 3D (vérifié par test sur les 8 points de vue). Aucune géométrie n'est donc créée. Le calcul est **déterministe** (aucun aléatoire, aucun tri dépendant d'un ordre d'insertion) : la même entrée produit toujours le même dessin.
+
+**Limites assumées.**
+- Une projection ne montre jamais les trois dimensions à la fois : les atomes situés derrière sont dessinés au même endroit que ceux de devant. L'interface **signale** les recouvrements restants au lieu de les masquer, et invite à changer de point de vue ; seuls les atomes effectivement dessinés sont comptés (un hydrogène masqué ne déclenche pas l'avertissement).
+- Le point de vue automatique n'élimine pas les **croisements de liaisons** : minimiser les croisements est un problème difficile, hors de portée d'un modèle L1. L'utilisateur dispose du sélecteur pour choisir une vue plus lisible.
+- L'ordre de dessin est un tri par profondeur ; ce n'est pas une occultation calculée.
+
 ## 11 bis. Structure connectée, compartiments et exposition (0.10.0)
 
 - **`structure-topology-v1`** : graphe d'atomes/liaisons (120 atomes / 200 liaisons maximum), hydrogènes implicites par valence usuelle, formule de Hill et masse molaire reconstruites, **groupes fonctionnels détectés par motifs topologiques** (alcool, éther, carboxyle, ester, cétone, aldéhyde, amine, amide, nitrile, halogénure, alcène, alcyne, cycle aromatique), cycles par formule d'Euler, RDBE. La détection ne repose **jamais** sur un nom ni sur une correspondance de formule.

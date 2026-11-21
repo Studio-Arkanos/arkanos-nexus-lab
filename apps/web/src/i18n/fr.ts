@@ -296,6 +296,17 @@ export const fr = {
     geometryIonicRadiiNote: "Shannon (1976). Utilisés pour la représentation « espace rempli » de la maille.",
     bondInShown: "Longueur de liaison dans la structure affichée",
     bondInShownNote: "Distance calculée sur les coordonnées 3D affichées (conformère PubChem) ; à comparer à la valeur expérimentale re ci-dessus.",
+    viewer2d: {
+      view: "Point de vue",
+      zoom: "Zoom du dessin",
+      zoomIn: "Agrandir le dessin",
+      zoomOut: "Réduire le dessin",
+      zoomReset: "Taille réelle",
+      projected:
+        "Structure non plane : la vue 2D est une projection orthographique d'une structure 3D, aucune coordonnée n'est inventée",
+      overlaps:
+        "Ce point de vue ne permet pas de distinguer tous les atomes : choisissez un autre point de vue pour les séparer.",
+    },
     viewer3d: {
       loading: "Chargement du moteur 3D (3Dmol.js)…",
       engine: "3Dmol.js",

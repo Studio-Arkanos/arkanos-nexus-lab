@@ -314,10 +314,10 @@ export function BioAtlasTab() {
               initialTilt={{ x: 68, y: -20 }}
               originBadgeText="Modèle éducatif L0"
               originTitleText="Double hélice B-ADN idéalisée (3,4 Å / pb, rotation 36° / pb) — schéma pédagogique, non issu d'une cristallographie PDB expérimentale."
-              fallback={<Viewer2D sdf={bdnaSdf} />}
+              fallback={<Viewer2D sdf={bdnaSdf} controls />}
             />
           ) : (
-            <Viewer2D sdf={bdnaSdf} />
+            <Viewer2D sdf={bdnaSdf} controls />
           )}
         </Panel>
 

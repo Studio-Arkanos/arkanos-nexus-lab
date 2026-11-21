@@ -348,10 +348,10 @@ export function CrystalLatticeTab({ presetMaterialId }: { presetMaterialId: stri
                 fixedRadii={fixedRadii}
                 originBadgeText={activePreset ? "Maille · réf. mesurée" : "Maille · calculée"}
                 originTitleText="Maille cristalline générée par crystal-lattice-solver (niveau L2) ; les segments illustrent les premiers voisins."
-                fallback={<Viewer2D sdf={result.sdf3d} />}
+                fallback={<Viewer2D sdf={result.sdf3d} controls />}
               />
             ) : (
-              <Viewer2D sdf={result.sdf3d} />
+              <Viewer2D sdf={result.sdf3d} controls />
             )}
             <p className="mut small" style={{ margin: 0 }}>
               {m.viewerNote}
