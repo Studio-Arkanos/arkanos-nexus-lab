@@ -24,6 +24,7 @@ import LibraryPage from "@/features/library/LibraryPage";
 import SettingsPage from "@/features/settings/SettingsPage";
 import SimulationsPage from "@/features/simulations/SimulationsPage";
 import MaterialsPage from "@/features/materials/MaterialsPage";
+import LabPage from "@/features/lab/LabPage";
 import BioLabPage from "@/features/biolab/BioLabPage";
 import AssistantPage from "@/features/assistant/AssistantPage";
 import ComingSoonPage from "@/features/placeholders/ComingSoonPage";
@@ -314,6 +315,92 @@ describe("rendu des pages (fumée)", () => {
     expect(tv).toContain(fr.simulations.virtualLab.disclaimerBanner);
     expect(tv).toContain("Masse, volume et masse volumique");
     expect(tv).toContain("Changement d'état de l'eau pure");
+  });
+
+  it("labo de chimie : verrerie, mesures calculées, protocoles, animations et atelier de molécules", async () => {
+    const c = await render("/labo", [{ path: "/labo", element: <LabPage /> }]);
+    for (let i = 0; i < 8; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 30));
+      });
+    }
+    const t = text(c);
+    expect(t).toContain(fr.lab.title);
+    expect(t).toContain(fr.lab.safetyBanner);
+    // Verrerie et instruments
+    expect(t).toContain("Bécher");
+    expect(t).toContain(fr.lab.bench.toolLabel);
+    expect(t).toContain("pH-mètre");
+    // Mélange par défaut (eau + acide acétique + BBT) : mesures calculées
+    expect(t).toContain("pH du mélange");
+    expect(t).toContain("Conductivité");
+    expect(c.querySelector("[data-testid='lab-ph-scale']")).not.toBeNull();
+    // Protocoles pédagogiques
+    expect(t).toContain("Titrage pH-métrique");
+    expect(t).toContain("Effet d'un échantillon sur un organisme modèle");
+
+    // Onglet Réactions & animations
+    const rxnTab = Array.from(c.querySelectorAll("button[role='tab']")).find((b) =>
+      b.textContent?.includes(fr.lab.tabs.reactions),
+    ) as HTMLButtonElement | undefined;
+    expect(rxnTab).toBeDefined();
+    await act(async () => rxnTab!.click());
+    for (let i = 0; i < 6; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 30));
+      });
+    }
+    const tr = text(c);
+    expect(tr).toContain(fr.lab.reactions.animationTitle);
+    expect(tr).toContain(fr.lab.reactions.titrationTitle);
+    expect(c.querySelector(".lab-chart")).not.toBeNull();
+    expect(c.querySelector("[data-testid='lab-bench']")).not.toBeNull();
+
+    // Onglet Atelier de molécules
+    const builderTab = Array.from(c.querySelectorAll("button[role='tab']")).find((b) =>
+      b.textContent?.includes(fr.lab.tabs.builder),
+    ) as HTMLButtonElement | undefined;
+    expect(builderTab).toBeDefined();
+    await act(async () => builderTab!.click());
+    for (let i = 0; i < 6; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 30));
+      });
+    }
+    const tb = text(c);
+    expect(tb).toContain("C2H6O");
+    expect(tb).toContain(fr.lab.builder.families);
+    expect(tb).toContain("Alcools");
+    expect(c.querySelector("[data-testid='lab-atom-list']")).not.toBeNull();
+
+    // Onglet Organismes modèles
+    const orgTab = Array.from(c.querySelectorAll("button[role='tab']")).find((b) =>
+      b.textContent?.includes(fr.lab.tabs.organisms),
+    ) as HTMLButtonElement | undefined;
+    expect(orgTab).toBeDefined();
+    await act(async () => orgTab!.click());
+    for (let i = 0; i < 6; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 30));
+      });
+    }
+    const to = text(c);
+    expect(to).toContain("Daphnie (petit crustacé)");
+    expect(to).toContain(fr.lab.organisms.disclaimer);
+
+    // Onglet Atlas
+    const atlasTab = Array.from(c.querySelectorAll("button[role='tab']")).find((b) =>
+      b.textContent?.includes(fr.lab.tabs.atlas),
+    ) as HTMLButtonElement | undefined;
+    await act(async () => atlasTab!.click());
+    for (let i = 0; i < 6; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 30));
+      });
+    }
+    const ta = text(c);
+    expect(ta).toContain("Acides carboxyliques");
+    expect(ta).toContain(fr.lab.atlas.labware);
   });
 
   it("calculateur de masse molaire : résultat via le moteur nexus-mass avec métadonnées", async () => {

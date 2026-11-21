@@ -52,6 +52,9 @@ importers:
       '@nexus-lab/simulation-contracts':
         specifier: workspace:*
         version: link:../../packages/simulation-contracts
+      '@nexus-lab/wetlab-engine':
+        specifier: workspace:*
+        version: link:../../packages/wetlab-engine
       '@rdkit/rdkit':
         specifier: 2026.9.2
         version: 2026.9.2
@@ -274,6 +277,25 @@ importers:
       '@nexus-lab/chemistry':
         specifier: workspace:*
         version: link:../chemistry
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 4.1.12
+        version: 4.1.12(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(terser@5.51.2))
+
+  packages/wetlab-engine:
+    dependencies:
+      '@nexus-lab/chemistry':
+        specifier: workspace:*
+        version: link:../chemistry
+      '@nexus-lab/domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@nexus-lab/simulation-contracts':
+        specifier: workspace:*
+        version: link:../simulation-contracts
+    devDependencies:
       typescript:
         specifier: 5.9.3
         version: 5.9.3

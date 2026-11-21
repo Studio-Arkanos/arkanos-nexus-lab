@@ -70,7 +70,9 @@ export default function HomePage() {
           ? `${moleculeRepository.all().length} molécules · Atelier 2D/3D · RDKit`
           : n.key === "simulations"
             ? "Équations BigInt · Labo virtuel (5 expériences)"
-            : n.key === "materials"
+            : n.key === "lab"
+              ? "Paillasse virtuelle · Mélanges, titrages, molécules, organismes modèles"
+              : n.key === "materials"
               ? "12 matériaux sourcés · Mailles cristallines 3D"
               : n.key === "biolab"
                 ? "Atlas cellulaire · 4 modèles éducatifs L3"

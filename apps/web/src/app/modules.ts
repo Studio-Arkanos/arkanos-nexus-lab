@@ -17,6 +17,7 @@ import {
   MASS_ENGINE_ID,
   STRUCTURE_ENGINE_ID,
   VIRTUAL_LAB_ENGINE_ID,
+  WETLAB_ENGINE_ID,
 } from "@/scientific/engines/registry";
 import type { Capabilities } from "@/services/capabilities";
 
@@ -130,6 +131,32 @@ export const MODULES: readonly ModuleManifest[] = [
     phase: 3,
   },
   {
+    id: "lab",
+    labelKey: "lab",
+    version: "1.0.0",
+    status: "available",
+    capabilities: [
+      "wetlab-vessels-and-tools",
+      "wetlab-acid-base-equilibrium",
+      "wetlab-indicators-and-titration",
+      "wetlab-precipitation-and-redox",
+      "wetlab-molecule-builder",
+      "wetlab-model-organisms",
+      "wetlab-animations-and-schematics",
+      "csv-json-report",
+    ],
+    requiresEngines: [WETLAB_ENGINE_ID],
+    requiresPlatform: [],
+    dependsOn: ["periodic-table", "molecules"],
+    limits: [
+      "Modèle L1 à l'équilibre : volumes additifs, activité = concentration, aucune cinétique temporelle réelle.",
+      "L'effet sur organisme modèle est une fonction mathématique bornée ; aucune donnée de toxicité, aucune dose létale.",
+      "Aucun protocole opératoire et aucune substance dangereuse : le laboratoire reste strictement virtuel.",
+    ],
+    route: "/labo",
+    phase: 6,
+  },
+  {
     id: "materials",
     labelKey: "materials",
     version: "1.0.0",
@@ -168,7 +195,8 @@ export const MODULES: readonly ModuleManifest[] = [
     dependsOn: [],
     limits: [
       "Modèles purement pédagogiques et abstraits (cinétique de Michaelis-Menten, osmose idéale, code génétique, bilans énergétiques scolaires).",
-      "Aucun test de composé sur organisme, aucune posologie, aucun diagnostic clinique et aucun protocole de culture ou de modification génétique.",
+      "Aucune posologie, aucun diagnostic clinique et aucun protocole de culture ou de modification génétique.",
+      "Les effets d'un échantillon sur organismes modèles sont traités dans le module Labo de chimie (fonction mathématique bornée, sans donnée de toxicité).",
     ],
     route: "/biolab",
     phase: 4,

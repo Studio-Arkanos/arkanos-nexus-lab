@@ -1,4 +1,4 @@
-# SCIENTIFIC_MODELS — méthodes, hypothèses et limites (NEXUS LAB 0.8.0)
+# SCIENTIFIC_MODELS — méthodes, hypothèses et limites (NEXUS LAB 0.9.0)
 
 Chaque valeur affichée porte un **statut** :
 
@@ -112,7 +112,68 @@ Cinq expériences prédéfinies et déterministes (aucune consigne opératoire n
 - **Double hélice B-ADN canonique (L0)** : modèle géométrique idéalisé de 10 paires de bases (pas hélicoïdal `3,4 Å`, rotation `36°/pb`), explicitement annoncé comme illustration pédagogique et non comme structure PDB cristallographique expérimentale.
 - **Simulateur (`biolab-simulator 1.0.0`, niveau L3)** : 4 modèles déterministes prédéfinis (`enzyme-kinetics` Michaelis-Menten, `membrane-osmosis` van 't Hoff borné, `central-dogma` table standard NCBI `transl_table=1` limitée à 90 nt A/T/G/C, `cellular-respiration` bilans ATP/NADH/CO₂ scolaires). Exclut toute prédiction clinique, posologie, toxicité, culture ou manipulation biologique (`safety.ts`).
 
-## 9. Moteurs enregistrés (0.8.0)
+## 9. Labo de chimie virtuel (`wetlab-simulator 1.0.0`, L1)
+
+Paillasse libre (verrerie + instruments + espèces versables), atelier de molécules et effets sur
+organismes modèles. Aucune dépendance d'exécution hors workspace, exécution dans le thread principal
+(< 5 ms pour une courbe de titrage complète), **animations fournies par le moteur** (mulberry32,
+aucun `Math.random`).
+
+### 9.1 pH : électroneutralité exacte (`acid-base-neutrality-v1`)
+
+`f(x) = x + [BH⁺] − Kw/x − [A⁻] + cations spectateurs − anions spectateurs`, avec
+`[A⁻] = Ca·Ka/(Ka+x)` et `[BH⁺] = Cb·x/(Ka′+x)`, résolue par bissection sur `x ∈ [1e−16, 1] mol/L`
+(80 itérations : précision ≫ 0,001 pH).
+
+| Cas | Résultat attendu | Résultat du moteur |
+|---|---|---|
+| Eau pure | pH 7,00 | pH 7,00 |
+| HCl 0,1 mol/L | pH 1,00 | pH 1,00 |
+| NaOH 0,1 mol/L | pH 13,00 | pH 13,00 |
+| Acétique 0,1 M demi-neutralisé | pH ≈ pKa = 4,76 | pH ∈ [4,5 ; 5,1] |
+| Acide fort ↔ base forte | saut de pH à l'équivalence | équivalence interpolée à 40 mL pour 20 mL + 20 mL à 0,1 M |
+
+Convention « électrolyte fort » : un acide de pKa < −1 est totalement dissocié et une base de
+pKa (conjugué) > 13,5 totalement protonée ; leurs ions sont comptés en **spectateurs** (jamais en
+double dans l'équilibre). Les bases faibles utilisent le pKa de leur acide conjugué (NH₄⁺ 9,25,
+CH₃NH₃⁺ 10,66, HCO₃⁻ 6,35 / CO₃²⁻ 10,33).
+
+Limites affichées : activité = concentration, volumes additifs, 25 °C, aucune réaction secondaire.
+
+### 9.2 Réactions (`wetlab-reactions-v1`)
+
+| Réaction | Équation | Modèle |
+|---|---|---|
+| Précipitation | Cu²⁺ + 2 HO⁻ → Cu(OH)₂ (s) | totale, limitée par le réactif minoritaire (Ks ≈ 2,2·10⁻²⁰) |
+| Oxydoréduction | Fe (s) + Cu²⁺ → Fe²⁺ + Cu (s) | totale (E° = −0,44 V / +0,34 V, ΔE° = +0,78 V) |
+| Carbonate + acide | CO₃²⁻ + 2 H₃O⁺ → CO₂ (g) + 3 H₂O | totale, effervescence simulée |
+| Estérification | CH₃COOH + C₂H₅OH ⇌ CH₃COOC₂H₅ + H₂O | équilibre K ≈ 4 → ≈ 66,7 % pour des concentrations égales |
+| Neutralisation forte | H₃O⁺ + HO⁻ → 2 H₂O | quasi totale, ΔH ≈ −56 kJ/mol |
+
+Conductivité : Σ(C_i · |z_i| · mobilité relative) (Kohlrausch simplifié, H₃O⁺ = 35, HO⁻ = 20).
+Couleurs : zone de virage de l'indicateur présent (hélianthine 3,1–4,4, BBT 6,0–7,6,
+phénolphtaléine 8,2–10,0), sinon mélange pondéré des espèces colorées.
+
+### 9.3 Atelier de molécules (`molecule-builder-v1`)
+
+Travaille sur la **formule brute** uniquement : formule de Hill, masse molaire
+(Σ n_i × A_i, masses du jeu des 118 éléments), composition massique, RDBE
+(`C + 1 − H/2 + N/2 − X/2`), contrôle d'octet (excès d'hydrogène signalé), familles
+(acides carboxyliques, alcools, amines, aromatiques, sels ioniques) par correspondance exacte avec
+17 composés de référence, puis heuristique de composition **explicitement signalée**. Aucune
+connectivité n'est inventée : l'export MOL V2000 décrit le **motif schématique** de la famille
+(hydrogènes implicites bornés à la formule cible) et l'analyse fine reste déléguée à Molecule Studio
+(`rdkit-js`, L2).
+
+### 9.4 Organismes modèles (`organism-response-v1`, L0/L1)
+
+`pénalité = 0,9·gap(pH)² + 0,5·gap(T)² + 0,35·gap(osmolarité)² + 0,6·(éthanol/0,2)²`, bornée à 3,5,
+puis facteur `0,15 + 2,05·exp(−(pénalité−0,8)²/2,2)` appliqué à l'indicateur de référence de
+l'organisme (paramécie : battement des cils ; daphnie : fréquence cardiaque ; levure : CO₂ ;
+plantule : turgescence). **Aucune constante toxicologique, aucune dose létale, aucun DL50** :
+l'avertissement est affiché avec chaque résultat, et BioLab conserve son interdiction propre.
+
+## 10. Moteurs enregistrés (0.9.0)
 
 | Moteur | Version | Niveau | Enveloppe / Implémentation | Entrée | Disponible | Métadonnées clés |
 |---|---|---|---|---|---|---|
@@ -123,11 +184,12 @@ Cinq expériences prédéfinies et déterministes (aucune consigne opératoire n
 | `virtual-lab` | 1.0.0 | L3 | `virtual-lab-v1` (Web Worker + `AbortSignal`) | `{ experimentId, params }` | oui | 5 expériences virtuelles reproductibles, graphiques & exports CSV/JSON ; modèles idéalisés |
 | `crystal-lattice-solver` | 1.0.0 | L2 | `crystallographic-bravais-cell-and-sdf-v2000` (Web Worker) | `{ system, a_A, c_A?, ... }` | oui | volume, Z, coordinence, APF, ρ_th CODATA 2022, SDF V2000 ; aucune extrapolation macroscopique |
 | `biolab-simulator` | 1.0.0 | L3 | `biolab-*` (Web Worker + `AbortSignal`) | `{ scenarioId, params }` | oui | 4 scénarios éducatifs abstraits, export CSV, garde-fou sécurité actif |
+| `wetlab-simulator` | 1.0.0 | L1 | `acid-base-neutrality-v1` + `wetlab-reactions-v1` + `molecule-builder-v1` + `organism-response-v1` + `wetlab-animation-v1` (thread principal, < 5 ms) | `{ experiment: { vesselId, steps, tools, targetTemperatureC?, modelOrganismId? }, moleculeAtoms? }` | oui | pH par électroneutralité exacte, conductivité de Kohlrausch simplifiée, 5 réactions stœchiométriques documentées, atelier de molécules (formule brute seule), organismes modèles bornés sans donnée de toxicité, animations déterministes et export MOL du schéma |
 | `nexus-assistant` | 1.0.0 | L1 | `nexus-assistant-v1` (local-first + délégation L1) | `{ query, level }` | oui | citations embarquées, glossaire 3 niveaux, délégation déterministe `nexus-mass` & `equation-balancer`, garde-fou unifié |
 
 Règle : un moteur n'apparaît « opérationnel » dans l'interface que si `isAvailable()` renvoie `true` à l'exécution (test `engines.test.ts`).
 
-## 10. Profils de performance (convention NEXUS LAB, ADR-0006)
+## 11. Profils de performance (convention NEXUS LAB, ADR-0006)
 
 Les seuils ne sont pas des grandeurs scientifiques mais des conventions d'ingénierie, documentées pour être ajustées à partir de mesures réelles :
 
@@ -137,14 +199,15 @@ Les seuils ne sont pas des grandeurs scientifiques mais des conventions d'ingén
 
 Effets implémentés (`PROFILE_EFFECTS`) : en profil **Essentiel**, la fiche molécule s'ouvre en 2D (3D disponible à la demande), sans anticrénelage ni effets (occlusion ambiante, contours) ; en Standard et Avancé, 3D automatique avec anticrénelage et effets. Aucun autre effet n'est revendiqué (ADR‑0006, ADR‑0007).
 
-## 11. Ce que NEXUS LAB 0.8.0 ne fait pas
+## 12. Ce que NEXUS LAB 0.9.0 ne fait pas
 
 - Pas de génération de conformères 3D locale (ETKDG/MMFF absents de RDKit MinimalLib), pas d'import `InChI=...` en entrée, pas de surfaces moléculaires, d'orbitales ni de trajectoires ; les mesures 3D ne sont pas des mesures expérimentales (voir §6.3).
 - Pas de prédiction thermodynamique (`ΔG°`, `ΔH°`), de cinétique chimique réelle, de propriétés mécaniques/électriques/thermiques extrapolées d'une maille cristalline, ni de modèle biologique clinique ou expérimental.
 - L'assistant NEXUS AI n'improvise jamais une valeur ou un calcul hors des moteurs déterministes et ne donne ni diagnostic médical ni procédure expérimentale.
 - Aucune information opératoire (quantités pratiques, conditions de synthèse, procédures, posologies) n'est — ni ne sera — fournie ; voir `SECURITY.md`.
+- Le Labo de chimie ne calcule ni cinétique temporelle réelle, ni spectres, ni thermodynamique : il travaille à l'équilibre, avec activité = concentration et volumes additifs. Les organismes modèles ne fournissent **aucune** valeur de toxicité (ni DL50, ni dose létale, ni donnée écotoxicologique).
 
-## 12. Versions de modèles et de moteurs
+## 13. Versions de modèles et de moteurs
 
 | Modèle / moteur | Version | Fichier |
 |---|---|---|
@@ -161,5 +224,12 @@ Effets implémentés (`PROFILE_EFFECTS`) : en profil **Essentiel**, la fiche mol
 | Solveur cristallographique L2 | crystal-lattice-solver 1.0.0 | `packages/materials-engine/src/latticeEngine.ts` |
 | Simulateur BioLab éducatif L3 | biolab-simulator 1.0.0 | `packages/biolab-engine/src/biolabEngine.ts` |
 | Assistant scientifique local L1 | nexus-assistant 1.0.0 | `packages/assistant-engine/src/assistantEngine.ts` |
+| Modèle acido-basique (électroneutralité) | acid-base-neutrality-v1 | `packages/wetlab-engine/src/acidBase.ts` |
+| Réactions du labo de chimie | wetlab-reactions-v1 | `packages/wetlab-engine/src/reactions.ts` |
+| Atelier de molécules | molecule-builder-v1 | `packages/wetlab-engine/src/moleculeBuilder.ts` |
+| Export MOL du schéma | molfile-v2000-schematic | `packages/wetlab-engine/src/labware.ts` |
+| Réponse des organismes modèles | organism-response-v1 | `packages/wetlab-engine/src/organism.ts` |
+| Animations déterministes | wetlab-animation-v1 | `packages/wetlab-engine/src/animation.ts` |
+| Moteur du labo de chimie | wetlab-simulator 1.0.0 | `packages/wetlab-engine/src/wetlabEngine.ts` |
 
 Versions indépendantes de celle de l'application (SemVer, cahier des charges §14) : un changement de résultat pour une même entrée exige une version majeure du moteur, une entrée dans `CHANGELOG.md` et la mise à jour de ce document. Les jeux de données ont leur propre version (date de récupération, voir `DATA_SOURCES.md`).

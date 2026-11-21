@@ -1,0 +1,27 @@
+{
+  "name": "@nexus-lab/wetlab-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Moteur de laboratoire de chimie virtuel (banc humide simulé) : verrerie, mélanges, indicateurs colorés, titrages, cinétique, électrochimie, familles de molécules et effets sur organismes modèles — strictement pédagogique et sûr.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "dependencies": {
+    "@nexus-lab/chemistry": "workspace:*",
+    "@nexus-lab/domain": "workspace:*",
+    "@nexus-lab/simulation-contracts": "workspace:*"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

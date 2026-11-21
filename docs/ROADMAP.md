@@ -83,9 +83,11 @@ Reste à faire pour clore formellement la phase 1 : vérification manuelle sur u
 - ✅ **Tests & PWA** : **175 tests passants** (`typecheck` 12/12, PWA 103 entrées précachées).
 - ⏸ **API FastAPI `/api/v1` & locale anglaise (`en`)** : facultatives et reportées hors cœur client local (synchronisation déjà assurée par Arkanos ONE ID).
 
-## Phase 6 — Stabilisation universelle
+## Phase 6 — Labo de chimie virtuel ✅ livré en 0.9.0 (2026-11-21) · stabilisation universelle en cours
 
-- Tests Windows, Linux, Android ; validation PWA outillée ; optimisation appareils modestes à partir de mesures réelles (indicateurs §19) ; audits sécurité et licences ; builds reproductibles ; tests de bout en bout (Playwright) et audit d'accessibilité outillé.
+- ✅ **Labo de chimie (`/labo`, `@nexus-lab/wetlab-engine`, `wetlab-simulator 1.0.0`, `L1`)** : paillasse virtuelle libre — 5 verreries, 7 instruments, 22 espèces versables, équilibre acido-basique exact (électroneutralité par bissection), 3 indicateurs colorés, titrage avec courbe et équivalence, précipitation Cu(OH)₂, rédox Fe/Cu²⁺, CO₂, estérification d'équilibre (K ≈ 4), conductivité, atelier de molécules (formule de Hill, masse, composition, RDBE, familles, export MOL), effet sur 4 organismes modèles (fonction bornée, sans donnée de toxicité), animations déterministes et 7 protocoles pédagogiques (ADR-0013).
+- ✅ **Tests & PWA** : **214 tests passants** (`typecheck` 13/13, PWA 107 entrées précachées).
+- ⏳ **Stabilisation universelle (suite)** : tests Windows, Linux, Android ; validation PWA outillée ; optimisation appareils modestes à partir de mesures réelles (indicateurs §19) ; audits sécurité et licences ; builds reproductibles ; tests de bout en bout (Playwright) et audit d'accessibilité outillé.
 
 ## Transversal (chaque phase)
 

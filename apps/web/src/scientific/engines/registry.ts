@@ -16,10 +16,12 @@ import { ASSISTANT_ENGINE_ID } from "@nexus-lab/assistant-engine";
 import { BIOLAB_ENGINE_ID } from "@nexus-lab/biolab-engine";
 import { CRYSTAL_LATTICE_SOLVER_ID } from "@nexus-lab/materials-engine";
 import { EQUATION_BALANCER_ID, VIRTUAL_LAB_ENGINE_ID } from "@nexus-lab/reaction-engine";
+import { WETLAB_ENGINE_ID } from "@nexus-lab/wetlab-engine";
 import { EngineRegistry } from "@nexus-lab/simulation-contracts";
 import { assistantEngine } from "../assistantClient";
 import { elementRepository } from "../elementRepository";
 import { createAppBioLabEngine, createAppCrystalLatticeEngine } from "../phase4WorkerClient";
+import { wetLabEngine } from "../wetLabClient";
 import { rdkitRunner } from "../rdkitWorkerClient";
 import { createAppBalancerEngine, createAppVirtualLabEngine } from "../reactionWorkerClient";
 
@@ -32,6 +34,7 @@ export {
   RDKIT_ENGINE_ID,
   STRUCTURE_ENGINE_ID,
   VIRTUAL_LAB_ENGINE_ID,
+  WETLAB_ENGINE_ID,
   rdkitRunner,
 };
 
@@ -61,6 +64,10 @@ export const engineRegistry = new EngineRegistry()
     "4 modèles biologiques/biochimiques abstraits et strictement éducatifs (cinétique enzymatique, osmose, code génétique, bilan énergétique scolaire) en Web Worker.",
   )
   .register(
+    wetLabEngine,
+    "Laboratoire de chimie virtuel : verrerie, mélanges, équilibres acido-basiques exacts (bissection d'électroneutralité), indicateurs colorés, titrages, précipitations, rédox, atelier de molécules, organismes modèles et animations déterministes.",
+  )
+  .register(
     assistantEngine,
     "Assistant pédagogique local-d'abord (glossaire multi-niveaux, citations embarquées, délégation aux moteurs déterministes L1 et garde-fou sécurité).",
   );
@@ -74,5 +81,6 @@ export const OPERATIONAL_ENGINE_IDS = [
   VIRTUAL_LAB_ENGINE_ID,
   CRYSTAL_LATTICE_SOLVER_ID,
   BIOLAB_ENGINE_ID,
+  WETLAB_ENGINE_ID,
   ASSISTANT_ENGINE_ID,
 ] as const;

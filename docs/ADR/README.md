@@ -16,3 +16,4 @@ Format : *Contexte → Décision → Conséquences*. Une ADR n'est jamais modifi
 | [0010](0010-reaction-engine-et-virtual-lab.md) | Phase 3 : Reaction Engine (BigInt exact) et Virtual Lab en Web Worker | acceptée | 2026-11-15 |
 | [0011](0011-materials-lab-et-biolab-phase-4.md) | Phase 4 : Materials Lab (L2) et BioLab éducatif abstrait (L0/L3) en Web Worker | acceptée | 2026-11-15 |
 | [0012](0012-nexus-ai-assistant-local-dabord.md) | Phase 5 : NEXUS AI, assistant scientifique pédagogique local-d'abord | acceptée | 2026-11-15 |
+| [0013](0013-labo-de-chimie-virtuel.md) | Phase 6 : Labo de chimie virtuel (`wetlab-simulator`), verrerie, mélanges et organismes modèles | acceptée | 2026-11-21 |
