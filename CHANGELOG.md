@@ -2,6 +2,78 @@
 
 Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont en UTC.
 
+## [0.14] — 2026-11-15 — BioLab Visual Atlas : catalogue de ressources vérifiées, provenance visible
+
+### Contexte
+
+Brief « Biolab Visual Atlas » : transformer les schémas de BioLab en atlas biologique documenté
+(illustrations 2D, modèles 3D, microscopie, fiches, licences vérifiables). Le brief impose un audit
+préalable et interdit de prétendre avoir vérifié une licence sans l'avoir fait.
+
+### Contrainte majeure rencontrée
+
+L'environnement de développement **n'a aucun accès réseau sortant** : je peux lire le texte d'une page
+web, mais pas télécharger un fichier. NIH BioArt, Cell Image Library, NIH 3D et Allen Cell Explorer ne
+publient leurs fichiers que sur leurs propres sites : **aucune ressource n'a donc pu en être extraite
+ni vérifiée**, et aucune n'a été intégrée. Ce n'est pas un choix esthétique, c'est une impossibilité
+technique documentée dans `docs/BIOLAB_VISUAL_ATLAS.md` §2.
+
+Une seule source s'est révélée exploitable : **BioIcons**, dont les fichiers vivent dans un dépôt
+GitHub public, où un fichier `LICENSE` déclare la licence par dossier.
+
+### Ajouté
+
+- **Catalogue de ressources** `scientific-data/biolab-atlas/index.json` : licences typées, ressources
+  avec provenance complète, et liste des sources **examinées mais non intégrées** avec la raison.
+- **4 SVG réellement vérifiés**, tous sous **CC0 1.0** (auteur jaiganesh, via BioIcons) —
+  mitochondrie, réticulum endoplasmique, ribosome, protéasome. 32,3 Kio au total.
+  Vérification : fichier `LICENSE` du dossier `static/icons/cc-0/`, arborescence classée par licence,
+  puis inspection du fichier téléchargé (aucun script, aucun gestionnaire d'événements).
+- **Galerie dans BioLab** : bascule « Schéma interactif (mode simplifié) » / « Atlas visuel ».
+  Le mode existant est **conservé à l'identique** et reste le mode par défaut.
+- **Visionneuse SVG sans dépendance** : zoom 50–400 %, déplacement à la souris et au doigt, remise à
+  zéro. Aucun canvas, aucun WebGL, donc aucun contexte graphique à libérer.
+- **Provenance au même niveau que l'image** : licence, auteur, source, date de vérification, statut
+  scientifique, taille, crédit à afficher, limites, et **méthode de vérification** repliable.
+- **Panneau « sources examinées mais non intégrées »** : NIH BioArt, NIH 3D, Cell Image Library,
+  Allen Cell Explorer, avec la raison exacte et la prochaine étape. Un futur contributeur ne refait
+  pas l'analyse.
+- **Recherche et filtres** : texte (insensible aux accents et à la casse) et filtre de licence, plus
+  rattachement facultatif à l'organite sélectionné dans le schéma.
+
+### Sécurité
+
+- **`sanitizeSvg`** traite tout SVG externe comme non fiable : retrait de `<script>`,
+  `<foreignObject>`, `<!ENTITY>`, `<!DOCTYPE>`, commentaires, attributs `on*`, et références
+  `http:` / `javascript:` / `data:`. Un compteur signale à l'utilisateur si le fichier a été modifié.
+- Aucune ressource n'est servie si sa licence est `pending` ou `restricted` : le fichier n'existe
+  simplement pas dans le catalogue redistribuable.
+
+### Corrigé
+
+- **La galerie s'ouvrait vide** sur l'organite sélectionné par défaut (« membrane », sans ressource).
+  Le filtre ne s'applique plus que s'il donne au moins un résultat, avec une phrase de repli explicite.
+- **`activeOrganelle` ne correspondait pas toujours à l'organite affiché** : le repli se faisait sur
+  `organelles[0]` au lieu du premier organite de la visite guidée de la cellule courante.
+
+### Tests
+
+- **22 nouveaux tests** : 17 sur le catalogue (intégrité de la provenance, sécurité SVG, chargement
+  réel, recherche) et 5 sur l'intégration dans BioLab.
+- **Total : 420 tests / 40 fichiers** (contre 394 / 38). `typecheck` 14/14.
+- Build : 11 Mo, **117 entrées de précache** (+4, exactement les 4 SVG), +6 Kio.
+
+### Non réalisé, et pourquoi
+
+- **Aucun modèle 3D GLB** : le brief demande un explorateur glTF/GLB. Aucune bibliothèque adaptée
+  n'est présente ; en ajouter une (three.js ≈ 600 Kio) sur un bundle de 11 Mo pour une cible
+  Chromium 109 est une décision structurante qui mérite votre accord, pas une décision unilatérale.
+- **Aucune microscopie** : licences non vérifiables dans cet environnement.
+- **Aucune annotation cliquable** : elle exigerait des coordonnées relevées à la main sur chaque SVG ;
+  les inventer produirait des étiquettes fausses.
+- **La sécurité BioLab bloque les agents infectieux** (« virus », « pathogène ») : la catégorie
+  « Viruses » de BioArt restera hors périmètre tant que cette règle n'est pas rouverte explicitement.
+
 ## [0.13] — 2026-11-15 — Mode Étude : parcours guidés, trois niveaux de lecture et défis vérifiés par calcul
 
 ### Contexte

@@ -1,0 +1,171 @@
+{
+  "datasetId": "biolab-visual-atlas",
+  "schemaVersion": 1,
+  "retrievedAt": "2026-11-15",
+  "licenses": [
+    {
+      "id": "cc0-1.0",
+      "name": "CC0 1.0 Universal (Public Domain Dedication)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "modificationAllowed": true,
+      "commercialUseAllowed": true,
+      "summaryFr": "Dédication au domaine public : aucune attribution obligatoire, modification et usage commercial autorisés."
+    },
+    {
+      "id": "cc-by-3.0",
+      "name": "Creative Commons Attribution 3.0 Unported",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "attributionRequired": true,
+      "modificationAllowed": true,
+      "commercialUseAllowed": true,
+      "summaryFr": "Attribution obligatoire ; modification et usage commercial autorisés si l'auteur est cité."
+    },
+    {
+      "id": "cc-by-nc-sa-4.0",
+      "name": "Creative Commons Attribution – Pas d'utilisation commerciale – Partage dans les mêmes conditions 4.0",
+      "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "attributionRequired": true,
+      "modificationAllowed": true,
+      "commercialUseAllowed": false,
+      "summaryFr": "Attribution obligatoire, usage commercial interdit, œuvre dérivée sous la même licence."
+    },
+    {
+      "id": "all-rights-reserved",
+      "name": "Tous droits réservés — consultation externe uniquement",
+      "url": null,
+      "attributionRequired": true,
+      "modificationAllowed": false,
+      "commercialUseAllowed": false,
+      "summaryFr": "Aucune réutilisation autorisée : la ressource n'est accessible que par un lien vers son site d'origine."
+    }
+  ],
+  "resources": [
+    {
+      "id": "bioicons-mitochondria",
+      "title": "Mitochondrie — coupe schématique",
+      "structureKeys": ["mitochondria"],
+      "resourceType": "diagram_2d",
+      "assetPath": "assets/mitochondria.svg",
+      "format": "SVG",
+      "bytes": 9519,
+      "viewBox": "0 0 43.902604 46.098074",
+      "author": "jaiganesh",
+      "sourceName": "BioIcons",
+      "sourceUrl": "https://bioicons.com/icons/cc-0/Intracellular_components/jaiganesh/mitochondria.svg",
+      "repositoryUrl": "https://github.com/duerrsimon/bioicons",
+      "licenseId": "cc0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseVerifiedAt": "2026-11-15",
+      "licenseVerifiedHow": "Fichier LICENSE du dossier `static/icons/cc-0/` du dépôt officiel duerrsimon/bioicons (texte int\u00e9gral CC0 1.0), et arborescence de classement par licence du même dépôt.",
+      "attribution": "Mitochondrie par jaiganesh, via BioIcons — CC0 1.0",
+      "scientificQuality": "pedagogical",
+      "offlineAvailable": true,
+      "validationStatus": "verified",
+      "notesFr": "Schéma vectoriel pédagogique, non à l'échelle. Ne représente pas la double membrane interne/externe en détail ni les crêtes réelles."
+    },
+    {
+      "id": "bioicons-endoplasmic-reticulum",
+      "title": "Réticulum endoplasmique",
+      "structureKeys": ["er"],
+      "resourceType": "diagram_2d",
+      "assetPath": "assets/endoplasmic-reticulum.svg",
+      "format": "SVG",
+      "bytes": 6156,
+      "viewBox": "0 0 34.61862 70.269694",
+      "author": "jaiganesh",
+      "sourceName": "BioIcons",
+      "sourceUrl": "https://bioicons.com/icons/cc-0/Intracellular_components/jaiganesh/Endoplasmic_Reticulum.svg",
+      "repositoryUrl": "https://github.com/duerrsimon/bioicons",
+      "licenseId": "cc0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseVerifiedAt": "2026-11-15",
+      "licenseVerifiedHow": "Fichier LICENSE du dossier `static/icons/cc-0/` du dépôt officiel duerrsimon/bioicons (texte int\u00e9gral CC0 1.0).",
+      "attribution": "Réticulum endoplasmique par jaiganesh, via BioIcons — CC0 1.0",
+      "scientificQuality": "pedagogical",
+      "offlineAvailable": true,
+      "validationStatus": "verified",
+      "notesFr": "Représente un réseau membranaire générique : ne distingue pas le réticulum rugueux (couvert de ribosomes) du lisse."
+    },
+    {
+      "id": "bioicons-ribosome",
+      "title": "Ribosome",
+      "structureKeys": ["ribosome"],
+      "resourceType": "diagram_2d",
+      "assetPath": "assets/ribosome.svg",
+      "format": "SVG",
+      "bytes": 7065,
+      "viewBox": "0 0 4.2754211 4.2141343",
+      "author": "jaiganesh",
+      "sourceName": "BioIcons",
+      "sourceUrl": "https://bioicons.com/icons/cc-0/Intracellular_components/jaiganesh/ribosome.svg",
+      "repositoryUrl": "https://github.com/duerrsimon/bioicons",
+      "licenseId": "cc0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseVerifiedAt": "2026-11-15",
+      "licenseVerifiedHow": "Fichier LICENSE du dossier `static/icons/cc-0/` du dépôt officiel duerrsimon/bioicons (texte int\u00e9gral CC0 1.0).",
+      "attribution": "Ribosome par jaiganesh, via BioIcons — CC0 1.0",
+      "scientificQuality": "pedagogical",
+      "offlineAvailable": true,
+      "validationStatus": "verified",
+      "notesFr": "Silhouette à deux sous-unités ; la stoichiométrie ARNr/protéines n'est pas représentée."
+    },
+    {
+      "id": "bioicons-proteasome",
+      "title": "Protéasome",
+      "structureKeys": [],
+      "resourceType": "diagram_2d",
+      "assetPath": "assets/proteasome.svg",
+      "format": "SVG",
+      "bytes": 10285,
+      "viewBox": "0 0 8.4872969 10.412918",
+      "author": "jaiganesh",
+      "sourceName": "BioIcons",
+      "sourceUrl": "https://bioicons.com/icons/cc-0/Intracellular_components/jaiganesh/proteasome.svg",
+      "repositoryUrl": "https://github.com/duerrsimon/bioicons",
+      "licenseId": "cc0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseVerifiedAt": "2026-11-15",
+      "licenseVerifiedHow": "Fichier LICENSE du dossier `static/icons/cc-0/` du dépôt officiel duerrsimon/bioicons (texte int\u00e9gral CC0 1.0).",
+      "attribution": "Protéasome par jaiganesh, via BioIcons — CC0 1.0",
+      "scientificQuality": "pedagogical",
+      "offlineAvailable": true,
+      "validationStatus": "verified",
+      "notesFr": "Structure cylindrique simplifiée. Aucun organite du modèle cellulaire BioLab ne correspond encore : conservé comme ressource documentaire, sans rattachement forcé."
+    }
+  ],
+  "pendingResources": [
+    {
+      "id": "bioart-cells-organelles",
+      "title": "NIH BioArt — Cells and Organelles (collection)",
+      "sourceName": "NIH BioArt Source (NIAID)",
+      "sourceUrl": "https://bioart.niaid.nih.gov/discover?bioartCategory=500041",
+      "reasonFr": "Collection consultée et accessible, mais la licence exacte de chaque illustration n'a pas pu être vérifiée fichier par fichier depuis cet environnement (pas de téléchargement possible ; quota d'accès atteint sur les pages de termes). Aucune ressource n'est intégrée tant que la licence n'est pas vérifiée individuellement.",
+      "nextStepFr": "Vérifier la page de licence de BioArt et la mention de chaque illustration, puis intégrer les fichiers SVG dont la licence autorise la redistribution."
+    },
+    {
+      "id": "nih3d-models",
+      "title": "NIH 3D — modèles biologiques (glTF/GLB/STL)",
+      "sourceName": "NIH 3D",
+      "sourceUrl": "https://3d.nih.gov/",
+      "reasonFr": "Les conditions d'utilisation consultées (section 4.3 « Licensing of Entries ») indiquent explicitement que chaque entrée porte sa propre licence, que NIH 3D n'applique pas à la place des auteurs. Choisir une licence globale serait une erreur.",
+      "nextStepFr": "Intégrer au cas par cas, entrée par entrée, après lecture de la licence de chaque fiche."
+    },
+    {
+      "id": "cell-image-library",
+      "title": "Cell Image Library — images de microscopie",
+      "sourceName": "Cell Image Library (ASCB / NCMIR)",
+      "sourceUrl": "https://www.cellimagelibrary.org/pages/license",
+      "reasonFr": "La politique de licence consultée confirme que la licence varie par image (domaine public, CC BY, CC BY-NC-SA, CC BY-NC-ND, ou copyright). Aucune image ne peut être intégrée sans vérification de sa fiche individuelle.",
+      "nextStepFr": "Extraire les images dont la fiche indique CC BY ou domaine public, avec leur identifiant CIL et leur crédit."
+    },
+    {
+      "id": "allen-cell-explorer",
+      "title": "Allen Cell Explorer — cellules et modèles 3D",
+      "sourceName": "Allen Institute for Cell Science",
+      "sourceUrl": "https://www.allencell.org/",
+      "reasonFr": "Les conditions d'utilisation consultées (alleninstitute.org/legal/terms-of-use) restreignent l'usage à des fins non commerciales, exigent une citation selon leur politique, et interdisent la redistribution à des fins commerciales sans autorisation écrite.",
+      "nextStepFr": "Décision produit à prendre : intégrer sous conditions non commerciales (avec citation obligatoire) ou lien externe uniquement."
+    }
+  ]
+}

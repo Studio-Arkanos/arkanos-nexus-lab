@@ -186,6 +186,25 @@ explication. Ce n'est pas un palier du brief initial : c'est une correction de j
 - ⏭️ **Suite** : parcours pour les modules restants (matériaux, BioLab, labo de chimie), et
   réécriture progressive des textes de page qui restent destinés à un public initié.
 
+### Phase 9 — BioLab Visual Atlas (0.14)
+
+Brief « Biolab Visual Atlas ». Le socle documentaire est posé ; le contenu reste volontairement
+limité à ce qui a pu être **réellement vérifié**.
+
+- ✅ **Catalogue de ressources** avec provenance complète et licences typées
+  (`scientific-data/biolab-atlas/index.json`).
+- ✅ **4 SVG vérifiés CC0** (mitochondrie, réticulum, ribosome, protéasome) — fichiers réellement
+  téléchargés, inspectés et embarqués, disponibles hors ligne.
+- ✅ **Galerie dans BioLab** avec bascule depuis le mode Schéma, **conservé à l'identique**.
+- ✅ **Visionneuse SVG sans dépendance** : zoom, déplacement, réinitialisation.
+- ✅ **Sécurité** : tout SVG externe est nettoyé (`script`, `on*`, `javascript:`, `foreignObject`…).
+- ✅ **Transparence sur les sources écartées** : NIH BioArt, NIH 3D, Cell Image Library et Allen Cell
+  Explorer sont documentés dans l'application avec la raison de leur absence.
+- ⚠️ **4 ressources seulement** : l'environnement de développement n'a aucun accès réseau sortant,
+  donc aucune licence n'a pu être vérifiée fichier par fichier ailleurs.
+- ❌ **Pas de 3D GLB, pas de microscopie, pas d'annotations** : voir `docs/BIOLAB_VISUAL_ATLAS.md` §5.
+- ⏭️ **Décision attendue** : rendu 3D (three.js + GLB, ou lien externe NIH 3D).
+
 ## Transversal (chaque phase)
 
 - Mise à jour datée des jeux de données, CHANGELOG, tests, documentation des modèles.
