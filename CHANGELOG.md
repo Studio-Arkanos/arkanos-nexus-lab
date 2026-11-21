@@ -2,6 +2,30 @@
 
 Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont en UTC.
 
+## [0.14.1] — 2026-11-15 — Mode Étude mis en pause (réversible)
+
+### Contexte
+
+Décision produit : suspendre l'accès au mode Étude le temps d'arrêter son périmètre définitif. Le code
+livré en 0.13 est complet et fonctionnel — il n'a **pas** été supprimé.
+
+### Modifié
+
+- **Nouveau statut de module `paused`**, distinct de `disabled`. `disabled` est un constat technique
+  (« indisponible sur cet appareil ») ; `paused` est un choix éditorial, jamais écrasé par la
+  résolution d'exécution.
+- **Entrée de navigation conservée**, `available: false` : la réactivation tient en un mot.
+- **Les trois routes `/etude`** affichent un écran d'explication. Pas de 404 : un lien qui échoue sans
+  explication se lit comme une panne.
+- **`StudyPage` intact et toujours exporté** : les tests qui le montent directement passent, ce qui
+  prouve que rien n'a été cassé.
+
+### Tests
+
+- **+5 tests** (`studyPaused.test.tsx`) qui échouent si la pause est levée par inadvertance, si
+  l'entrée de navigation est supprimée, ou si les libellés du statut disparaissent.
+- Web : 166 tests / 20 fichiers. `typecheck` 0 erreur, build vert.
+
 ## [0.14] — 2026-11-15 — BioLab Visual Atlas : catalogue de ressources vérifiées, provenance visible
 
 ### Contexte

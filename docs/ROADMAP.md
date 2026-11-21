@@ -165,9 +165,11 @@ Palier 4 du plan de mise à jour majeure : la capacité « Simulation Engine » 
   l'environnement de développement.
 - ⏭️ **Suite du palier 4** : électricité, thermodynamique et optique réutiliseront `dimension-v1` et
   `uncertainty-v1` sans les réécrire. L'équation-solveur exact (RREF BigInt) reste à exposer dans
-  l'interface, et l'analyse de données (palier 2) reste entièrement à faire.
+### Phase 8 — Mode Étude : lisibilité pour un public non spécialiste (0.13) — ⏸️ EN PAUSE
 
-### Phase 8 — Mode Étude : lisibilité pour un public non spécialiste (0.13)
+> **Statut au 2026-11-15 : fonction suspendue.** Le code est complet et fonctionne, mais l'accès est
+> retiré du menu et `/etude` affiche une explication (ADR 0022). Réactivation : `status: "available"`
+> dans `MODULES` et `available: true` dans `NAV_ITEMS`.
 
 Retour d'usage : « le site est incompréhensible pour quelqu'un de normal ». Le diagnostic n'était pas
 un défaut scientifique mais un défaut de **façade** — le jargon technique était exposé avant toute
