@@ -1,13 +1,13 @@
-# TECHNICAL_SPEC — NEXUS LAB 0.8.0
+# TECHNICAL_SPEC — NEXUS LAB 0.9.0
 
-Spécification technique **de l'existant** (ce document décrit ce qui est implémenté et vérifié à la version 0.8.0 ; la cible complète est le cahier des charges technique v1.0 ; les écarts restants sont listés en §9). Documents liés : `docs/ARCHITECTURE.md`, `docs/SCIENTIFIC_MODELS.md`, `docs/DATA_SOURCES.md`, `docs/SECURITY.md`, `docs/DEPLOYMENT_CSP.md`, `docs/ROADMAP.md`, `docs/ADR/`.
+Spécification technique **de l'existant** (ce document décrit ce qui est implémenté et vérifié à la version 0.9.0 ; la cible complète est le cahier des charges technique v1.0 ; les écarts restants sont listés en §9). Documents liés : `docs/ARCHITECTURE.md`, `docs/SCIENTIFIC_MODELS.md`, `docs/DATA_SOURCES.md`, `docs/SECURITY.md`, `docs/DEPLOYMENT_CSP.md`, `docs/ROADMAP.md`, `docs/ADR/`.
 
 ## 1. Périmètre et plateformes
 
-| Plateforme | État 0.8.0 | Vérification |
+| Plateforme | État 0.9.0 | Vérification |
 |---|---|---|
 | Web (navigateurs evergreen) | livrée | `pnpm -r typecheck && pnpm -r test && pnpm build` + CI GitHub Actions (`.github/workflows/ci.yml`) |
-| PWA installable, hors ligne | livrée (build de production) | service worker généré (`dist/sw.js`, 103 entrées ≈ 9,61 Mio dont `RDKit_minimal.wasm` et Web Workers) ; vérification navigateur réel recommandée (`README.md` §6) |
+| PWA installable, hors ligne | livrée (build de production) | service worker généré (`dist/sw.js`, 107 entrées ≈ 9,51 Mio dont `RDKit_minimal.wasm` et Web Workers) ; vérification navigateur réel recommandée (`README.md` §6) |
 | Android (Capacitor), ARMv7 | **non livrée** | différée faute d'outillage Android SDK/Rust — ADR-0005 |
 | Windows / Linux (Tauri 2) | **non livrée** | différée faute d'outillage Rust/Cargo — ADR-0005 |
 | API FastAPI `/api/v1` | **non livrée** (facultative) | facultative et hors cœur applicatif ; synchronisation facultative existante via Arkanos ONE ID / Supabase |
@@ -36,7 +36,7 @@ Prérequis : Node ≥ 20.19, pnpm ≥ 10 (`engines` + `engine-strict`).
 ## 3. Structure du dépôt
 
 Monorepo pnpm (`apps/*`, `packages/*`), paquets internes consommés en source (ADR-0001) :
-- `apps/web` (`@nexus-lab/web` `0.8.0`) : application React/Vite/PWA.
+- `apps/web` (`@nexus-lab/web` `0.9.0`) : application React/Vite/PWA.
 - `packages/domain` (`@nexus-lab/domain`) : types scientifiques partagés, `Result<T>`, `ModuleManifest`.
 - `packages/one-id-client` (`@nexus-lab/one-id-client`) : client Arkanos ONE ID sans dépendance d'exécution.
 - `packages/simulation-contracts` (`@nexus-lab/simulation-contracts`) : niveaux `L0–L4`, `CalculationMetadata`, `ScientificEngine`, `EngineRegistry`, `plannedEngine`.
@@ -46,6 +46,7 @@ Monorepo pnpm (`apps/*`, `packages/*`), paquets internes consommés en source (A
 - `packages/reaction-engine` (`@nexus-lab/reaction-engine` `0.1.0`) : `safety.ts`, `equationParser.ts`, `equation-balancer 1.0.0` (L1, algèbre rationnelle exacte `BigInt`), catalogue pédagogique (`CURATED_REACTIONS`), `virtual-lab 1.0.0` (L1/L3, 5 expériences reproductibles).
 - `packages/materials-engine` (`@nexus-lab/materials-engine` `0.1.0`) : 12 matériaux de référence sourcés (`CURATED_MATERIALS`) et solveur géométrique `crystal-lattice-solver 1.0.0` (L2, réseaux `sc/bcc/fcc/diamond/hcp/rocksalt`).
 - `packages/biolab-engine` (`@nexus-lab/biolab-engine` `0.1.0`) : garde-fou sécurité biologique, 3 modèles cellulaires abstraits, B-ADN canonique (PDB/SDF), `biolab-simulator 1.0.0` (L3, 4 scénarios éducatifs + export CSV).
+- `packages/wetlab-engine` (`@nexus-lab/wetlab-engine` `0.1.0`) : labo de chimie libre — 5 verreries, 7 instruments, 22 espèces (`VESSELS`, `LAB_TOOLS`, `SPECIES`), équilibre acido-basique exact (`acidBase.ts`), réactions (`reactions.ts`), atelier de molécules (`moleculeBuilder.ts`), export MOL du schéma (`labware.ts`), organismes modèles (`organism.ts`), animations déterministes (`animation.ts`) et moteur `wetlab-simulator 1.0.0` (L1, thread principal, ADR-0013).
 - `packages/assistant-engine` (`@nexus-lab/assistant-engine` `0.1.0`) : garde-fou unifié (`safety.ts`), moteur `nexus-assistant 1.0.0` (L1, délégation déterministe + citations embarquées), glossaire multi-niveaux (`SCIENTIFIC_GLOSSARY`), banque d'entraînement (`QUIZ_BANK`) et générateur de compte rendu (`buildReportDraft`).
 - `packages/test-fixtures` (`@nexus-lab/test-fixtures` `0.1.0`) : jeux de référence PubChem / NIST / COD pour les tests des paquets.
 - `scientific-data/`, `scripts/`, `supabase/`, `docs/`.
@@ -56,7 +57,7 @@ Monorepo pnpm (`apps/*`, `packages/*`), paquets internes consommés en source (A
 
 Niveaux `L0–L4` et interface `ScientificEngine<I, O>` définis dans `packages/simulation-contracts/src/index.ts`. Tout calcul renvoie `EngineResult<O>` accompagné de `CalculationMetadata` (`calculationId`, `engine`, `engineVersion`, `method`, `modelLevel`, `status`, `inputHash` SHA-256, `units`, `assumptions`, `limitations`, `warnings`, `createdAt`, `durationMs`).
 
-### 4.2 Moteurs livrés (0.8.0)
+### 4.2 Moteurs livrés (0.9.0)
 
 | id | version | niveau | exécution | entrée | sortie & garanties |
 |---|---|---|---|---|---|
@@ -67,6 +68,7 @@ Niveaux `L0–L4` et interface `ScientificEngine<I, O>` définis dans `packages/
 | `virtual-lab` | 1.0.0 | L3 | **Web Worker** (`reaction.worker.ts` + `AbortSignal`) | `{ experimentId, params }` | 5 expériences numériques déterministes, courbes XY, tableaux, CSV/JSON ; avertissement modèle idéalisé |
 | `crystal-lattice-solver` | 1.0.0 | L2 | **Web Worker** (`phase4.worker.ts` + `AbortSignal`) | `{ system, a_A, c_A?, primarySymbol, ... }` | géométrie exacte de mailles (`sc`, `bcc`, `fcc`, `diamond`, `hcp`, `rocksalt`), SDF V2000, APF, `ρ_th` CODATA 2022 ; refus strict d'extrapolation macroscopique |
 | `biolab-simulator` | 1.0.0 | L3 | **Web Worker** (`phase4.worker.ts` + `AbortSignal`) | `{ scenarioId, params }` | 4 scénarios éducatifs abstraits (Michaelis-Menten, osmose van 't Hoff, code génétique 64 codons, respiration/fermentation), export CSV, garde-fou sécurité strict |
+| `wetlab-simulator` | 1.0.0 | L1 | synchrone (< 5 ms, thread principal, `wetLabClient.ts`) | `{ experiment: { vesselId, steps[], tools[], targetTemperatureC?, modelOrganismId? }, moleculeAtoms? }` | pH par électroneutralité exacte (bissection 80 it.), conductivité simplifiée, 5 réactions stœchiométriques (précipitation, rédox, CO₂, estérification K ≈ 4, neutralisation), courbe de titrage + équivalence, atelier de molécules (formule de Hill, masse, RDBE, familles), organismes modèles bornés **(aucune donnée de toxicité)**, animations déterministes, exports CSV/JSON |
 | `nexus-assistant` | 1.0.0 | L1 | synchrone/async local + délégation L1 (`assistantClient.ts`) | `{ query, level }` | explications multi-niveaux ancrées dans les données embarquées, délégation exacte à `nexus-mass` et `equation-balancer`, aveu `out-of-scope`, garde-fou sécurité unifié ; connecteur distant désactivé par défaut |
 
 ### 4.3 Exécution asynchrone et Web Workers (§6.3)
@@ -74,15 +76,16 @@ Niveaux `L0–L4` et interface `ScientificEngine<I, O>` définis dans `packages/
 - `apps/web/src/scientific/rdkit.worker.ts` & `rdkitWorkerClient.ts` : isolent `@rdkit/rdkit` + `RDKit_minimal.wasm` (7,39 Mio) hors du fil principal dans le navigateur, avec repli dynamique `import("@rdkit/rdkit")` dans les environnements sans `Worker` (Vitest/Node).
 - `apps/web/src/scientific/reaction.worker.ts` & `reactionWorkerClient.ts` : isolent `equation-balancer` (avec table des 118 masses atomiques) et `virtual-lab` hors du fil principal dans le navigateur.
 - `apps/web/src/scientific/phase4.worker.ts` & `phase4WorkerClient.ts` : isolent `crystal-lattice-solver` et `biolab-simulator` hors du fil principal dans le navigateur.
+- `apps/web/src/scientific/wetLabClient.ts` : appelle `wetlab-simulator` **directement** (sans Worker) — le calcul complet d'un mélange, courbe de titrage incluse, reste sous 5 ms ; la sérialisation du jeu des 118 éléments vers un Worker coûterait plus cher que le calcul (ADR-0013 §1).
 
 ## 5. Données, stockage et synchronisation (§7, §8)
 
 - **IndexedDB `nexus-lab` version 3** (`apps/web/src/storage/db.ts`) :
   - `projects` : projets locaux `schemaVersion: 1`, `ownerId`, `syncedClientUpdatedAt` (ajoutés sans perte en migration `v1 → v2`), index `by-updated`.
   - `history` : historique de consultation borné à 60 entrées, index `by-viewed`.
-  - `settings` : préférences utilisateur (lues par `normalizePreferences()`) et journal des comptes rendus de réactions/labo virtuel (`lab_reports_v1`, borné à 25 entrées).
+  - `settings` : préférences utilisateur (lues par `normalizePreferences()`) et journal des comptes rendus de réactions/labo virtuel/labo de chimie (`lab_reports_v1`, borné à 25 entrées).
   - `pubchemCache` (ajouté en `v3`) : cache daté (30 jours) des composés récupérés via `PubChemDataProvider`, index `by-cachedAt` et `by-query`.
-- **Formats d'échange** : `nexus-lab.project`, `nexus-lab.projects-bundle` (≤ 200 projets, JSON validé sans exécution, 2 Mio max) ; exports Molecule Studio `.mol` (V2000), `.svg`, `.png` ; exports Virtual Lab `.csv` et `.json`.
+- **Formats d'échange** : `nexus-lab.project`, `nexus-lab.projects-bundle` (≤ 200 projets, JSON validé sans exécution, 2 Mio max) ; exports Molecule Studio `.mol` (V2000), `.svg`, `.png` ; exports Virtual Lab `.csv` et `.json` ; exports Labo de chimie `.csv` (mesures, titrage), `.json` (rapport) et `.mol` (motif schématique).
 - **Synchronisation optionnelle Arkanos ONE ID** (`apps/web/src/services/oneid.ts` + `@nexus-lab/one-id-client` + `supabase/migrations/nexus_lab_0001_projects.sql` & `0002`) : strictement facultative et manuelle ; la copie locale gagne en cas de conflit.
 
 ## 6. Données scientifiques (§9)
@@ -93,18 +96,18 @@ Niveaux `L0–L4` et interface `ScientificEngine<I, O>` définis dans `packages/
 
 ## 7. Modules (§3.3, §5)
 
-Registre `apps/web/src/app/modules.ts` ; statut effectif résolu via `resolveModuleStatus()`. Modules `available` en `0.8.0` : `periodic-table` (1.1.0), `molecules` (2.0.0), `simulations` (1.0.0, Phase 3), `materials` (1.0.0, Phase 4), `biolab` (1.0.0, Phase 4), `assistant` (1.0.0, Phase 5), `library` (1.0.0), `projects` (1.0.0), `settings` (1.1.0).
+Registre `apps/web/src/app/modules.ts` ; statut effectif résolu via `resolveModuleStatus()`. Modules `available` en `0.9.0` : `periodic-table` (1.1.0), `molecules` (2.0.0), `simulations` (1.0.0, Phase 3), `materials` (1.0.0, Phase 4), `biolab` (1.0.0, Phase 4), `assistant` (1.0.0, Phase 5), `lab` (1.0.0, Phase 6 — `/labo`, `requiresEngines: ["wetlab-simulator"]`), `library` (1.0.0), `projects` (1.0.0), `settings` (1.1.0).
 
 ## 8. Performance et sécurité (§10, §12)
 
 - **Profils de performance** : Essentiel / Standard / Avancé (`capabilities.ts`, ADR-0006/0007).
 - **CSP et déploiement** (`docs/DEPLOYMENT_CSP.md`) : requiert `script-src 'self' 'wasm-unsafe-eval'`, `worker-src 'self'`, `img-src 'self' data: blob:`, `connect-src 'self' https://pubchem.ncbi.nlm.nih.gov` (+ origine ONE ID optionnelle / endpoint IA utilisateur optionnel) et type MIME `application/wasm`. Aucun `'unsafe-eval'` JavaScript requis pour le cœur applicatif ; prévisualisation SVG RDKit via `<img src="data:image/svg+xml;charset=utf-8,...">` (zéro `dangerouslySetInnerHTML`).
-- **Garde-fou sécurité Phases 3 à 5** (`packages/reaction-engine/src/safety.ts`, `packages/biolab-engine/src/safety.ts`, `packages/assistant-engine/src/safety.ts`) : filtrage bloquant sur les termes opératoires, substances dangereuses/réglementées, agents pathogènes, toxines, édition génétique, culture cellulaire, posologies et diagnostics ; aucun protocole ni condition expérimentale réelle dans le code ou les données.
+- **Garde-fou sécurité Phases 3 à 6** (`packages/reaction-engine/src/safety.ts`, `packages/biolab-engine/src/safety.ts`, `packages/assistant-engine/src/safety.ts`) : filtrage bloquant sur les termes opératoires, substances dangereuses/réglementées, agents pathogènes, toxines, édition génétique, culture cellulaire, posologies et diagnostics ; le Labo de chimie n'expose qu'une liste fermée de 22 espèces inoffensives et n'affiche aucune quantité pratique ni condition opératoire ; aucun protocole ni condition expérimentale réelle dans le code ou les données.
 - **Indicateurs §19** : non mesurés sur appareil physique ARMv7 dans l'environnement de build sans navigateur.
 
-## 9. Écarts connus avec le cahier des charges (au 2026-11-15)
+## 9. Écarts connus avec le cahier des charges (au 2026-11-21)
 
-| Exigence | État 0.8.0 | Référence |
+| Exigence | État 0.9.0 | Référence |
 |---|---|---|
 | Arborescence complète §3.2 | 11 paquets partagés extraits ; `ui`, `design-system`, `visualization`, `storage`, `i18n` différés aux coques natives / i18n `en` | ADR-0001, ARCHITECTURE §6 |
 | Android / bureau | non construits (différés — absence SDK Android / Rust) | ADR-0005 |

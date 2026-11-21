@@ -6,6 +6,42 @@ Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont 
 
 _Rien pour l'instant._
 
+## [0.9.0] — 2026-11-21 — Labo de chimie : paillasse virtuelle complète (verrerie, mélanges, molécules, organismes, animations)
+
+### Ajouté
+- **Nouveau paquet `@nexus-lab/wetlab-engine`** (moteur `wetlab-simulator 1.0.0`, niveau **L1**, sans dépendance d'exécution hors workspace) :
+  - **`acidBase.ts`** : pH par **électroneutralité exacte** en [H₃O⁺] (bissection jusqu'à 80 itérations, convention « électrolyte fort » : pKa < −1 totalement dissocié, base de pKa > 13,5 totalement protonée), couleur d'indicateur par interpolation de la zone de virage.
+  - **`reactions.ts`** : stœchiométrie exacte et réactions documentées — précipitation Cu(OH)₂ (Ks ≈ 2,2·10⁻²⁰), oxydoréduction Fe + Cu²⁺ (E° = −0,44 V / +0,34 V), dégagement de CO₂ carbonate + acide, **estérification d'équilibre (K ≈ 4)**, neutralisation forte (≈ −56 kJ/mol), conductivité de Kohlrausch simplifiée, turbidité, effervescence, température après mélange.
+  - **`moleculeBuilder.ts`** : atelier de synthèse — formule de **Hill**, masse molaire et composition massique calculées, **degré d'insaturation (RDBE)**, contrôle de valence (excès d'hydrogène signalé), reconnaissance de **familles fonctionnelles** (correspondance exacte avec 17 composés de référence, sinon heuristique de composition explicitement signalée), code d'identification déterministe `NX-#####` et motif schématique par famille.
+  - **`organism.ts`** : **effet sur organismes modèles** (paramécie, daphnie, levure, plantule) par fonction de pénalité quadratique bornée (pH, température, osmolarité, charge organique), **sans aucune donnée de toxicité, dose létale ni DL50**, avertissement systématique.
+  - **`animation.ts`** : 12 images déterministes (mulberry32, aucun `Math.random`) — niveau de remplissage, bulles, couleur, turbidité, tourbillons, légendes ; schéma réactionnel en 3 étapes.
+  - **`labware.ts`** : export **MOL V2000** du motif pédagogique (hydrogènes implicites bornés à la formule cible, avertissement si le motif est partiel).
+  - **`catalog.ts`** : 5 verreries (bécher, erlenmeyer, tube, fiole jaugée, cristallisoir), 7 instruments (pipette, burette, thermomètre, pH-mètre, conductimètre, agitateur, plaque chauffante), **22 espèces** manipulables (aucune substance dangereuse), 3 indicateurs colorés (hélianthine, BBT, phénolphtaléine), **5 familles de molécules** et **7 protocoles pédagogiques prêts à charger**.
+- **Nouveau module applicatif `Labo` (`/labo`, phase 6)** — 5 onglets partageant un même état scientifique : **Paillasse & mélanges** (verrerie, instruments, versements, pH-mètre/conductimètre/thermomètre, bilan de matière en mmol, électroneutralité, échelle de pH, protocoles, exports CSV/JSON, journal), **Réactions & animations** (verrerie SVG animée pilotée par le moteur, réactions, courbe de titrage avec équivalence interpolée, schéma de transfert d'électrons Fe/Cu, compte rendu), **Atelier de molécules** (assemblage d'atomes parmi les 118 éléments, formule/masse/familles/propriétés, schéma animé, export MOL, envoi vers Molecule Studio via `?atoms=`), **Effets sur organismes** (4 organismes modèles, fraction prélevée, indicateur d'activité, explicabilité), **Familles & schémas** (atlas des familles, verrerie, instruments).
+- **Composants** : `apps/web/src/features/lab/{LabPage,LabControls,LabBench,LabReactions,LabCharts,LabMoleculeBuilder,LabSchematic→MoleculeSchematic,LabOrganisms,LabAtlas}.tsx` + `lab.css` (verrerie SVG avec clip-path, bulles, tourbillons, flamme, agitateur, courbe de titrage, échelle de pH, respect de `prefers-reduced-motion`).
+- **Icônes** : ajout de `drop`, `beaker`, `gauge`, `wave`, `flame`, `thermometer` (`apps/web/src/components/Icon.tsx`).
+- **Pont moteur** : `apps/web/src/scientific/wetLabClient.ts` (masses atomiques et symboles injectés depuis le jeu des 118 éléments), enregistrement dans `engineRegistry` (`wetlab-simulator`, 9ᵉ moteur opérationnel) et dans le registre des modules.
+- **Molecule Studio** : prise en charge du paramètre `?atoms=<formule de Hill>` pour ouvrir un composé préparé dans le Labo (gabarit de chaîne explicite, aucune connectivité inventée).
+
+### Modifié
+- **`apps/web/src/i18n/fr.ts`** : nouvelle section `lab` complète (≈ 120 libellés), entrée de navigation `nav.lab`.
+- **`apps/web/src/app/{routes.tsx,AppShell.tsx,modules.ts}`**, **`apps/web/src/features/home/HomePage.tsx`** : route `/labo`, entrée de navigation et fiche module (phase 6, moteur `wetlab-simulator` requis).
+- **BioLab** : le bandeau de sécurité et les limites du module distinguent désormais explicitement BioLab (aucun test sur organisme) du Labo de chimie (modèle mathématique borné, sans donnée de toxicité).
+- **Versions** : racine (`nexus-lab`), `@nexus-lab/web` → `0.9.0` ; nouveau paquet `@nexus-lab/wetlab-engine@0.1.0`.
+
+### Vérifié dans cet environnement
+- `pnpm install` (mise à jour du lockfile pour le nouveau workspace) : OK
+- `pnpm -r typecheck` : **13/13** paquets sans erreur.
+- `pnpm -r test` : **214/214** tests passants dans **28 fichiers** (`wetlab-engine` 25 tests / 2 fichiers + `apps/web` 133 tests / 16 fichiers, dont le test de page `/labo` dans `pages.smoke.test.tsx`).
+- `pnpm --filter @nexus-lab/web build` : succès dans les deux bases (`VITE_BASE=/nexus-lab/app/` et `/`), Vite 8.3.8, `PWA v2.0.0`, **107 entrées** précachées (≈ 9,74 Mio), chunk `LabPage` dédié (JS + CSS).
+- Aperçu local (`vite preview`, `0.0.0.0:4173`) : HTTP 200 sur `/`, `/labo`, `/molecules/atelier`, `/assistant` et sur le chunk `LabPage` ; rendu SVG de la verrerie vérifié (liquide teinté par l'indicateur, graduations, pH-mètre 3,13, thermomètre, burette, agitateur).
+
+### Documentation
+- **`docs/ADR/0013-labo-de-chimie-virtuel.md`** (nouvelle ADR) : contexte, modèle scientifique borné, exception motivée « thread principal », conditions d'usage des organismes modèles, conséquences.
+- **`docs/SCIENTIFIC_MODELS.md`** : nouvelle §9 complète (électroneutralité, tableau des 5 réactions, atelier de molécules, `organism-response-v1`), moteurs enregistrés en 0.9.0, nouvelles lignes de versionnage, limites du labo.
+- **`docs/SECURITY.md`** : §1 « Labo de chimie (Phase 6) » (liste fermée de 22 espèces, aucun protocole, aucun organisme vivant) et §3 validations d'entrées du `/labo`.
+- **`README.md`**, **`docs/ARCHITECTURE.md`**, **`TECHNICAL_SPEC.md`**, **`docs/ROADMAP.md`** : module `/labo`, **9 modules / 9 moteurs**, `packages/wetlab-engine`, **214 tests / 28 fichiers**, compteurs PWA.
+
 ## [0.8.3] — 2026-11-19 — Lien permanent « ← Site Arkanos » dans la barre haute
 
 ### Ajouté

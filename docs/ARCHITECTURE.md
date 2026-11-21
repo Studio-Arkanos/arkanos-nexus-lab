@@ -1,6 +1,6 @@
-# ARCHITECTURE — NEXUS LAB 0.8.0
+# ARCHITECTURE — NEXUS LAB 0.9.0
 
-Document de référence pour la structure du dépôt et les responsabilités de chaque partie. Les décisions structurantes sont consignées dans `docs/ADR/`. Le cahier des charges technique (v1.0) fixe la cible ; ce document décrit **ce qui existe réellement** à la version 0.8.0 et signale explicitement ce qui n'existe pas encore.
+Document de référence pour la structure du dépôt et les responsabilités de chaque partie. Les décisions structurantes sont consignées dans `docs/ADR/`. Le cahier des charges technique (v1.0) fixe la cible ; ce document décrit **ce qui existe réellement** à la version 0.9.0 et signale explicitement ce qui n'existe pas encore.
 
 ## 1. Principes (inchangés depuis 0.1.0, précisés par le cahier des charges §0.2)
 
@@ -22,7 +22,7 @@ nexus-lab/
 ├── .npmrc                       # engine-strict, save-exact
 ├── tsconfig.base.json           # strict, ES2022, DOM + WebWorker, résolution bundler
 ├── apps/
-│   └── web/                     # application Web + PWA (@nexus-lab/web 0.6.0) — seule application existante
+│   └── web/                     # application Web + PWA (@nexus-lab/web 0.9.0) — seule application existante
 │       ├── index.html, public/  # coque HTML, favicon, icônes PWA
 │       ├── vite.config.ts       # alias @ → src, @data → ../../scientific-data ; VitePWA (WASM pré-caché) ; worker ES ; __APP_VERSION__
 │       ├── vitest.config.ts     # happy-dom, fake-indexeddb, doublure virtual:pwa-register
@@ -39,6 +39,7 @@ nexus-lab/
 │   ├── reaction-engine/         # @nexus-lab/reaction-engine — safety guard, equation-balancer 1.0.0 (BigInt RREF), catalogue pédagogique, virtual-lab 1.0.0 (7 tests)
 │   ├── materials-engine/        # @nexus-lab/materials-engine — 12 matériaux sourcés, crystal-lattice-solver 1.0.0 (L2, mailles 3D SDF V2000) (5 tests)
 │   ├── biolab-engine/           # @nexus-lab/biolab-engine — safety guard, atlas cellulaire, B-ADN canonique, biolab-simulator 1.0.0 (L3) (6 tests)
+│   ├── wetlab-engine/           # @nexus-lab/wetlab-engine — labo de chimie libre : verrerie, acido-basique exact, réactions, atelier de molécules, export MOL, organismes modèles, animations (wetlab-simulator 1.0.0, L1) (25 tests)
 │   └── assistant-engine/        # @nexus-lab/assistant-engine — safety guard unifié, nexus-assistant 1.0.0 (L1), glossaire, quiz, compte rendu (7 tests)
 ├── scientific-data/
 │   ├── periodic-table/elements.json           # 118 éléments (PubChem, 2026-11-14)
@@ -78,6 +79,8 @@ src/
 │   ├── simulations/               # SimulationsPage (/simulations) : ReactionEngineTab (BigInt + stœchiométrie) et VirtualLabTab (5 expériences + SVG + CSV/JSON)
 │   ├── materials/                 # MaterialsPage (/materiaux) : MaterialsCatalogTab (12 matériaux + comparateur) et CrystalLatticeTab (3D/2D + crystal-lattice-solver L2)
 │   ├── biolab/                    # BioLabPage (/biolab) : BioAtlasTab (3 cellules + B-ADN + biomolécules) et BioSimulationsTab (4 modèles L3 + CSV + BioDisclosureCard)
+│   ├── lab/                       # LabPage (/labo) : LabBench (verrerie animée), LabControls (espèces + instruments), LabReactions (indicateurs, titrage, rédox),
+│   │                              # LabMoleculeBuilder (118 éléments, MOL V2000, lien ?atoms=), LabOrganisms (4 organismes modèles), LabAtlas (7 protocoles) + LabCharts/LabSchematic
 │   ├── assistant/                 # AssistantPage (/assistant) : Q/R sourcée + délégation L1, glossaire multi-niveaux hors ligne, quiz & générateur de compte rendu .md
 │   ├── projects/                  # ProjectsPage, ProjectDetailPage (autosave 900 ms), AddToProjectButton
 │   ├── library/, home/, settings/ # bibliothèque ; tableau de bord (statuts de modules vérifiés) ; paramètres (profil, capacités, modules & moteurs)
@@ -94,12 +97,13 @@ src/
 │   ├── reactionWorkerClient.ts    # Client Worker navigateur + repli direct Node/tests
 │   ├── phase4.worker.ts           # Web Worker module ES pour crystal-lattice-solver & biolab-simulator
 │   ├── phase4WorkerClient.ts      # Client Worker navigateur + repli direct Node/tests
+│   ├── wetLabClient.ts            # Appel direct wetlab-simulator 1.0.0 (L1, thread principal — ADR-0013) + registre
 │   ├── assistantClient.ts         # Instance nexus-assistant 1.0.0 (données embarquées) + connecteur distant facultatif désactivé par défaut
 │   ├── pubchemClient.ts           # Instance PubChemDataProvider (@nexus-lab/data-sources) adossée à pubchemCacheStore
 │   └── engines/
 │       ├── massEngine.ts          # ré-export nexus-mass 1.1.0 (L1)
 │       ├── structureEngine.ts     # ré-export nexus-structure-check 1.0.0 (L1)
-│       └── registry.ts            # EngineRegistry : 8 moteurs opérationnels (nexus-mass, nexus-structure-check, rdkit-js, equation-balancer, virtual-lab, crystal-lattice-solver, biolab-simulator, nexus-assistant)
+│       └── registry.ts            # EngineRegistry : 9 moteurs opérationnels (nexus-mass, nexus-structure-check, rdkit-js, equation-balancer, virtual-lab, wetlab-simulator, crystal-lattice-solver, biolab-simulator, nexus-assistant)
 ├── services/
 │   ├── network.ts                 # useOnline, detectWebGL, useMediaQuery
 │   ├── oneid.ts                   # Synchronisation Arkanos ONE ID explicite
@@ -192,7 +196,7 @@ Bornes : titre 200, description 4 000, notes 50 000 caractères, 500 éléments 
 - Mobile : vue « Automatique » du tableau périodique = liste sous 720 px (aucun défilement horizontal imposé), grille au-delà.
 - La couleur n'est jamais le seul indicateur (famille en texte et `aria-label`, statut en badge textuel).
 
-## 9. Tests (175 au total, voir `pnpm -r test`)
+## 9. Tests (214 au total, voir `pnpm -r test`)
 
 - `packages/simulation-contracts` (8) : empreinte stable, métadonnées complètes, registre, moteur prévu.
 - `packages/one-id-client` (4) : session, enveloppe RPC, erreurs réseau/HTTP.
@@ -204,10 +208,11 @@ Bornes : titre 200, description 4 000, notes 50 000 caractères, 500 éléments 
 - `packages/materials-engine` (5) : 12 matériaux sourcés, exactitude géométrique et densité théorique (Cu CFC, Si diamant, NaCl halite, Ti HC), validation et `AbortSignal`.
 - `packages/biolab-engine` (6) : garde-fou sécurité biologique, cinétique de Michaelis-Menten + CSV, osmose van 't Hoff, code génétique 64 codons, bilan respiratoire scolaire + B-ADN PDB/SDF, `AbortSignal`.
 - `packages/assistant-engine` (7) : garde-fou unifié, délégation `equation-balancer` & `nexus-mass`, recherche éléments/molécules/matériaux, glossaire 3 niveaux, aveu `out-of-scope`, quiz & compte rendu, `AbortSignal`.
-- `apps/web` (119) : adaptateurs, 8 moteurs, modules/profils/préférences, manifestes SHA-256, stockage & migrations IndexedDB `v1→v2→v3`, rendu de toutes les pages dont `MoleculeStudioPage`, `SimulationsPage`, `MaterialsPage`, `BioLabPage` et `AssistantPage`.
+- `packages/wetlab-engine` (25) : pH par électroneutralité (HCl 0,1 M → 1,00 ; NaOH 0,1 M → 13,00 ; demi-neutralisation acétique ≈ pKa), conservation de la masse et équilibre de charge, précipitation Cu(OH)₂, rédox Fe/Cu²⁺, dégagement de CO₂, estérification K ≈ 4, titrage + équivalence interpolée, indicateurs (hélianthine, BBT acide/base, phénolphtaléine), conductivité, atelier de molécules (Hill, masse, RDBE, familles), export MOL V2000, organismes modèles bornés + avertissements, animations déterministes, protocoles pédagogiques.
+- `apps/web` (133) : adaptateurs, 9 moteurs, modules/profils/préférences, manifestes SHA-256, stockage & migrations IndexedDB `v1→v2→v3`, rendu de toutes les pages dont `MoleculeStudioPage`, `SimulationsPage`, `LabPage`, `MaterialsPage`, `BioLabPage` et `AssistantPage`.
 
 Ce que les tests **ne couvrent pas** : installation PWA réelle, exécution réelle des Workers en navigateur complet, rendu WebGL, gestes tactiles, lecteurs d'écran — à vérifier dans un navigateur (procédure dans README).
 
 ## 10. Évolutions prévues
 
-- **Stabilisation universelle (Phase 6)** : tests navigateur réel / mobile, extraction de `packages/storage` et `packages/ui` lors du portage Android/Desktop (ADR-0005), API FastAPI facultative (`/api/v1`) et locale anglaise (`en`).
+- **Stabilisation universelle (Phase 7)** : tests navigateur réel / mobile, extraction de `packages/storage` et `packages/ui` lors du portage Android/Desktop (ADR-0005), API FastAPI facultative (`/api/v1`) et locale anglaise (`en`).

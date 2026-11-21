@@ -15,6 +15,7 @@ const LibraryPage = lazy(() => import("@/features/library/LibraryPage"));
 const SettingsPage = lazy(() => import("@/features/settings/SettingsPage"));
 const SimulationsPage = lazy(() => import("@/features/simulations/SimulationsPage"));
 const MaterialsPage = lazy(() => import("@/features/materials/MaterialsPage"));
+const LabPage = lazy(() => import("@/features/lab/LabPage"));
 const BioLabPage = lazy(() => import("@/features/biolab/BioLabPage"));
 const AssistantPage = lazy(() => import("@/features/assistant/AssistantPage"));
 const ComingSoonPage = lazy(() => import("@/features/placeholders/ComingSoonPage"));
@@ -37,6 +38,7 @@ export function AppRoutes() {
         <Route path="/parametres" element={<SettingsPage />} />
         <Route path="/simulations" element={<SimulationsPage />} />
         <Route path="/materiaux" element={<MaterialsPage />} />
+        <Route path="/labo" element={<LabPage />} />
         <Route path="/biolab" element={<BioLabPage />} />
         <Route path="/assistant" element={<AssistantPage />} />
         <Route path="*" element={<NotFoundPage />} />

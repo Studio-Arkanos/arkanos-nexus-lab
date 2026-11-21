@@ -40,7 +40,13 @@ export type IconName =
   | "pause"
   | "target"
   | "tag"
-  | "help";
+  | "help"
+  | "drop"
+  | "beaker"
+  | "gauge"
+  | "wave"
+  | "flame"
+  | "thermometer";
 
 const paths: Record<IconName, string> = {
   home: "M3 11.5 12 4l9 7.5M5 10v10h5v-6h4v6h5V10",
@@ -83,6 +89,12 @@ const paths: Record<IconName, string> = {
   target: "M12 12m-3.5 0a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M12 3v3M12 18v3M3 12h3M18 12h3",
   tag: "M3 12V4h8l9 9-8 8-9-9M7 8h.01",
   help: "M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5V14M12 17h.01",
+  drop: "M12 3c3.5 4.2 6 7.3 6 10.2A6 6 0 0 1 6 13.2C6 10.3 8.5 7.2 12 3z",
+  beaker: "M8 3h8M9 3v6.5L4.8 17A2.4 2.4 0 0 0 7 20.5h10a2.4 2.4 0 0 0 2.2-3.5L15 9.5V3M6.5 14h11",
+  gauge: "M12 20a8 8 0 1 1 8-8M12 12l4.5-3.2M12 12m-1.2 0a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0",
+  wave: "M2 12c2.2 0 2.2-6 4.4-6s2.2 12 4.4 12 2.2-12 4.4-12 2.2 6 4.4 6H22",
+  flame: "M12 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-1.6.8-3 2-4.4.6 1 1.4 1.6 2.2 1.8C11 7.4 11.4 5.2 12 3z",
+  thermometer: "M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0zM12 8v8",
 };
 
 export function Icon({ name, size = 20, ...rest }: { name: IconName; size?: number } & SVGProps<SVGSVGElement>) {

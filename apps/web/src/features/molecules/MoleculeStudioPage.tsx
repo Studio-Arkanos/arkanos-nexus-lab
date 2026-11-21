@@ -35,6 +35,8 @@ import {
   editorGraphToMolV2000,
   MoleculeEditor,
   sdfMoleculeToEditorGraph,
+  type EditorAtom,
+  type EditorBond,
   type EditorGraph,
 } from "./MoleculeEditor";
 import "./molecules.css";
@@ -282,6 +284,34 @@ export default function MoleculeStudioPage() {
       cancelled = true;
     };
   }, [d.molecules.notFound, molSlug, resetWithGraph, toast]);
+
+  // Provenance du Labo de chimie : `?atoms=C2H6O` (notation de Hill) ouvre l'atelier sur la
+  // composition assemblée. Aucune connectivité n'est inventée : un simple gabarit de chaîne est
+  // proposé, à ajuster par l'utilisateur.
+  const atomsParam = searchParams.get("atoms");
+  useEffect(() => {
+    if (!atomsParam) return;
+    const counts: Record<string, number> = {};
+    for (const m of atomsParam.matchAll(/([A-Z][a-z]?)(\d*)/g)) {
+      const symbol = m[1];
+      if (!symbol) continue;
+      counts[symbol] = (counts[symbol] ?? 0) + (m[2] ? Number(m[2]) : 1);
+    }
+    const heavy = Object.entries(counts).filter(([sym]) => sym !== "H");
+    if (heavy.length === 0) return;
+    const atoms: EditorAtom[] = [];
+    const bonds: EditorBond[] = [];
+    let id = 1;
+    heavy.forEach(([sym, n], idx) => {
+      for (let k = 0; k < Math.min(n, 24); k++) {
+        atoms.push({ id, symbol: sym, x: (idx + k * 1.1) * 1.25 - heavy.length, y: (((id % 2) - 0.5) * 1.1), charge: 0 });
+        if (id > 1) bonds.push({ a: id - 1, b: id, order: 1 });
+        id++;
+      }
+    });
+    resetWithGraph({ title: `Composé ${atomsParam}`, atoms, bonds });
+    toast.push(`Composition ${atomsParam} importée du Labo de chimie.`, "info");
+  }, [atomsParam, resetWithGraph, toast]);
 
   // Charge la liste du cache PubChem
   const refreshCache = useCallback(async () => {
