@@ -18,6 +18,7 @@ export const fr = {
     materials: "Matériaux",
     biolab: "BioLab",
     physics: "Physique",
+    study: "Étude",
     library: "Bibliothèque",
     assistant: "Assistant",
     settings: "Paramètres",
@@ -58,6 +59,8 @@ export const fr = {
   calculation: {
     show: "Méthode et limites",
     hide: "Masquer la méthode",
+    showStudy: "Comment ce résultat a-t-il été obtenu ?",
+    simpleMethod: "Comment c'est calculé",
     engine: "Moteur",
     method: "Méthode",
     units: "Unités",
@@ -755,6 +758,48 @@ export const fr = {
       noteExact: "36 km/h = 10 m/s exactement ; 1 L = 1 dm³, d'où 1 mol/L = 1000 mol/m³.",
       noteTemperature:
         "Les températures sont les seules unités à décalage : 25 °C = 298,15 K. Un écart de température, lui, se convertit sans décalage (Δ1 °C = Δ1 K).",
+    },
+  },
+  study: {
+    kicker: "Mode Étude — 0.13",
+    title: "Étude — parcours guidés",
+    subtitle:
+      "Des parcours courts qui partent d'une question concrète, ouvrent l'outil réel et se terminent par un défi vérifié par calcul. Rien n'est noté, rien n'est comparé : on apprend à son rythme.",
+    levelTitle: "Par où commencer ?",
+    levelIntro:
+      "Choisissez le niveau de lecture : la même notion sera expliquée avec des mots simples, avec les formules du programme, ou avec le « pourquoi » du mécanisme. Vous pourrez en changer à tout moment.",
+    levelChangeHint: "Ce choix reste sur votre appareil et ne sert qu'à adapter les textes.",
+    settingsTitle: "Mode Étude",
+    settingsHint:
+      "Le mode Étude simplifie l'application pour un usage scolaire ou une découverte sans prérequis. Il ne retire aucune fonction : il masque ce qui n'a de sens que pour un spécialiste.",
+    settingsOn: "Mode Étude activé",
+    settingsOff: "Activer le mode Étude",
+    settingsEffect:
+      "Effet : les blocs « méthode et limites » affichent une explication en clair au lieu du nom du moteur, de son niveau de modèle et de l'empreinte de calcul. La traçabilité technique complète reste accessible en désactivant le mode. La page Étude propose des parcours guidés avec défis.",
+    levelCollege: "Collège",
+    levelLycee: "Lycée",
+    levelAdulte: "Adulte",
+    listBanner: "Trois parcours, une trentaine de minutes en tout. Chacun se fait d'une traite ou en plusieurs fois.",
+    changeLevelAction: "Changer de niveau",
+    stepsWord: "étapes",
+    stepWord: "Étape",
+    unknownPath: "Ce parcours n'existe pas (ou plus).",
+    backToList: "Tous les parcours",
+    backToPath: "Sommaire du parcours",
+    startAction: "Commencer le parcours",
+    nextAction: "Étape suivante",
+    finishAction: "Terminer le parcours",
+    watchLabel: "À observer dans l'outil",
+    saveNoteHint: "Comment ça marche ?",
+    noScoreNote:
+      "Aucun score n'est enregistré : cette page ne stocke ni votre prénom, ni vos réponses, ni votre progression. Rien ne quitte votre appareil.",
+    challenge: {
+      title: "À vous de trouver",
+      checkAction: "Vérifier",
+      correct: "C'est juste.",
+      empty: "Saisissez une valeur avant de vérifier.",
+      hintLabel: "Un indice",
+      solutionLabel: "Voir la correction",
     },
   },
   materials: {

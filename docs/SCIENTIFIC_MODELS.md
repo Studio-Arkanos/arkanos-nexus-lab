@@ -354,6 +354,29 @@ Mars 3,71 ; Jupiter 24,79 m/s²) et l'incertitude suit.
 - Aucune valeur « expérimentale » n'est générée : tout résultat est calculable à la main à partir des
   formules affichées, et un élève peut le vérifier.
 
+## 11 sexies. Mode Étude — parcours et défis (`study-path-v1`, 0.13)
+
+Le mode Étude ne contient **aucune vérité scientifique nouvelle**. Il ne fait que présenter les
+moteurs existants autrement. Trois règles le garantissent :
+
+1. **Chaque valeur affichée sort d'un moteur déjà livré** (`nexus-mass`, `equation-balancer`,
+   `physics-mechanics`, `dimension-v1`). Les parcours n'embarquent pas de table de constantes
+   parallèle.
+2. **Chaque défi est vérifié par un calcul**, jamais par comparaison de texte : la fonction `check`
+   recalcule l'écart et l'exprime en pourcentage. Les tolérances sont justifiées : ±0,5 % relatif sur
+   les masses molaires (masses atomiques arrondies à trois décimales), ±0,05 s absolu sur les durées
+   de chute (arrondi d'affichage).
+3. **Chaque défi est testé contre la bonne ET une mauvaise réponse** (`studyPath.test.ts`). Publier
+   un parcours dont la correction est fausse serait le pire défaut possible : cela enseignerait une
+   erreur à un élève.
+
+Les trois niveaux de lecture (`collège`, `lycée`, `adulte`) sont rédigés **distinctement** ; un test
+vérifie que les trois textes diffèrent, faute de quoi le réglage serait purement décoratif.
+
+**Ce que les parcours ne font pas** : ils ne notent pas, ne comparent pas les élèves, ne stockent
+aucune progression et ne transmettent rien. Ils ne remplacent pas un cours, et les trois parcours
+livrés ne couvrent ni les matériaux, ni la biologie, ni le laboratoire de chimie.
+
 ## 12. Ce que NEXUS LAB 0.11.0 ne fait pas
 
 - Pas de génération de conformères 3D locale (ETKDG/MMFF absents de RDKit MinimalLib), pas d'import `InChI=...` en entrée, pas de surfaces moléculaires, d'orbitales ni de trajectoires ; les mesures 3D ne sont pas des mesures expérimentales (voir §6.3).

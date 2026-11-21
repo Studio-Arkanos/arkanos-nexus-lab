@@ -24,6 +24,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: "/materiaux", key: "materials", icon: "cube", available: true },
   { to: "/biolab", key: "biolab", icon: "dna", available: true },
   { to: "/physique", key: "physics", icon: "ruler", available: true },
+  { to: "/etude", key: "study", icon: "book", available: true },
   { to: "/bibliotheque", key: "library", icon: "book", available: true, primary: true },
   { to: "/assistant", key: "assistant", icon: "bot", available: true },
   { to: "/parametres", key: "settings", icon: "settings", available: true },

@@ -1,0 +1,120 @@
+/* Page Étude (0.13) : parcours guidés et défis. */
+.study-levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.study-level {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: var(--r);
+  border: 1px solid var(--line2);
+  background: var(--bg1);
+  color: var(--tx);
+  cursor: pointer;
+}
+
+.study-level:hover,
+.study-level:focus-visible {
+  border-color: var(--cy);
+  background: rgba(53, 224, 255, 0.08);
+}
+
+.study-paths {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.study-path-card {
+  display: block;
+  padding: 14px 16px;
+  border-radius: var(--r);
+  border: 1px solid var(--line2);
+  background: var(--bg1);
+  color: var(--tx);
+  text-decoration: none;
+}
+
+.study-path-card:hover,
+.study-path-card:focus-visible {
+  border-color: var(--cy);
+  background: rgba(53, 224, 255, 0.06);
+}
+
+.study-body {
+  font-size: 1.02rem;
+  line-height: 1.65;
+  margin-top: 0;
+}
+
+.study-watch {
+  border-left: 3px solid var(--am);
+  background: var(--am-soft);
+  border-radius: 4px;
+  padding: 10px 12px;
+}
+
+.study-challenge {
+  border: 1px solid var(--line2);
+  border-radius: var(--r);
+  padding: 14px;
+  background: var(--bg1);
+}
+
+.study-challenge__prompt {
+  margin: 6px 0 10px;
+  font-weight: 600;
+}
+
+.study-challenge__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.study-challenge__form .input {
+  max-width: 160px;
+}
+
+.study-verdict {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-weight: 600;
+}
+
+.study-verdict--ok {
+  color: var(--ok);
+}
+
+.study-verdict--ko {
+  color: var(--am);
+}
+
+.study-hint {
+  margin-top: 10px;
+  font-size: 0.92rem;
+}
+
+.study-hint summary {
+  cursor: pointer;
+  color: var(--cy);
+}
+
+.study-steps {
+  margin: 0 0 14px;
+  padding-left: 20px;
+  line-height: 1.9;
+}
+
+.study-steps a {
+  color: var(--tx);
+}

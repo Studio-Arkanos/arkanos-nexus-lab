@@ -13,6 +13,16 @@ export interface Preferences {
   locale: "fr" | "en";
   /** Profil de performance (cahier des charges §12.2) : `auto` = recommandé d'après les capacités détectées. */
   performanceProfile: PerformanceProfileSetting;
+  /**
+   * Mode Étude (0.13) : simplifie toute l'interface pour un public scolaire ou non spécialiste.
+   * Désactivé par défaut — un utilisateur qui vient chercher un outil ne doit pas être ralenti.
+   */
+  studyMode: boolean;
+  /**
+   * Niveau de lecture retenu pour les parcours guidés et les explications.
+   * `null` = pas encore choisi : la page des parcours propose le choix au premier passage.
+   */
+  studyLevel: "college" | "lycee" | "adulte" | null;
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
@@ -23,6 +33,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   moleculeStyle: "stick",
   locale: "fr",
   performanceProfile: "auto",
+  studyMode: false,
+  studyLevel: null,
 };
 
 const ALLOWED: { [K in keyof Preferences]?: readonly Preferences[K][] } = {
@@ -31,6 +43,7 @@ const ALLOWED: { [K in keyof Preferences]?: readonly Preferences[K][] } = {
   moleculeStyle: ["stick", "sphere", "line"],
   locale: ["fr", "en"],
   performanceProfile: ["auto", "essential", "standard", "advanced"],
+  studyLevel: ["college", "lycee", "adulte"],
 };
 
 /** Fusionne une valeur stockée (éventuellement ancienne ou corrompue) avec les valeurs par défaut, en validant chaque champ. */
@@ -40,6 +53,7 @@ export function normalizePreferences(raw: unknown): Preferences {
   const r = raw as Record<string, unknown>;
   if (typeof r.welcomeName === "string") out.welcomeName = r.welcomeName.slice(0, 60);
   if (typeof r.reduceMotion === "boolean") out.reduceMotion = r.reduceMotion;
+  if (typeof r.studyMode === "boolean") out.studyMode = r.studyMode;
   for (const key of Object.keys(ALLOWED) as Array<keyof typeof ALLOWED>) {
     const allowed = ALLOWED[key] as readonly string[] | undefined;
     const v = r[key];

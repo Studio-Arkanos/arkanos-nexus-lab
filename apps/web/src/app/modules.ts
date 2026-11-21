@@ -252,7 +252,31 @@ export const MODULES: readonly ModuleManifest[] = [
     route: "/physique",
     phase: 4,
   },
+  {
+    id: "study",
+    labelKey: "study",
+    version: "1.0.0",
+    status: "available",
+    capabilities: [
+      "guided-paths-3",
+      "three-reading-levels",
+      "engine-checked-challenges",
+      "tool-prefill-links",
+      "no-tracking",
+    ],
+    requiresEngines: [],
+    requiresPlatform: [],
+    dependsOn: ["periodic-table", "molecules", "simulations", "physics"],
+    limits: [
+      "Trois parcours seulement dans cette version : atomes et molécules, équilibrage de réactions, chute libre. Les autres modules n'ont pas encore de parcours guidé.",
+      "Les défis sont vérifiés par calcul déterministe local ; aucun score, aucune progression et aucune réponse ne sont enregistrés ni transmis.",
+      "Le mode Étude simplifie les blocs techniques mais n'adapte pas encore tous les textes de l'application : certaines pages restent écrites pour un public initié.",
+    ],
+    route: "/etude",
+    phase: 4,
+  },
 ];
+
 
 
 export interface ResolvedModule {

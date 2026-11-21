@@ -5,6 +5,7 @@ import { fmtBytes, fmtDate, useDict } from "@/i18n";
 import { usePreferences } from "@/app/PreferencesContext";
 import { APP_VERSION } from "@/app/version";
 import { clearAppCaches, storageEstimate, type Preferences } from "@/storage/settings";
+import { STUDY_LEVELS } from "@nexus-lab/physics-engine";
 import { exportProjectBundle, projectStore } from "@/storage/projects";
 import { historyStore } from "@/storage/history";
 import { labReportsStore } from "@/storage/labReports";
@@ -126,6 +127,43 @@ export default function SettingsPage() {
               {(["stick", "sphere", "line"] as const).map((v) => (
                 <button key={v} type="button" role="radio" aria-checked={prefs.moleculeStyle === v} className={`seg__btn ${prefs.moleculeStyle === v ? "seg__btn--on" : ""}`} onClick={() => set("moleculeStyle", v)}>
                   {v === "stick" ? d.molecules.styleStick : v === "sphere" ? d.molecules.styleSphere : d.molecules.styleLine}
+                </button>
+              ))}
+            </div>
+          </div>
+        </Panel>
+
+        <Panel title={d.study.settingsTitle} className="stack">
+          <p className="mut small" style={{ margin: 0 }}>
+            {d.study.settingsHint}
+          </p>
+          <div className="field">
+            <button
+              type="button"
+              className={`btn btn--sm ${prefs.studyMode ? "btn--primary" : ""}`}
+              aria-pressed={prefs.studyMode}
+              onClick={() => set("studyMode", !prefs.studyMode)}
+            >
+              <Icon name={prefs.studyMode ? "check" : "book"} size={15} />{" "}
+              {prefs.studyMode ? d.study.settingsOn : d.study.settingsOff}
+            </button>
+            <p className="mut small" style={{ margin: "4px 0 0" }}>
+              {d.study.settingsEffect}
+            </p>
+          </div>
+          <div className="field">
+            <span id="s-study-level">{d.study.levelTitle}</span>
+            <div className="seg" role="radiogroup" aria-labelledby="s-study-level">
+              {STUDY_LEVELS.map((l) => (
+                <button
+                  key={l.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={prefs.studyLevel === l.id}
+                  className={`seg__btn ${prefs.studyLevel === l.id ? "seg__btn--on" : ""}`}
+                  onClick={() => set("studyLevel", l.id)}
+                >
+                  {l.id === "college" ? d.study.levelCollege : l.id === "lycee" ? d.study.levelLycee : d.study.levelAdulte}
                 </button>
               ))}
             </div>

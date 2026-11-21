@@ -97,6 +97,8 @@ export default function HomePage() {
                 ? "Atlas cellulaire · 8 simulations éducatives L3"
                 : n.key === "physics"
                   ? "3 expériences L1 · Incertitudes GUM · Convertisseur d'unités"
+                  : n.key === "study"
+                  ? "3 parcours guidés · 3 niveaux de lecture · défis vérifiés par calcul"
                   : n.key === "assistant"
                   ? "NEXUS AI · Glossaire hors ligne · Calculs délégués"
                   : n.key === "library"
