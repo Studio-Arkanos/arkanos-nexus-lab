@@ -1,10 +1,22 @@
-# NEXUS LAB — présentation complète
+# NEXUS LAB — résumé complet du projet (0.1.0 → 0.11.1)
 
 > *Explore Matter. Understand Science.*
 >
-> Document de présentation rédigé le **15 novembre 2026**.
-> Il décrit la version **0.11.1**, c'est-à-dire **ce qui est réellement déployé** (branche `main`, étiquette `v0.11.1`).
-> Les travaux en cours sur une branche non fusionnée ne sont **pas** pris en compte ici.
+> **Résumé complet du projet, de son origine à la version publiée 0.11.1.**
+>
+> Rédigé le **15 novembre 2026** d'après les sources de `main` (étiquette `v0.11.1`), qui correspond à
+> **ce qui est réellement déployé** sur le portail Arkanos. Les travaux en cours sur une branche non
+> fusionnée ne sont **pas** pris en compte ici.
+>
+> Sommaire : [ce qu'est NEXUS LAB](#1-en-une-phrase) · [les modules](#2-les-modules-applicatifs) ·
+> [les moteurs](#3-les-neuf-moteurs-de-calcul) · [le détail par module](#4-ce-que-fait-chaque-module-en-détail) ·
+> [performance et accessibilité](#5-profils-de-performance-et-accessibilité) ·
+> [données et rigueur](#6-données-et-rigueur-scientifique) ·
+> [**historique complet 0.1.0 → 0.11.1**](#7-historique-complet--de-010-à-0111) ·
+> [qualité](#8-qualité-et-vérification) · [architecture](#9-architecture-et-technologie) ·
+> [intégrations](#10-intégrations) · [plateformes](#11-plateformes) ·
+> [limites](#12-limites-assumées) · [ce qui reste à vérifier](#13-vérification-sur-appareil-réel) ·
+> [feuille de route](#14-feuille-de-route)
 
 ---
 
@@ -202,58 +214,269 @@ Chaque valeur affiche **d'où elle vient** : `database` (issue d'une base), `mea
 
 ---
 
-## 7. Historique des versions
+## 7. Historique complet — de 0.1.0 à 0.11.1
 
-Seize versions, chacune livrée avec ses tests, sa documentation et son ADR.
+Seize versions publiées. Le projet a démarré le **14 novembre 2026** avec un MVP et a livré
+l'intégralité des six phases en huit jours, chaque version étant accompagnée de ses tests, de sa
+documentation et de sa décision d'architecture (ADR).
 
-| Version | Date | Apport principal |
+### 0.1.0 — 2026-11-14 · MVP (phases 0 et 1)
+
+Le socle complet, posé d'un coup : Vite 8 + React 19 + TypeScript strict, routage, PWA avec
+Workbox, IndexedDB, Vitest, polices auto-hébergées, design tokens Arkanos, i18n français.
+
+Ce qui fonctionnait déjà :
+
+- **Tableau périodique** interactif — 118 éléments PubChem, grille 18 colonnes ou liste, recherche
+  tolérante aux accents, filtres, comparateur jusqu'à 4 éléments ;
+- **Fiche élément** — propriétés, configuration électronique, modèle de Bohr pédagogique, provenance
+  de chaque valeur ;
+- **Bibliothèque moléculaire** — 30 composés sourcés, vue 2D SVG et **3D 3Dmol.js** chargée à la
+  demande, avec repli 2D automatique ;
+- **Projets** — création, sauvegarde automatique, notes, archivage, export/import JSON ;
+- **Bibliothèque de recherche, Accueil, Paramètres** — provenance des données, diagnostic,
+  confidentialité, suppression des données locales.
+
+**62 tests** dans 7 fichiers. Les modules Simulations, Matériaux, BioLab et Assistant affichaient une
+page « à venir », **sans bouton factice**.
+
+### 0.2.0 — 2026-11-14 · Monorepo, contrats de calcul et registre de modules
+
+Le changement le plus structurant de l'histoire du projet : on passe d'une application unique à un
+**monorepo pnpm** où les moteurs deviennent des paquets indépendants.
+
+- `@nexus-lab/domain` — types partagés, statuts de provenance, manifeste de module ;
+- `@nexus-lab/simulation-contracts` — les niveaux **L0 à L4**, la métadonnée de calcul obligatoire, le
+  contrat `ScientificEngine`, le registre de moteurs, l'empreinte SHA-256 des entrées ;
+- **Profils de performance** (Essentiel / Standard / Avancé) avec détection des capacités réelles ;
+- **Bloc « Méthode et limites »** affiché sous chaque calcul : moteur, version, niveau, unités,
+  hypothèses, limites, avertissements, durée, empreinte.
+
+C'est ici que le projet s'est imposé sa règle centrale : *un résultat de calcul sans sa méthode et ses
+limites n'est pas publiable*.
+
+### 0.3.0 — 2026-11-14 · Studio 3D refondu et structures issues de mesures
+
+- **Adaptateur 3Dmol.js complet** — chargement différé avec trois tentatives, sondage WebGL non
+  destructif, styles boules-bâtons / espace rempli / filaire, palette propre, mesures interactives
+  (distance sur 2 atomes, angle sur 3), rotation automatique, projection perspective ou
+  orthographique, retour de vue animé, export PNG, **libération du contexte WebGL** à la destruction.
+- **Le repli 2D n'est plus jamais définitif** : état d'échec explicite, raison affichée, bouton
+  « Réessayer ».
+- **Structures 3D construites à partir de mesures publiées** : H₂ (re = 0,74144 Å, NIST) et NaCl
+  (maille halite, a = 5,6401 Å, COD 9003308, rayons ioniques Shannon 1976), avec la provenance
+  `measured` affichée à côté.
+- Accessibilité : raccourcis clavier complets, cibles tactiles ≥ 44 px, aide intégrée.
+
+### 0.4.0 — 2026-11-15 · Arkanos ONE ID : compte commun et synchronisation explicite
+
+- Paquet `@nexus-lab/one-id-client` : authentification Supabase Auth, session rafraîchie
+  automatiquement, appels RPC avec déballage d'enveloppe.
+- Panneau « Compte Arkanos ONE ID » dans les Paramètres, avec bilan de synchronisation (envoyés,
+  reçus, conflits, ignorés).
+- **Règle de conflit** : la copie locale est conservée, jamais d'écrasement. Les projets d'un autre
+  compte ne sont jamais touchés.
+- Base IndexedDB **v2**, migration non destructive testée.
+
+Sans configuration ou sans compte, **l'application reste intégralement locale et hors ligne**.
+
+### 0.4.1 — 2026-11-15 · Dépôt GitHub, intégration continue et gouvernance
+
+- Workflow CI GitHub Actions : `pnpm install --frozen-lockfile`, `typecheck`, `test`, `build` sur
+  chaque push et chaque pull request.
+- **ADR-0008** : gouvernance du registre d'ADR, intégration continue obligatoire, SemVer pour chaque
+  lot publié, `main` comme branche unique.
+
+### 0.5.0 — 2026-11-15 · Phase 2 — Molecule Studio
+
+La phase la plus technique du projet : amener de la **chimio-informatique réelle** dans un navigateur,
+hors ligne.
+
+- **RDKit.js (`@rdkit/rdkit`, WASM) exécuté en Web Worker** — aucun code RDKit sur le fil d'affichage.
+  `RDKit_minimal.wasm` précaché par la PWA.
+- **Éditeur 2D interactif** — atomes parmi les 118 éléments, liaisons simple/double/triple/aromatique,
+  charges formelles, annuler/rétablir, CoordGen pour la disposition.
+- **Analyse L2** : validation de valence, stéréochimie **CIP (R)/(S) et (E)/(Z)**, descripteurs 2D
+  (TPSA, CLogP, donneurs/accepteurs, rotatives, fraction sp³), masse exacte monoisotopique, rendu SVG.
+- **Imports** SMILES / MOL / SDF (V2000 et V3000), **exports** `.mol`, `.svg`, `.png`.
+- **Recherche PubChem optionnelle** — limite de débit, cache local daté 30 jours, mode hors ligne
+  strict. IndexedDB passe en **v3**.
+- Quatre paquets extraits : `chemistry`, `data-sources`, `molecular-engine`, `test-fixtures`.
+
+Limites assumées dès cette version : entrée InChI non prise en charge, aucune génération de
+conformère 3D (ETKDG/MMFF absents de la version « minimal » de RDKit).
+
+### 0.6.0 — 2026-11-15 · Phase 3 — Reaction Engine & Virtual Lab
+
+- **`equation-balancer 1.0.0`** — équilibrage par élimination de Gauss-Jordan en **arithmétique
+  rationnelle exacte (`BigInt`)**, conservation des atomes **et de la charge totale**, vérification
+  indépendante après calcul, explication étape par étape, calcul d'avancement `ξ`, catalogue de
+  14 réactions pédagogiques sûres.
+- **Distinction explicite** : équation équilibrée ≠ réaction observée ≠ réaction faisable. Aucune
+  thermodynamique n'est évaluée.
+- **`virtual-lab 1.0.0`** — 5 expériences déterministes : masse volumique, dilution, pH modèle à
+  25 °C, changement d'état de l'eau, conservation de la masse (système fermé vs ouvert).
+- **Garde-fou de sécurité par conception** : les termes opératoires et substances dangereuses sont
+  bloqués **avant** tout calcul.
+- Journal d'expériences local, exports CSV et JSON.
+
+### 0.7.0 — 2026-11-15 · Phase 4 — Materials Lab & BioLab
+
+Deux modules d'un coup, avec une même exigence de provenance.
+
+**Materials Lab** — 12 matériaux sourcés avec unités, conditions de mesure et sources ; comparateur
+jusqu'à 3 matériaux ; **`crystal-lattice-solver 1.0.0`** (six réseaux, compacité APF, densité
+cristallographique théorique, rendu 3D ou repli 2D, export `.mol`) ; **règle de non-extrapolation** —
+aucune propriété macroscopique n'est déduite de la seule maille.
+
+**BioLab** — atlas de 3 archétypes cellulaires avec fiche de transparence normalisée ; double hélice
+**B-ADN canonique** 3D/2D avec export `.pdb` ; liens vers 5 biomolécules PubChem ; **`biolab-simulator
+1.0.0`** : Michaelis-Menten, osmose de van 't Hoff, code génétique à 64 codons, bilan respiratoire.
+
+Garde-fou strict dès l'origine : aucune posologie, aucun diagnostic, aucun protocole de culture ou de
+modification génétique.
+
+**164 tests** dans 23 fichiers, 11 paquets typés.
+
+### 0.8.0 — 2026-11-15 · Phase 5 — NEXUS AI
+
+L'assistant scientifique, **local d'abord** :
+
+- garde-fou de sécurité unifié, appliqué avant toute réponse ;
+- **délégation des calculs aux moteurs déterministes** plutôt que génération de chiffres ;
+- interrogation des jeux embarqués (118 éléments, 30 molécules, 12 matériaux, 14 réactions, BioLab) ;
+- **glossaire à trois niveaux** (Découverte / Lycée / Supérieur) ;
+- banque de quiz sourcée ; générateur de compte rendu Markdown ;
+- **aveu explicite `out-of-scope`** au lieu d'une invention ;
+- connecteur IA distant facultatif, désactivé par défaut, indisponible hors ligne, clé en mémoire de
+  session uniquement.
+
+**8 moteurs** opérationnels. **175 tests**, 12 paquets typés.
+
+### 0.8.1 → 0.8.3 — 2026-11-19 · Intégration au portail et correctifs 3D
+
+Trois correctifs rapprochés, tous nés de l'usage réel :
+
+- **0.8.1** — alignement des badges « Disponible » sur l'accueil, rafraîchissement PWA.
+- **0.8.2** — **publication automatique** vers le portail Arkanos : à chaque étiquette de version, la
+  CI vérifie, compile sous `/nexus-lab/app/` et publie. **Correctif WebGL majeur** : les shaders GLSL de
+  `3dmol@2.5.5` étaient incompatibles avec WebGL1 — réécriture des `varying`, suppression des gardes
+  `EXT_frag_depth` et des extensions de flottants non garanties. C'est ce correctif qui a rendu la 3D
+  utilisable sur du matériel modeste. Amélioration du cadrage (`computeFitZoomFactor`), cycle de vie
+  du canvas, export PNG durci.
+- **0.8.3** — lien permanent **« ← Site Arkanos »** dans la barre haute, pour quitter l'application
+  vers le portail sans bouton flottant intérimaire.
+
+### 0.9.0 — 2026-11-21 · Phase 6 — Labo de chimie virtuel
+
+Le module le plus riche du produit, et un nouveau paquet `@nexus-lab/wetlab-engine`.
+
+- **Paillasse** — 5 verreries, 7 instruments (pH-mètre, conductimètre, thermomètre, burette, pipette,
+  agitateur, plaque chauffante), **22 espèces** versables, aucune substance dangereuse.
+- **Équilibre acido-basique exact** par électroneutralité (bissection jusqu'à 80 itérations),
+  3 indicateurs colorés, **titrage pH-métrique** avec équivalence interpolée.
+- **Réactions documentées** — précipitation Cu(OH)₂ (Ks ≈ 2,2·10⁻²⁰), oxydoréduction Fe/Cu²⁺
+  (E° = −0,44 V / +0,34 V) avec schéma de transfert d'électrons, dégagement de CO₂, estérification
+  d'équilibre (K ≈ 4), conductivité de Kohlrausch.
+- **Atelier de molécules** — formule de Hill, masse molaire, composition, RDBE, familles
+  fonctionnelles, export MOL V2000, envoi vers Molecule Studio.
+- **Effets sur organismes modèles** — 4 organismes, fonction de pénalité bornée, **sans aucune donnée
+  de toxicité, ni dose létale, ni DL50**.
+- **Animations déterministes** (générateur `mulberry32`, jamais `Math.random`) et **7 protocoles
+  pédagogiques** chargeables.
+
+**214 tests** dans 28 fichiers.
+
+### 0.10.0 — 2026-11-22 · Structure connectée, compartiments sanguins et parité
+
+- **`structure-topology-v1`** — éditeur atome par atome et liaison par liaison : hydrogènes implicites
+  calculés par valence, formule et masse reconstruites depuis la connectivité, **détection des groupes
+  fonctionnels par motifs topologiques**, cycles par formule d'Euler, RDBE, 13 squelettes de référence.
+  Borné à 120 atomes / 200 liaisons.
+- **`blood-response-v1`** — quatre compartiments sanguins en indices relatifs base 100, pH plasmatique
+  par **Henderson–Hasselbalch** (pKa′ 6,10), fragilisation osmotique en `smoothstep`. **Aucune
+  numération, aucune interprétation clinique.**
+- **`compound-exposure-v1`** — un composé assemblé est traduit en descripteurs bornés qui alimentent
+  les organismes et le sang. Aucune constante toxicologique, aucune pharmacocinétique.
+- **Labo passe de 5 à 7 onglets** ; animations de parité sur l'atome et la maille cristalline.
+
+**230 tests**, 29 fichiers.
+
+### 0.11.0 — 2026-11-15 · BioLab enrichi : schémas calculés et 8 simulations
+
+- **`bio-scene-v2`** — les schémas ne sont plus dessinés par l'interface : **huit constructeurs purs**
+  produisent des trames de primitives SVG et d'annotations. Canvas 460 × 280 en trois zones, légende
+  mesurée, trames dédupliquées. Aucun aléatoire, aucune horloge : même entrée, même scène.
+- **Quatre scénarios supplémentaires** (4 → 8) : **photosynthèse** (double saturation michaélienne,
+  facteur limitant nommé), **mitose** (croissance 2ⁿ sur 5 phases), **dialyse** (deux compartiments,
+  matière conservée — vérifiée par test), **potentiel d'action** (tout-ou-rien, seuil −55 mV).
+- **Atlas cellulaire v2** — secteur, taille réelle, fonctions et partenaires pour chaque compartiment,
+  parcours guidé, comparaison de deux cellules, sélecteur SVG accessible au clavier.
+- Test de mise en page sur les 8 scénarios **et 5 cas extrêmes** : tout reste dans le cadre à ≥ 2 px
+  des bords, aucun libellé superposé, aucune trame dupliquée.
+
+**251 tests**, 29 fichiers.
+
+### 0.11.1 — 2026-11-15 · Révision complète (version actuellement publiée)
+
+Une version de correction, déclenchée par le retour d'usage du fondateur (« certaines fonctions ne
+fonctionnent pas »). Quatre défauts de nature très différente ont été trouvés et corrigés.
+
+**Exactitude scientifique**
+
+| Défaut | Symptôme mesuré | Cause |
 |---|---|---|
-| **0.1.0** | 2026-11-14 | MVP, Phase 0 + 1 : monorepo, tableau périodique, fiches éléments |
-| **0.2.0** | 2026-11-14 | Contrats de calcul, registre de modules, métadonnées obligatoires |
-| **0.3.0** | 2026-11-14 | Studio 3D refondu, structures construites à partir de mesures |
-| **0.4.0** | 2026-11-15 | **Arkanos ONE ID** : compte commun et synchronisation explicite des projets |
-| **0.4.1** | 2026-11-15 | Dépôt GitHub, intégration continue, régularisation des ADR |
-| **0.5.0** | 2026-11-15 | **Phase 2 — Molecule Studio** : RDKit.js en Web Worker, éditeur 2D, imports/exports, PubChem optionnel |
-| **0.6.0** | 2026-11-15 | **Phase 3 — Reaction Engine & Virtual Lab** : équilibrage BigInt exact, 5 expériences |
-| **0.7.0** | 2026-11-15 | **Phase 4 — Materials Lab & BioLab** : 12 matériaux, mailles, atlas cellulaire |
-| **0.8.x** | 2026-11-19 | **Phase 5 — NEXUS AI** : assistant local d'abord ; intégration portail Arkanos, publication automatique, correctifs 3D |
-| **0.9.0** | 2026-11-21 | **Phase 6 — Labo de chimie** : paillasse virtuelle complète |
-| **0.10.0** | 2026-11-22 | Structure connectée, zone de test d'effet, compartiments sanguins, parité des modules |
-| **0.11.0** | 2026-11-15 | **BioLab enrichi** : schémas calculés, 4 expériences supplémentaires (4 → 8), atlas approfondi |
-| **0.11.1** | 2026-11-15 | **Révision complète** : pH et conductivité corrigés, PWA en sous-chemin, journal supprimable, assistant et exports |
+| pH des électrolytes forts | HCl 0,1 mol/L affichait **0,70 au lieu de 1,00** ; NaOH **13,30 au lieu de 13,00** | L'ion spectateur (Cl⁻, Na⁺) était compté **deux fois** |
+| Conductivité | HCl affichait **0,78 mS/cm au lieu de ≈ 42,6** ; NaCl **0,13 au lieu de 12,6** | Facteur `0,1` parasite s'ajoutant au facteur 10 des mobilités |
+| Métrique « Solvant » | « aucun solvant aqueux versé » sur un mélange de solutions aqueuses | Message déclenché sur le mauvais critère |
 
-### Détail de la dernière version déployée (0.11.1)
+Les acides et bases **faibles** étaient justes (acétique 2,88 ; ammoniac 11,12), ce qui masquait le
+défaut. La conductivité applique désormais Kohlrausch en unités SI cohérentes, et les ions des couples
+faibles sont **pondérés par leur fraction dissociée**. Un avertissement explicite est produit si une
+espèce forte n'a pas d'ion spectateur déclaré : **aucune charge n'est inventée**.
 
-**Exactitude scientifique corrigée :**
+**Application publiée**
 
-- **pH des électrolytes forts** : l'ion spectateur (Cl⁻ de HCl, Na⁺ de NaOH) était compté deux fois. HCl 0,1 mol/L affichait **pH 0,70 au lieu de 1,00** ; NaOH **13,30 au lieu de 13,00**. Corrigé, avec un avertissement explicite si une espèce forte n'a pas d'ion spectateur déclaré — **aucune charge n'est inventée**.
-- **Conductivité divisée par 100** : HCl 0,1 mol/L affichait 0,78 mS/cm au lieu de ≈ 42,6 ; NaCl 0,13 au lieu de 12,6. Loi de Kohlrausch désormais en unités SI cohérentes, ions des couples faibles pondérés par leur fraction dissociée.
-- **Métrique « Solvant »** qui s'affichait à tort sur un mélange de solutions aqueuses.
+- **Service worker hors périmètre** — l'application est servie sous `/nexus-lab/app/`, mais Workbox
+  enregistrait `/sw.js` avec `scope: "/"`. Conséquence en production : hors ligne inopérant,
+  installation instable, mises à jour jamais détectées. `base` et `scope` suivent maintenant
+  `VITE_BASE`, vérifié dans les deux configurations.
+- **Journal d'expériences figé** — les comptes rendus s'accumulaient, sans moyen de les supprimer ni de
+  les rouvrir. Chaque entrée renvoie vers son module et dispose d'une suppression accessible.
+- **Comparateur d'éléments** — un lien `aria-disabled` restait cliquable et menait à une page vide.
+  Remplacé par un vrai bouton `disabled`.
+- **Types MIME des exports** — PDB, CSV et MOL sortaient tous en `application/json`. Désormais
+  `chemical/x-pdb`, `text/csv`, `chemical/x-mdl-molfile`.
 
-**Application publiée :**
+**Assistant**
 
-- **Service worker hors périmètre** : l'application est publiée sous `/nexus-lab/app/` mais le worker s'enregistrait sur `/sw.js` avec `scope: "/"` — hors ligne inopérant, installation instable, mises à jour jamais détectées. `base` et `scope` suivent maintenant `VITE_BASE`.
-- **Comparateur d'éléments** : un lien `aria-disabled` restait cliquable et menait à une page vide. C'est désormais un vrai bouton `disabled`.
-- **Journal d'expériences** : les comptes rendus s'accumulaient **sans aucun moyen de les supprimer ni de les rouvrir**. Chaque entrée renvoie maintenant vers son module et dispose d'une suppression accessible.
-- **Types MIME des exports** : PDB, CSV et MOL sortaient tous en `application/json`. Ils sortent désormais en `chemical/x-pdb`, `text/csv` et `chemical/x-mdl-molfile`.
+- Tout mot capitalisé était pris pour une formule chimique : « Photosynthèse » recevait une réponse de
+  masse molaire hors sujet. Corrigé, les intentions explicites restant honorées.
+- Quatre notions ajoutées au glossaire ; copie Markdown avec repli explicite.
 
-**Assistant :**
+**Mobile et cohérence** — ancres de téléchargement attachées au document pour que Safari/iOS déclenche
+réellement l'enregistrement ; BioLab annoncé avec ses **8** simulations (et non 4) partout.
 
-- N'importe quel mot capitalisé était pris pour une formule chimique : « Photosynthèse » recevait une réponse de masse molaire hors sujet. Corrigé, tout en honorant les intentions explicites.
-- Quatre notions du programme ajoutées au glossaire ; copie Markdown avec repli explicite.
+**254 tests** dans 31 fichiers, 13 paquets typés, 107 entrées précachées.
 
-**Mobile :** les ancres de téléchargement sont attachées au document (compte rendu Markdown, PNG studio et PNG 3D) pour que Safari/iOS déclenche réellement l'enregistrement.
+### Progression de la couverture de tests
 
-**Cohérence éditoriale :** BioLab annoncé avec ses 8 simulations (au lieu de 4) partout où il est décrit.
-
----
+| Version | Tests | Fichiers | Paquets typés |
+|---|---|---|---|
+| 0.1.0 | 62 | 7 | — (application unique) |
+| 0.7.0 | 164 | 23 | 11 |
+| 0.8.0 | 175 | — | 12 |
+| 0.9.0 | 214 | 28 | 13 |
+| 0.10.0 | 230 | 29 | 13 |
+| 0.11.0 | 251 | 29 | 13 |
+| **0.11.1** | **254** | **31** | **13** |
 
 ## 8. Qualité et vérification
 
 | Contrôle | Résultat sur la version déployée |
 |---|---|
 | **Typecheck** | aucune erreur dans les **13 paquets** du monorepo |
-| **Tests** | **plus de 250 tests automatisés** (31 fichiers), tous passants — 254 consignés au CHANGELOG de la 0.11.1 |
+| **Tests** | **254 tests** (31 fichiers), tous passants — chiffre consigné au CHANGELOG de la 0.11.1, contre 62 au MVP |
 | **Build de production** | OK, **PWA 2.0.0**, **107 entrées précachées** (≈ 9,51 Mio) incluant `RDKit_minimal.wasm` et les Web Workers |
 | **Intégration continue** | GitHub Actions à chaque push et chaque pull request (`.github/workflows/ci.yml`) |
 | **Publication** | automatique à chaque étiquette `vX.Y.Z` (`.github/workflows/nexus-publish.yml`) |
@@ -368,7 +591,8 @@ Ces limites sont affichées dans l'application, pas dissimulées.
 
 ## 14. Feuille de route
 
-**Livré** : phases 0 à 6, plus les extensions 0.10.0, 0.11.0 et la révision 0.11.1.
+**Livré** : les six phases (0 à 6) et seize versions, du MVP du 14 novembre 2026 à la 0.11.1 — voir
+l'[historique complet](#7-historique-complet--de-010-à-0111).
 
 **En cours** — stabilisation universelle et confort d'usage sur matériel modeste.
 
