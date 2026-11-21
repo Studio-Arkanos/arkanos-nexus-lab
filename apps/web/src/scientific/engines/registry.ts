@@ -17,6 +17,7 @@ import { BIOLAB_ENGINE_ID } from "@nexus-lab/biolab-engine";
 import { CRYSTAL_LATTICE_SOLVER_ID } from "@nexus-lab/materials-engine";
 import { EQUATION_BALANCER_ID, VIRTUAL_LAB_ENGINE_ID } from "@nexus-lab/reaction-engine";
 import { WETLAB_ENGINE_ID } from "@nexus-lab/wetlab-engine";
+import { createMechanicsEngine, MECHANICS_ENGINE_ID } from "@nexus-lab/physics-engine";
 import { EngineRegistry } from "@nexus-lab/simulation-contracts";
 import { assistantEngine } from "../assistantClient";
 import { elementRepository } from "../elementRepository";
@@ -35,6 +36,7 @@ export {
   STRUCTURE_ENGINE_ID,
   VIRTUAL_LAB_ENGINE_ID,
   WETLAB_ENGINE_ID,
+  MECHANICS_ENGINE_ID,
   rdkitRunner,
 };
 
@@ -68,6 +70,12 @@ export const engineRegistry = new EngineRegistry()
     "Laboratoire de chimie virtuel : verrerie, mélanges, équilibres acido-basiques exacts (bissection d'électroneutralité), indicateurs colorés, titrages, précipitations, rédox, atelier de molécules, organismes modèles et animations déterministes.",
   )
   .register(
+    // Mécanique classique : calculs analytiques exacts (pas d'intégration numérique), donc pas de
+    // Web Worker nécessaire — le coût est négligeable et le résultat reste vérifiable à la main.
+    createMechanicsEngine(),
+    "3 expériences de mécanique classique résolues analytiquement (chute libre, tir balistique, pendule simple) avec propagation GUM des incertitudes et trajectoires échantillonnées.",
+  )
+  .register(
     assistantEngine,
     "Assistant pédagogique local-d'abord (glossaire multi-niveaux, citations embarquées, délégation aux moteurs déterministes L1 et garde-fou sécurité).",
   );
@@ -82,5 +90,6 @@ export const OPERATIONAL_ENGINE_IDS = [
   CRYSTAL_LATTICE_SOLVER_ID,
   BIOLAB_ENGINE_ID,
   WETLAB_ENGINE_ID,
+  MECHANICS_ENGINE_ID,
   ASSISTANT_ENGINE_ID,
 ] as const;

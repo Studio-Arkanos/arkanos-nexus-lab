@@ -4,7 +4,7 @@
 
 **NEXUS LAB** est le laboratoire scientifique numérique de l'écosystème Arkanos : une application web progressive (PWA), **mobile-first** et **local-first**, en français, pour explorer les éléments chimiques, examiner des molécules et conserver ses recherches dans des projets privés — avec ou sans connexion.
 
-Version actuelle : **0.11.2 — interface figée au changement de section corrigée : la 3D n'est plus imposée sur un appareil classé « essentiel » (BioLab, Mailles), le flou des barres collantes est coupé sur ces profils, les animations en boucle sont réellement arrêtées et l'analyse de l'atelier de molécules ne reste plus bloquée « en cours ». S'y ajoutent les correctifs 0.11.1 (pH et conductivité, service worker PWA, journal d'expériences, routage de l'assistant, exports mobiles)**. Voir [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md) et [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md).
+Version actuelle : **0.12 — palier 4 de la mise à jour majeure : premier domaine physique livré (mécanique classique), avec deux briques transversales réutilisables — cohérence dimensionnelle (`dimension-v1`) et propagation des incertitudes au premier ordre (`uncertainty-v1`). Trois expériences résolues analytiquement (chute libre, tir balistique, pendule simple), un convertisseur d'unités vérifié dimensionnellement, et la page `/physique`. S'y ajoutent les correctifs 0.11.2 (profil de performance honoré, flou des barres, animations arrêtées, vue 2D des structures) et 0.11.1 (pH et conductivité, service worker PWA, journal d'expériences)**. Voir [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md) et [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md).
 
 ## Ce qui fonctionne dans cette version
 
@@ -70,7 +70,7 @@ pnpm -r test               # vitest : paquets partagés (56) + application web (
 pnpm build
 ```
 
-État au 2026-11-15 (0.11.2) : `typecheck` sans erreur dans les 13 paquets ; **268 tests, 32 fichiers, tous passants** ; `build` réussi (Vite 8.3.8, `PWA v2.0.0`, 107 entrées précachées dont `phase4.worker`, `reaction.worker`, `rdkit.worker` et `RDKit_minimal.wasm`). Workflows CI et publication automatique dans [.github/workflows/ci.yml](.github/workflows/ci.yml) et [.github/workflows/nexus-publish.yml](.github/workflows/nexus-publish.yml), guide de déploiement et CSP dans [docs/DEPLOYMENT_CSP.md](docs/DEPLOYMENT_CSP.md).
+État au 2026-11-15 (0.12) : `typecheck` sans erreur dans les 14 paquets ; **373 tests, 36 fichiers, tous passants** ; `build` réussi (Vite 8.3.8, `PWA v2.0.0`, 109 entrées précachées dont `phase4.worker`, `reaction.worker`, `rdkit.worker` et `RDKit_minimal.wasm`). Workflows CI et publication automatique dans [.github/workflows/ci.yml](.github/workflows/ci.yml) et [.github/workflows/nexus-publish.yml](.github/workflows/nexus-publish.yml), guide de déploiement et CSP dans [docs/DEPLOYMENT_CSP.md](docs/DEPLOYMENT_CSP.md).
 
 ## 5. Données scientifiques
 
@@ -109,6 +109,7 @@ nexus-lab/
 ├── packages/biolab-engine/   # safety guard, atlas cellulaire, B-ADN canonique, biolab-simulator 1.0.0 (L3)
 ├── packages/wetlab-engine/   # labo de chimie virtuel : verrerie, équilibres acido-basiques, molécules, organismes modèles
 ├── packages/assistant-engine/# safety guard unifié, nexus-assistant 1.0.0 (L1), glossaire multi-niveaux, quiz, trame compte rendu
+├── packages/physics-engine/  # dimension-v1 (dimensions SI), uncertainty-v1 (GUM), physics-mechanics 1.0.0 (L1)
 ├── packages/test-fixtures/   # jeux de référence sourcés PubChem / NIST / COD
 ├── scientific-data/          # jeux de données versionnés + manifests/
 ├── scripts/                  # récupération PubChem, géométries expérimentales + structures construites, manifestes, icônes

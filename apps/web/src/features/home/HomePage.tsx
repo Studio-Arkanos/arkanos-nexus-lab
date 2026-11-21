@@ -30,7 +30,17 @@ export default function HomePage() {
   const [reports, setReports] = useState<SavedLabReport[]>([]);
   /** Route du module où l'expérience a été produite (le journal n'a pas d'écran dédié). */
   const reportRoute = (kind: SavedLabReport["kind"]): string =>
-    kind === "reaction" || kind === "virtual-lab" ? "/simulations" : kind === "materials" ? "/materiaux" : kind === "biolab" ? "/biolab" : kind === "assistant" ? "/assistant" : "/labo";
+    kind === "reaction" || kind === "virtual-lab"
+      ? "/simulations"
+      : kind === "materials"
+        ? "/materiaux"
+        : kind === "biolab"
+          ? "/biolab"
+          : kind === "physics"
+            ? "/physique"
+            : kind === "assistant"
+              ? "/assistant"
+              : "/labo";
   const removeReport = async (id: string) => {
     await labReportsStore.remove(id);
     setReports((prev) => prev.filter((r) => r.id !== id));
@@ -85,7 +95,9 @@ export default function HomePage() {
               ? "12 matériaux sourcés · Mailles cristallines 3D"
               : n.key === "biolab"
                 ? "Atlas cellulaire · 8 simulations éducatives L3"
-                : n.key === "assistant"
+                : n.key === "physics"
+                  ? "3 expériences L1 · Incertitudes GUM · Convertisseur d'unités"
+                  : n.key === "assistant"
                   ? "NEXUS AI · Glossaire hors ligne · Calculs délégués"
                   : n.key === "library"
                     ? "Données, projets, historique"

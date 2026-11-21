@@ -15,6 +15,7 @@ import {
   CRYSTAL_LATTICE_SOLVER_ID,
   EQUATION_BALANCER_ID,
   MASS_ENGINE_ID,
+  MECHANICS_ENGINE_ID,
   STRUCTURE_ENGINE_ID,
   VIRTUAL_LAB_ENGINE_ID,
   WETLAB_ENGINE_ID,
@@ -225,7 +226,34 @@ export const MODULES: readonly ModuleManifest[] = [
     route: "/assistant",
     phase: 5,
   },
+  {
+    id: "physics",
+    labelKey: "physics",
+    version: "1.0.0",
+    status: "available",
+    capabilities: [
+      "free-fall",
+      "projectile-motion",
+      "simple-pendulum",
+      "uncertainty-propagation-gum",
+      "unit-conversion-si",
+      "trajectory-sampling",
+      "csv-json-export",
+    ],
+    requiresEngines: [MECHANICS_ENGINE_ID],
+    requiresPlatform: [],
+    dependsOn: [],
+    limits: [
+      "Mécanique classique idéalisée uniquement : ni frottement de l'air, ni poussée d'Archimède, ni rotation du corps, aucune correction relativiste.",
+      "Les solutions sont analytiques et exactes dans le modèle choisi (aucune intégration à pas de temps) ; la gravité est un paramètre d'entrée propagé, jamais une constante cachée.",
+      "Le pendule est linéarisé (sin θ ≈ θ) : la période affichée sous-estime la période réelle d'environ θ₀²/16 (≈ 0,16 % à 10°, avertissement au-delà de 15°).",
+      "Le convertisseur d'unités couvre les grandeurs SI du programme (longueur, masse, temps, vitesse, accélération, force, énergie, puissance, pression, quantité de matière, température, angle) et rien de plus.",
+    ],
+    route: "/physique",
+    phase: 4,
+  },
 ];
+
 
 export interface ResolvedModule {
   manifest: ModuleManifest;

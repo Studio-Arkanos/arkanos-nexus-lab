@@ -140,6 +140,33 @@ Reste à faire pour clore formellement la phase 1 : vérification manuelle sur u
 - ✅ **Recouvrements signalés** et non masqués, calculés sur les seuls atomes dessinés.
 - ✅ **Tests** : 16 nouveaux (12 sur la projection, 4 sur le modèle de scène) ; total **284 tests / 34 fichiers**.
 
+### Phase 6 septies — moteur de simulation physique, palier 4 (0.12)
+
+Palier 4 du plan de mise à jour majeure : la capacité « Simulation Engine » du brief passe de
+*partielle* à *livrée* pour son premier domaine.
+
+- ✅ **Nouveau paquet `@nexus-lab/physics-engine`** (calcul pur, aucune dépendance d'exécution) :
+  `dimension-v1` (dimensions SI + 36 unités), `uncertainty-v1` (propagation GUM), `physics-mechanics 1.0.0`.
+- ✅ **Trois expériences de mécanique classique**, résolues **analytiquement** (aucune intégration à
+  pas de temps) : chute libre, tir balistique, pendule simple. L'absence d'intégrateur est un choix :
+  un résultat dépendant du pas serait invérifiable par un élève.
+- ✅ **Incertitudes propagées de bout en bout** : la gravité, la hauteur, la longueur et la vitesse
+  sont des grandeurs mesurées avec leur incertitude-type ; le résultat est écrit au nombre de chiffres
+  significatifs correct (convention GUM). C'est la brique « Uncertainty Analyzer » du brief, livrée
+  ici comme fondation réutilisable par les autres domaines.
+- ✅ **Limites affichées, jamais implicites** : l'écart du modèle linéarisé du pendule (θ₀²/16) est
+  calculé et affiché ; au-delà de 15° un avertissement dit que la période affichée sous-estime la
+  période réelle.
+- ✅ **Convertisseur d'unités dimensionnel** : une conversion incohérente est refusée avec son
+  explication, pas silencieusement appliquée.
+- ✅ **Page `/physique`** avec export CSV/JSON des trajectoires et journalisation du compte rendu.
+- ✅ **Tests** : 50 dans le paquet, **373 au total / 36 fichiers** ; `typecheck` 14/14.
+- ⚠️ **Non vérifié** : rendu sur le PC du fondateur (Windows 8 + Opera), faute de navigateur dans
+  l'environnement de développement.
+- ⏭️ **Suite du palier 4** : électricité, thermodynamique et optique réutiliseront `dimension-v1` et
+  `uncertainty-v1` sans les réécrire. L'équation-solveur exact (RREF BigInt) reste à exposer dans
+  l'interface, et l'analyse de données (palier 2) reste entièrement à faire.
+
 ## Transversal (chaque phase)
 
 - Mise à jour datée des jeux de données, CHANGELOG, tests, documentation des modèles.

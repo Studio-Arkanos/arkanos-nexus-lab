@@ -40,7 +40,9 @@ nexus-lab/
 │   ├── materials-engine/        # @nexus-lab/materials-engine — 12 matériaux sourcés, crystal-lattice-solver 1.0.0 (L2, mailles 3D SDF V2000) (5 tests)
 │   ├── biolab-engine/           # @nexus-lab/biolab-engine — safety guard, atlas cellulaire, B-ADN canonique, biolab-simulator 1.0.0 (L3) (6 tests)
 │   ├── wetlab-engine/           # @nexus-lab/wetlab-engine — labo de chimie libre : verrerie, acido-basique exact, réactions, atelier de molécules, export MOL, organismes modèles, animations (wetlab-simulator 1.0.0, L1) (25 tests)
-│   └── assistant-engine/        # @nexus-lab/assistant-engine — safety guard unifié, nexus-assistant 1.0.0 (L1), glossaire, quiz, compte rendu (7 tests)
+│   ├── assistant-engine/        # @nexus-lab/assistant-engine — safety guard unifié, nexus-assistant 1.0.0 (L1), glossaire, quiz, compte rendu (7 tests)
+│   └── physics-engine/          # @nexus-lab/physics-engine — dimension-v1 (dimensions SI), uncertainty-v1 (GUM),
+│                                #   physics-mechanics 1.0.0 (L1 : chute libre, balistique, pendule) (50 tests)
 ├── scientific-data/
 │   ├── periodic-table/elements.json           # 118 éléments (PubChem, 2026-11-14)
 │   ├── reference-compounds/index.json         # index des 30 composés
@@ -209,7 +211,8 @@ Bornes : titre 200, description 4 000, notes 50 000 caractères, 500 éléments 
 - `packages/biolab-engine` (6) : garde-fou sécurité biologique, cinétique de Michaelis-Menten + CSV, osmose van 't Hoff, code génétique 64 codons, bilan respiratoire scolaire + B-ADN PDB/SDF, `AbortSignal`.
 - `packages/assistant-engine` (7) : garde-fou unifié, délégation `equation-balancer` & `nexus-mass`, recherche éléments/molécules/matériaux, glossaire 3 niveaux, aveu `out-of-scope`, quiz & compte rendu, `AbortSignal`.
 - `packages/wetlab-engine` (25) : pH par électroneutralité (HCl 0,1 M → 1,00 ; NaOH 0,1 M → 13,00 ; demi-neutralisation acétique ≈ pKa), conservation de la masse et équilibre de charge, précipitation Cu(OH)₂, rédox Fe/Cu²⁺, dégagement de CO₂, estérification K ≈ 4, titrage + équivalence interpolée, indicateurs (hélianthine, BBT acide/base, phénolphtaléine), conductivité, atelier de molécules (Hill, masse, RDBE, familles), export MOL V2000, organismes modèles bornés + avertissements, animations déterministes, protocoles pédagogiques.
-- `apps/web` (135) : adaptateurs, 9 moteurs, modules/profils/préférences, manifestes SHA-256, stockage & migrations IndexedDB `v1→v2→v3`, rendu de toutes les pages dont `MoleculeStudioPage`, `SimulationsPage`, `LabPage`, `MaterialsPage`, `BioLabPage` et `AssistantPage`.
+- `packages/physics-engine` (50) : conversions dimensionnelles exactes (1 in = 0,0254 m, 36 km/h = 10 m/s, 25 °C = 298,15 K), refus des additions entre dimensions différentes, propagation GUM (somme en quadrature, produit relatif, `k` = 2), écriture des mesures sans biais binaire, chute libre (`t = 2,0188 s` pour 20 m), balistique (portée à 45° = `v²/g`, propriété d'angle complémentaire), pendule (`T = 2,0061 s` pour `L = 1 m`, erreur de linéarisation `θ₀²/16`), déterminisme et refus d'entrées invalides.
+- `apps/web` (154) : adaptateurs, 10 moteurs, modules/profils/préférences, manifestes SHA-256, stockage & migrations IndexedDB `v1→v2→v3`, rendu de toutes les pages dont `MoleculeStudioPage`, `SimulationsPage`, `LabPage`, `MaterialsPage`, `BioLabPage`, `AssistantPage` et `PhysicsPage`.
 
 Ce que les tests **ne couvrent pas** : installation PWA réelle, exécution réelle des Workers en navigateur complet, rendu WebGL, gestes tactiles, lecteurs d'écran — à vérifier dans un navigateur (procédure dans README).
 
