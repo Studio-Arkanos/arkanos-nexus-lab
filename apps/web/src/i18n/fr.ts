@@ -780,7 +780,9 @@ export const fr = {
       bench: "Paillasse & mélanges",
       reactions: "Réactions & animations",
       builder: "Atelier de molécules",
+      structure: "Éditeur de structure",
       organisms: "Effets sur organismes",
+      blood: "Sang & composantes",
       atlas: "Familles & schémas",
     },
     bench: {

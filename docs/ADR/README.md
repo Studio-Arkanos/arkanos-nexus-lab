@@ -17,3 +17,4 @@ Format : *Contexte → Décision → Conséquences*. Une ADR n'est jamais modifi
 | [0011](0011-materials-lab-et-biolab-phase-4.md) | Phase 4 : Materials Lab (L2) et BioLab éducatif abstrait (L0/L3) en Web Worker | acceptée | 2026-11-15 |
 | [0012](0012-nexus-ai-assistant-local-dabord.md) | Phase 5 : NEXUS AI, assistant scientifique pédagogique local-d'abord | acceptée | 2026-11-15 |
 | [0013](0013-labo-de-chimie-virtuel.md) | Phase 6 : Labo de chimie virtuel (`wetlab-simulator`), verrerie, mélanges et organismes modèles | acceptée | 2026-11-21 |
+| [0014](0014-structure-connectee-compartiments-et-parite.md) | Extension 0.10.0 : structure connectée, compartiments sanguins et parité des modules | acceptée | 2026-11-22 |

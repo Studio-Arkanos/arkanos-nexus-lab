@@ -4,7 +4,7 @@
 
 **NEXUS LAB** est le laboratoire scientifique numérique de l'écosystème Arkanos : une application web progressive (PWA), **mobile-first** et **local-first**, en français, pour explorer les éléments chimiques, examiner des molécules et conserver ses recherches dans des projets privés — avec ou sans connexion.
 
-Version actuelle : **0.9.0 — Phase 6 Labo de chimie : paillasse virtuelle complète (verrerie, mélanges, indicateurs, titrages, atelier de molécules, organismes modèles, animations)**. Voir [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md) et [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md).
+Version actuelle : **0.10.0 — Labo étendu : structure connectée atome par atome, zone de test d'effet sur organismes et compartiments sanguins modèles, animations simulées, parité des modules (atomes, matériaux, assistant)**. Voir [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md) et [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md).
 
 ## Ce qui fonctionne dans cette version
 
@@ -70,7 +70,7 @@ pnpm -r test               # vitest : paquets partagés (56) + application web (
 pnpm build
 ```
 
-État au 2026-11-21 (0.9.0) : `typecheck` sans erreur dans les 13 paquets ; **214 tests, 28 fichiers, tous passants** ; `build` réussi (Vite 8.3.8, `PWA v2.0.0`, 107 entrées précachées dont `phase4.worker`, `reaction.worker`, `rdkit.worker` et `RDKit_minimal.wasm`). Workflows CI et publication automatique dans [.github/workflows/ci.yml](.github/workflows/ci.yml) et [.github/workflows/nexus-publish.yml](.github/workflows/nexus-publish.yml), guide de déploiement et CSP dans [docs/DEPLOYMENT_CSP.md](docs/DEPLOYMENT_CSP.md).
+État au 2026-11-22 (0.10.0) : `typecheck` sans erreur dans les 13 paquets ; **230 tests, 29 fichiers, tous passants** ; `build` réussi (Vite 8.3.8, `PWA v2.0.0`, 107 entrées précachées dont `phase4.worker`, `reaction.worker`, `rdkit.worker` et `RDKit_minimal.wasm`). Workflows CI et publication automatique dans [.github/workflows/ci.yml](.github/workflows/ci.yml) et [.github/workflows/nexus-publish.yml](.github/workflows/nexus-publish.yml), guide de déploiement et CSP dans [docs/DEPLOYMENT_CSP.md](docs/DEPLOYMENT_CSP.md).
 
 ## 5. Données scientifiques
 

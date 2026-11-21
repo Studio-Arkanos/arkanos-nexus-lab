@@ -204,6 +204,43 @@ describe("rendu des pages (fumée)", () => {
     expect(text(c3)).toContain(fr.projects.exportJson);
   });
 
+  it("fiche élément : lecture animée des couches et charge de l'ion courant", async () => {
+    const c = await render("/elements/11", [{ path: "/elements/:z", element: <ElementDetailPage /> }]);
+    for (let i = 0; i < 6; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 25));
+      });
+    }
+    const t = text(c);
+    expect(t).toContain("Lecture animée de l'atome");
+    expect(c.querySelector("[data-testid='atoms-anim-scene']")).not.toBeNull();
+    // La lecture démarre sur la première image (atome neutre) puis progresse vers l'ion courant
+    expect(t).toContain("charge 0");
+    expect(t).toContain("Sodium neutre");
+    expect(t).toContain("couches sont remplies selon les capacités");
+  });
+
+  it("matériaux : animation de maille déterministe avec images parcourables", async () => {
+    const c = await render("/materiaux", [{ path: "/materiaux", element: <MaterialsPage /> }]);
+    for (let i = 0; i < 6; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 30));
+      });
+    }
+    const latticeTab = Array.from(c.querySelectorAll("button[role='tab']")).find((b) =>
+      b.textContent?.includes(fr.materials.tabLattice),
+    ) as HTMLButtonElement | undefined;
+    expect(latticeTab).toBeDefined();
+    await act(async () => latticeTab!.click());
+    for (let i = 0; i < 8; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 30));
+      });
+    }
+    expect(c.querySelector("[data-testid='mat-lattice-scene']")).not.toBeNull();
+    expect(text(c)).toContain("Animation de la maille");
+  });
+
   it("bibliothèque : jeux de données et provenance", async () => {
     const c = await render("/bibliotheque", [{ path: "/bibliotheque", element: <LibraryPage /> }]);
     const t = text(c);
@@ -372,6 +409,52 @@ describe("rendu des pages (fumée)", () => {
     expect(tb).toContain(fr.lab.builder.families);
     expect(tb).toContain("Alcools");
     expect(c.querySelector("[data-testid='lab-atom-list']")).not.toBeNull();
+
+    // Onglet Éditeur de structure connectée
+    const structTab = Array.from(c.querySelectorAll("button[role='tab']")).find((b) =>
+      b.textContent?.includes(fr.lab.tabs.structure),
+    ) as HTMLButtonElement | undefined;
+    expect(structTab).toBeDefined();
+    await act(async () => structTab!.click());
+    for (let i = 0; i < 6; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 30));
+      });
+    }
+    const ts = text(c);
+    expect(ts).toContain("Plan de travail moléculaire");
+    expect(ts).toContain("C6H6"); // benzène chargé par défaut : formule recalculée par valence
+    expect(ts).toContain("Cycle aromatique");
+    expect(c.querySelector("[data-testid='lab-structure-editor']")).not.toBeNull();
+    // Zone de test : le composé assemblé alimente l'organisme modèle et le prélèvement modèle
+    expect(ts).toContain("Zone de test : effet du composé");
+    expect(c.querySelector("[data-testid='lab-exposure-organism']")).not.toBeNull();
+    expect(ts).toContain("Sans toxicité ni dose");
+    expect(ts).toContain("Daphnie (petit crustacé)");
+    // Pose d'un atome supplémentaire : la formule doit être recalculée par le moteur
+    const canvas = c.querySelector("[data-testid='lab-structure-editor']") as SVGSVGElement;
+    await act(async () => {
+      canvas.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: 300, clientY: 200 }));
+    });
+    expect(c.querySelectorAll("[data-testid^='lab-structure-atom-']").length).toBeGreaterThan(6);
+
+    // Onglet Sang & composantes (globules, plaquettes, leucocytes, plasma) + animation
+    const bloodTab = Array.from(c.querySelectorAll("button[role='tab']")).find((b) =>
+      b.textContent?.includes(fr.lab.tabs.blood),
+    ) as HTMLButtonElement | undefined;
+    expect(bloodTab).toBeDefined();
+    await act(async () => bloodTab!.click());
+    for (let i = 0; i < 6; i++) {
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 30));
+      });
+    }
+    const tblood = text(c);
+    expect(tblood).toContain("Érythrocytes (globules rouges)");
+    expect(tblood).toContain("Thrombocytes (plaquettes)");
+    expect(tblood).toContain("Leucocytes (globules blancs)");
+    expect(tblood).toContain("Indice de perturbation");
+    expect(c.querySelector("[data-testid='lab-blood-scene']")).not.toBeNull();
 
     // Onglet Organismes modèles
     const orgTab = Array.from(c.querySelectorAll("button[role='tab']")).find((b) =>

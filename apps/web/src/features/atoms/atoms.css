@@ -270,3 +270,20 @@
   left: 0;
   background: var(--pan);
 }
+
+.atoms-anim-scene {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  border-radius: var(--radius-md, 12px);
+  border: 1px solid var(--line, #22314b);
+  background: #0a1424;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atoms-anim-scene circle {
+    transition: none !important;
+  }
+}

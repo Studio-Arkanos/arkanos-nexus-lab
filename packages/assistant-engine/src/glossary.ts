@@ -209,6 +209,88 @@ export const SCIENTIFIC_GLOSSARY: readonly GlossaryEntry[] = [
   },
 ];
 
+/**
+ * Entrées du glossaire propres aux modules Labo / BioLab ajoutés en 0.10.0 : elles documentent
+ * les compartiments modèles, les niveaux d'animation et la règle de sécurité des tests d'effet.
+ */
+export const LAB_GLOSSARY: readonly GlossaryEntry[] = [
+  {
+    id: "blood-compartments",
+    term: "Compartiments sanguins modèles",
+    aliases: [
+      "globules rouges",
+      "globule rouge",
+      "erythrocytes",
+      "plaquettes",
+      "thrombocytes",
+      "leucocytes",
+      "globules blancs",
+      "plasma",
+      "sang",
+      "hemolyse",
+      "prelevement",
+    ],
+    category: "biolab",
+    levels: {
+      discovery:
+        "Le sang est présenté comme un mélange : des globules rouges qui transportent l'oxygène, des plaquettes qui participent à la réparation, des globules blancs qui défendent l'organisme, et un liquide, le plasma.",
+      lycee:
+        "Le module « Sang & composantes » suit quatre compartiments : érythrocytes (indice base 100), thrombocytes (activation), leucocytes (mobilité relative) et plasma (pH, bicarbonates). Chaque indice est relatif : ce n'est pas une numération.",
+      superieur:
+        "Le modèle `blood-response-v1` calcule le pH plasmatique par Henderson–Hasselbalch (pKa′ 6,10 ; HCO₃⁻ 24 mmol/L ; pCO₂ 40 mmHg), applique une fragilisation osmotique en smoothstep autour de 290 mOsm/L (bande morte ±18 mOsm/L) et expose un indice de perturbation borné 0–100.",
+    },
+    limits:
+      "Aucune numération cellulaire, aucune donnée de toxicité, aucune valeur clinique : les indices sont des illustrations mathématiques bornées, sans valeur diagnostique.",
+    source: "Moteur wetlab-engine — blood-response-v1 (modèle pédagogique)",
+    route: "/labo",
+  },
+  {
+    id: "simulated-animation",
+    term: "Animation simulée déterministe",
+    aliases: ["animation", "anime", "chronologie", "image par image", "lecture animee", "scenario"],
+    category: "methode",
+    levels: {
+      discovery:
+        "Une animation ne sert pas à faire joli : elle montre, image par image, ce que le calcul a prévu. On peut mettre en pause et revenir en arrière.",
+      lycee:
+        "Les animations du Labo sont des fonctions du temps fixées à l'avance : même mélange, mêmes images. Aucun tirage aléatoire n'intervient, le curseur permet de parcourir la chronologie.",
+      superieur:
+        "Chaque chronologie (`wetlab-animation-v1`, `blood-timeline`, animation de maille, lecture atomique) est une suite finie de trames calculées à partir du même état d'entrée : f(0) = repos, monotonie garantie sur la trame d'intérêt, aucune source d'entropie.",
+    },
+    limits: "Une animation illustre un modèle : elle ne constitue ni une mesure, ni une prévision expérimentale.",
+    source: "Charte NEXUS LAB — déterminisme et absence d'aléatoire",
+    route: "/labo",
+  },
+  {
+    id: "compound-effect",
+    term: "Test d'effet d'un composé assemblé",
+    aliases: [
+      "compose",
+      "compose personnalise",
+      "atome par atome",
+      "molecule par molecule",
+      "zone de test",
+      "effet sur organisme",
+      "identite chimique",
+    ],
+    category: "molecules",
+    levels: {
+      discovery:
+        "On peut construire une molécule atome par atome, puis observer ce que le modèle prévoit sur un organisme modèle : c'est un jeu de rôle scientifique, pas une expérience réelle.",
+      lycee:
+        "Le composé est décrit par sa formule brute, sa masse molaire et ses groupes fonctionnels (détectés par connectivité). Ces descripteurs alimentent deux modèles bornés : réponse d'un organisme modèle et réponse des compartiments sanguins.",
+      superieur:
+        "`compound-exposure-v1` normalise la composition (Hill), calcule la polarité (hétéroatomes / atomes lourds), la charge acide par Henderson–Hasselbalch (pKa 4,76) et le facteur de van 't Hoff, puis alimente `organism-response-v1` et `blood-response-v1`. Aucune donnée pharmacologique n'entre dans la chaîne.",
+    },
+    limits:
+      "Aucune donnée de toxicité, aucune dose létale, aucune posologie, aucune indication thérapeutique : les noms de médicaments ne sont utilisés que comme identités chimiques publiques.",
+    source: "Moteur wetlab-engine — compound-exposure-v1",
+    route: "/labo",
+  },
+];
+
+export const SCIENTIFIC_GLOSSARY_ALL: readonly GlossaryEntry[] = [...SCIENTIFIC_GLOSSARY, ...LAB_GLOSSARY];
+
 export const QUIZ_BANK: readonly QuizQuestion[] = [
   {
     id: "q-mass-water",
