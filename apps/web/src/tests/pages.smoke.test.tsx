@@ -11,6 +11,8 @@ import { PreferencesProvider } from "@/app/PreferencesContext";
 import { ToastProvider } from "@/components/ui";
 import { fr } from "@/i18n/fr";
 import { projectStore } from "@/storage/projects";
+import { labReportsStore } from "@/storage/labReports";
+import { compareStore } from "@/features/atoms/compareStore";
 import HomePage from "@/features/home/HomePage";
 import PeriodicTablePage from "@/features/atoms/PeriodicTablePage";
 import ElementDetailPage from "@/features/atoms/ElementDetailPage";
@@ -633,6 +635,49 @@ describe("rendu des pages (fumée)", () => {
     expect(t).toContain(fr.placeholders.assistant.title);
     expect(t).toContain(fr.placeholders.disclaimer);
     expect(c.querySelectorAll("button").length).toBe(0);
+  });
+
+  it("0.11.1 — comparaison : bouton réellement inactif sous 2 éléments, lien actif ensuite", async () => {
+    compareStore.clear();
+    // Un seul élément : le bandeau s'affiche mais l'action de comparaison n'est pas un lien
+    // cliquable (elle menait auparavant vers une page vide).
+    compareStore.toggle(8);
+    const c = await render("/elements", [{ path: "/elements", element: <PeriodicTablePage /> }]);
+    expect(c.querySelector("a[href='/elements/comparer']")).toBeNull();
+    const cmpBtn = Array.from(c.querySelectorAll<HTMLButtonElement>("button")).find((b) => b.textContent?.trim() === fr.actions.compare);
+    expect(cmpBtn).toBeDefined();
+    expect(cmpBtn!.disabled).toBe(true);
+
+    // Deux éléments : le lien réel apparaît et reste actif.
+    await act(async () => {
+      compareStore.toggle(6);
+    });
+    const link = c.querySelector("a[href='/elements/comparer']");
+    expect(link).not.toBeNull();
+    expect(link!.getAttribute("aria-disabled")).toBeNull();
+    compareStore.clear();
+  });
+
+  it("0.11.1 — accueil : une expérience enregistrée peut être supprimée du journal", async () => {
+    const saved = await labReportsStore.save({
+      kind: "reaction",
+      title: "Équation : 2 H2 + O2 → 2 H2O",
+      summary: "Équation équilibrée mathématiquement",
+      observations: "conservation vérifiée",
+      engineId: "equation-balancer",
+      engineVersion: "1.0.0",
+    });
+    expect(saved).not.toBeNull();
+    const c = await render("/", [{ path: "/", element: <HomePage /> }]);
+    expect(text(c)).toContain("2 H2 + O2");
+    const del = Array.from(c.querySelectorAll<HTMLButtonElement>("button")).find((b) =>
+      (b.getAttribute("aria-label") ?? "").startsWith(fr.home.experimentsDelete),
+    );
+    expect(del).toBeDefined();
+    await act(async () => del!.click());
+    for (let i = 0; i < 3; i++) await act(async () => { await new Promise((res) => setTimeout(res, 20)); });
+    expect(text(c)).not.toContain("2 H2 + O2");
+    expect(await labReportsStore.list()).toHaveLength(0);
   });
 
   it("page introuvable", async () => {

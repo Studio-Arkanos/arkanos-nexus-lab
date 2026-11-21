@@ -112,7 +112,7 @@ Cinq expériences prédéfinies et déterministes (aucune consigne opératoire n
 - **Double hélice B-ADN canonique (L0)** : modèle géométrique idéalisé de 10 paires de bases (pas hélicoïdal `3,4 Å`, rotation `36°/pb`), explicitement annoncé comme illustration pédagogique et non comme structure PDB cristallographique expérimentale.
 - **Simulateur (`biolab-simulator 1.0.0`, niveau L3)** : 4 modèles déterministes prédéfinis (`enzyme-kinetics` Michaelis-Menten, `membrane-osmosis` van 't Hoff borné, `central-dogma` table standard NCBI `transl_table=1` limitée à 90 nt A/T/G/C, `cellular-respiration` bilans ATP/NADH/CO₂ scolaires). Exclut toute prédiction clinique, posologie, toxicité, culture ou manipulation biologique (`safety.ts`).
 
-## 9. Labo de chimie virtuel (`wetlab-simulator 1.0.0`, L1)
+## 9. Labo de chimie virtuel (`wetlab-simulator 1.1.0`, L1)
 
 Paillasse libre (verrerie + instruments + espèces versables), atelier de molécules et effets sur
 organismes modèles. Aucune dépendance d'exécution hors workspace, exécution dans le thread principal
@@ -138,6 +138,13 @@ pKa (conjugué) > 13,5 totalement protonée ; leurs ions sont comptés en **spec
 double dans l'équilibre). Les bases faibles utilisent le pKa de leur acide conjugué (NH₄⁺ 9,25,
 CH₃NH₃⁺ 10,66, HCO₃⁻ 6,35 / CO₃²⁻ 10,33).
 
+> **Correction 0.11.1.** L'ion spectateur d'une espèce forte (Cl⁻ de HCl, Na⁺ de NaOH) était ajouté
+> **deux fois** : une fois par sa table de charges, une fois par la boucle « espèce forte ». Le bilan
+> de charge était donc faux de la concentration de l'électrolyte, soit **−0,30 unité de pH** pour une
+> solution 0,1 mol/L (HCl affiché à 0,70 et NaOH à 13,30 au lieu de 1,00 et 13,00 ; la soude à
+> 11,30 au lieu de 11,00). Le pH est désormais exact à 0,01 près et un avertissement explicite est
+> produit si une espèce forte n'a pas d'ion spectateur déclaré (aucune charge n'est inventée).
+
 Limites affichées : activité = concentration, volumes additifs, 25 °C, aucune réaction secondaire.
 
 ### 9.2 Réactions (`wetlab-reactions-v1`)
@@ -150,7 +157,15 @@ Limites affichées : activité = concentration, volumes additifs, 25 °C, aucune
 | Estérification | CH₃COOH + C₂H₅OH ⇌ CH₃COOC₂H₅ + H₂O | équilibre K ≈ 4 → ≈ 66,7 % pour des concentrations égales |
 | Neutralisation forte | H₃O⁺ + HO⁻ → 2 H₂O | quasi totale, ΔH ≈ −56 kJ/mol |
 
-Conductivité : Σ(C_i · |z_i| · mobilité relative) (Kohlrausch simplifié, H₃O⁺ = 35, HO⁻ = 20).
+Conductivité : σ (mS/cm) = Σ c_i · |z_i| · Λ_i, avec Λ_i tirées des conductivités ioniques
+limites à 25 °C (H₃O⁺ 350, HO⁻ 199, Cl⁻ 76,1, Na⁺ 50,1 S·cm²·mol⁻¹ ; la table `IONIC_MOBILITY`
+stocke Λ/10). Les ions des couples faibles sont pondérés par leur fraction dissociée
+(`dissociatedFraction` pour un acide, complément pour une base), sinon un acide faible serait
+surestimé d'un facteur ≈ 50.
+
+> **Correction 0.11.1.** Un facteur 0,1 parasite divisait la conductivité **par 100** : HCl 0,1 mol/L
+> affichait 0,78 mS/cm au lieu de ≈ 42,6 mS/cm, NaCl 0,1 mol/L 0,13 au lieu de 12,6. Les ions des
+> acides et bases faibles étaient en outre comptés comme totalement dissociés.
 Couleurs : zone de virage de l'indicateur présent (hélianthine 3,1–4,4, BBT 6,0–7,6,
 phénolphtaléine 8,2–10,0), sinon mélange pondéré des espèces colorées.
 

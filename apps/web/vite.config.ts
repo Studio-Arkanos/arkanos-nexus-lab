@@ -8,13 +8,20 @@ const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), 
 const DATA_DIR = fileURLToPath(new URL("../../scientific-data", import.meta.url));
 
 // https://vite.dev/config/
+const BASE = process.env.VITE_BASE || "/";
+
 export default defineConfig({
-  base: process.env.VITE_BASE || "/",
+  base: BASE,
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [
     react(),
     VitePWA({
       registerType: "prompt",
+      // Le portail publie l'application sous /nexus-lab/app/ : sans `base` explicite, Workbox
+      // génère un enregistrement sur `/sw.js` (racine du site, hors périmètre de l'application),
+      // ce qui casse le mode hors ligne, l'installation PWA et les mises à jour.
+      base: BASE,
+      scope: BASE,
       includeAssets: ["favicon.svg", "icons/*.png", "icons/*.svg"],
       manifest: {
         id: "/nexus-lab/app/",

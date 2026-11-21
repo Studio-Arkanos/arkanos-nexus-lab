@@ -111,6 +111,15 @@ Reste à faire pour clore formellement la phase 1 : vérification manuelle sur u
 - ✅ **Atlas cellulaire enrichi (`cell-atlas-v2`)** : ordre de lecture, secteur, taille réelle, fonctions et partenaires pour chaque compartiment (membrane, noyau, réticulum, Golgi, mitochondrie, lysosome, cytosquelette, paroi, vacuole, chloroplaste, dictyosomes, nucléoïde, ribosomes 70S, flagelle, pili) ; `dimensionsNote`, `sizeComparisonFr`, parcours guidé et vue **comparer deux cellules**.
 - ✅ **Tests & PWA** : **251 tests passants** (`typecheck` 13/13, 29 fichiers).
 
+## Phase 6 quater — Révision complète du laboratoire ✅ livrée en 0.11.1 (2026-11-15)
+
+- ✅ **pH des électrolytes forts corrigé** : l'ion spectateur (Cl⁻ de HCl, Na⁺ de NaOH) était compté deux fois ; HCl 0,1 mol/L passait de **0,70 à 1,00** et NaOH de **13,30 à 13,00**. Un avertissement explicite remplace désormais toute charge devinée.
+- ✅ **Conductivité corrigée** : facteur 100 parasite supprimé et ions des couples faibles pondérés par leur fraction dissociée ; HCl 0,1 mol/L **0,78 → 42,6 mS/cm**, NaCl 0,1 mol/L **0,13 → 12,6 mS/cm**.
+- ✅ **PWA en sous-chemin** : `base` et `scope` du service worker suivent `VITE_BASE` — l'application publiée enregistre `/nexus-lab/app/sw.js` (au lieu de `/sw.js`), donc hors ligne, installation et mises à jour fonctionnent enfin sur le portail.
+- ✅ **Interface** : comparaison d'éléments réellement inactive sous deux sélections, journal d'expériences supprimable et relié à son module, exports PDB/CSV/MOL avec le bon type MIME.
+- ✅ **Cohérence éditoriale** : BioLab annoncé avec ses 8 simulations (au lieu de 4) dans l'accueil, le sous-titre du module et le registre des moteurs.
+- ✅ **Tests** : **254 tests passants** (`typecheck` 13/13, 31 fichiers), dont un test moteur de non-régression acido-basique et deux tests d'interface 0.11.1.
+
 ## Transversal (chaque phase)
 
 - Mise à jour datée des jeux de données, CHANGELOG, tests, documentation des modèles.

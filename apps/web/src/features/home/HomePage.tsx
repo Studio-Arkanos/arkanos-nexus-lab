@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Icon, type IconName } from "@/components/Icon";
-import { Badge, Notice, Panel } from "@/components/ui";
+import { Badge, Notice, Panel, useToast } from "@/components/ui";
 import { fmtBytes, fmtDate, useDict } from "@/i18n";
 import { useOnline } from "@/services/network";
 import type { HistoryEntry, Project } from "@/storage/db";
@@ -19,6 +19,7 @@ import { moleculeRepository } from "@/scientific/moleculeRepository";
 
 export default function HomePage() {
   const d = useDict();
+  const toast = useToast();
   const online = useOnline();
   const { prefs, update } = usePreferences();
   const { offlineReady, needRefresh } = usePwaStatus();
@@ -27,6 +28,14 @@ export default function HomePage() {
   const [recentMol, setRecentMol] = useState<HistoryEntry[]>([]);
   const [recentEl, setRecentEl] = useState<HistoryEntry[]>([]);
   const [reports, setReports] = useState<SavedLabReport[]>([]);
+  /** Route du module où l'expérience a été produite (le journal n'a pas d'écran dédié). */
+  const reportRoute = (kind: SavedLabReport["kind"]): string =>
+    kind === "reaction" || kind === "virtual-lab" ? "/simulations" : kind === "materials" ? "/materiaux" : kind === "biolab" ? "/biolab" : kind === "assistant" ? "/assistant" : "/labo";
+  const removeReport = async (id: string) => {
+    await labReportsStore.remove(id);
+    setReports((prev) => prev.filter((r) => r.id !== id));
+    toast.push(d.home.experimentsDeleted, "ok");
+  };
   const [storage, setStorage] = useState<{ usage: number; quota: number } | null | undefined>(undefined);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(prefs.welcomeName);
@@ -75,7 +84,7 @@ export default function HomePage() {
               : n.key === "materials"
               ? "12 matériaux sourcés · Mailles cristallines 3D"
               : n.key === "biolab"
-                ? "Atlas cellulaire · 4 modèles éducatifs L3"
+                ? "Atlas cellulaire · 8 simulations éducatives L3"
                 : n.key === "assistant"
                   ? "NEXUS AI · Glossaire hors ligne · Calculs délégués"
                   : n.key === "library"
@@ -215,10 +224,23 @@ export default function HomePage() {
               {reports.map((rp) => (
                 <li key={rp.id} className="row between" style={{ padding: "6px 0", borderBottom: "1px solid var(--line2)" }}>
                   <span className="small">
-                    <strong>{rp.title}</strong>
+                    <Link to={reportRoute(rp.kind)} title={d.home.experimentsOpen}>
+                      <strong>{rp.title}</strong>
+                    </Link>
                     <span className="mut" style={{ display: "block" }}>{rp.summary}</span>
                   </span>
-                  <span className="mono mut small">{fmtDate(rp.createdAt)}</span>
+                  <span className="row" style={{ gap: 8, alignItems: "center" }}>
+                    <span className="mono mut small">{fmtDate(rp.createdAt)}</span>
+                    <button
+                      type="button"
+                      className="btn btn--ghost btn--sm"
+                      onClick={() => void removeReport(rp.id)}
+                      aria-label={`${d.home.experimentsDelete} : ${rp.title}`}
+                      title={d.home.experimentsDelete}
+                    >
+                      <Icon name="trash" size={14} />
+                    </button>
+                  </span>
                 </li>
               ))}
             </ul>

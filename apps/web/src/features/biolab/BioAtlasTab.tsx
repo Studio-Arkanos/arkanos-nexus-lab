@@ -289,7 +289,7 @@ export function BioAtlasTab() {
               <button
                 type="button"
                 className="btn btn--sm"
-                onClick={() => downloadText("nexus-lab-bdna-idealized-10pb.pdb", bdnaPdb)}
+                onClick={() => downloadText("nexus-lab-bdna-idealized-10pb.pdb", bdnaPdb, "chemical/x-pdb")}
               >
                 <Icon name="download" size={14} /> PDB
               </button>
