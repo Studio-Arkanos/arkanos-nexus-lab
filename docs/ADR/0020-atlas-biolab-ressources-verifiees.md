@@ -99,3 +99,13 @@ un travail de contenu, pas de code.
 **Neutres** : la galerie filtre par organite sélectionné, mais retombe sur le catalogue complet quand
 ce filtre ne donne rien, avec une phrase d'explication — sans quoi l'onglet s'ouvrirait vide sur la
 membrane, qui n'a aucune ressource.
+
+## Addendum (2026-11-15) — le garde-fou de sécurité n'a pas été affaibli
+
+Le blocage de « virus » gênait l'atlas, mais la cause n'était pas la règle : c'était son **usage**.
+`checkBioLabSafety` s'appliquait au libellé libre d'une simulation (« Titre de l'exercice »), donc à
+une chaîne qui ne sert qu'à nommer une production de l'utilisateur et n'est jamais exécutée.
+
+Décision : deux fonctions distinctes (`checkBioLabSafety` pour les requêtes, `checkBioLabLabelSafety`
+pour les libellés), et un durcissement au passage — le motif ne bloquait `plasmide` qu'en anglais.
+Voir ADR 0021. Les agents infectieux nommés restent bloqués partout.

@@ -203,6 +203,9 @@ limité à ce qui a pu être **réellement vérifié**.
 - ⚠️ **4 ressources seulement** : l'environnement de développement n'a aucun accès réseau sortant,
   donc aucune licence n'a pu être vérifiée fichier par fichier ailleurs.
 - ❌ **Pas de 3D GLB, pas de microscopie, pas d'annotations** : voir `docs/BIOLAB_VISUAL_ATLAS.md` §5.
+- ✅ **Garde-fou de sécurité corrigé** : le blocage des libellés (« Titre de l'exercice ») est levé
+  pour le vocabulaire biologique neutre, sans affaiblir le garde-fou de requête. Au passage,
+  « plasmide » est enfin bloqué en français (ADR 0021).
 - ⏭️ **Décision attendue** : rendu 3D (three.js + GLB, ou lien externe NIH 3D).
 
 ## Transversal (chaque phase)

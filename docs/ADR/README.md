@@ -24,3 +24,4 @@ Format : *Contexte → Décision → Conséquences*. Une ADR n'est jamais modifi
 | [0018](0018-physique-briques-transversales-et-solutions-analytiques.md) | Physique 0.12 : briques transversales (dimensions, incertitudes) d'abord, solutions analytiques plutôt qu'intégration numérique | acceptée | 2026-11-15 |
 | [0019](0019-mode-etude-parcours-guides.md) | Mode Étude 0.13 : parcours guidés, trois niveaux de lecture et défis vérifiés par calcul | acceptée | 2026-11-15 |
 | [0020](0020-atlas-biolab-ressources-verifiees.md) | Atlas biologique : catalogue de ressources vérifiées, placé dans l'application | acceptée | 2026-11-15 |
+| [0021](0021-garde-fou-biolab-requete-et-libelle.md) | BioLab : le garde-fou de sécurité distingue la requête du libellé | acceptée | 2026-11-15 |

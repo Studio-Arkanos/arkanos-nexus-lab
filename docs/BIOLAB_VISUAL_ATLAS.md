@@ -52,10 +52,23 @@ Le garde-fou `packages/biolab-engine/src/safety.ts` **bloque** les requêtes con
 `virus`, `pathogène`, `toxine`, `crispr`, `culture cellulaire`, etc. C'est une règle de sécurité du
 cahier des charges, non un défaut.
 
-**Conséquence pour cet atlas** : la plus grosse catégorie de NIH BioArt est « Viruses », et une part
-importante de la microscopie concerne des agents infectieux. Ces ressources **ne peuvent pas** entrer
-dans BioLab sans rouvrir cette décision de sécurité. Elle n'a pas été rouverte : c'est une décision
-produit, pas une décision technique.
+**Ce qui a été corrigé dans ce palier** (voir ADR 0021). Le garde-fou de *requête* était appliqué à un
+*libellé* libre : le champ « Titre de l'exercice » d'une simulation refusait le mot « virus », ce qui
+rendait impossible de nommer un exercice « comparaison des virus et des bactéries ». Bloquer un titre
+n'apporte aucune sécurité — un titre n'est jamais exécuté. Deux fonctions existent désormais :
+
+- `checkBioLabSafety` — requête (question à l'assistant, recherche libre) : **strict, inchangé** ;
+- `checkBioLabLabelSafety` — libellé saisi par l'utilisateur : mêmes interdictions de fond (Ebola,
+  variole, VIH, anthrax, toxines, CRISPR, protocoles de culture, posologies), mais le vocabulaire
+  biologique neutre (« virus », « plasmide ») est autorisé.
+
+Au passage, un défaut réel a été trouvé : le motif ne bloquait `plasmide` qu'en anglais — la limite de
+mot échoue entre « d » et « e » — donc le garde-fou annonçait bloquer les plasmides sans le faire.
+
+**Reste hors périmètre** : l'**imagerie d'agents infectieux nommés** (Ebola, variole, VIH) demeure
+bloquée dans les deux fonctions, et la catégorie « Viruses » de BioArt n'est donc pas intégrable en
+l'état. Ce n'est pas une limite technique : c'est une règle du cahier des charges, et la rouvrir est
+une décision produit.
 
 ---
 
@@ -221,8 +234,8 @@ Deux défauts réels ont été trouvés par ces tests et corrigés :
 - **Rien n'est vérifié visuellement** : toujours pas de navigateur dans l'environnement de
   développement. Le rendu des SVG dans la visionneuse (centrage, taille, zoom) n'a été validé que par
   les tests DOM, jamais à l'écran.
-- **La sécurité BioLab bloque les agents infectieux** : la catégorie « Viruses » de BioArt restera
-  hors périmètre tant que cette règle n'est pas rouverte explicitement.
+- **Les agents infectieux nommés restent bloqués** (Ebola, variole, VIH, anthrax) dans les deux
+  garde-fous : la catégorie « Viruses » de BioArt reste hors périmètre.
 
 ## 8. Prochaines étapes proposées
 
@@ -230,4 +243,5 @@ Deux défauts réels ont été trouvés par ces tests et corrigés :
 2. **Vérifier les licences une par une** sur un poste ayant un accès réseau, puis compléter le
    catalogue : c'est la seule voie pour passer de 4 à 50 ressources sans mentir.
 3. **Ajouter les annotations** sur les 4 SVG existants, en relevant les coordonnées à la main.
-4. **Rouvrir la règle de sécurité** si les agents infectieux doivent entrer dans l'atlas.
+4. **Décider du périmètre des agents infectieux nommés** si la catégorie « Viruses » de BioArt doit
+   entrer dans l'atlas (règle du cahier des charges, donc décision produit).

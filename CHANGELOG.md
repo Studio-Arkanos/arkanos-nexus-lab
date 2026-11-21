@@ -71,8 +71,21 @@ GitHub public, où un fichier `LICENSE` déclare la licence par dossier.
 - **Aucune microscopie** : licences non vérifiables dans cet environnement.
 - **Aucune annotation cliquable** : elle exigerait des coordonnées relevées à la main sur chaque SVG ;
   les inventer produirait des étiquettes fausses.
-- **La sécurité BioLab bloque les agents infectieux** (« virus », « pathogène ») : la catégorie
-  « Viruses » de BioArt restera hors périmètre tant que cette règle n'est pas rouverte explicitement.
+### Sécurité BioLab — deux défauts corrigés
+
+- **Le garde-fou de requête était appliqué au libellé libre d'une simulation.** Le champ « Titre de
+  l'exercice » refusait le mot « virus » : impossible de nommer un exercice « comparaison des virus et
+  des bactéries ». Or un titre n'est jamais exécuté — le bloquer n'apporte aucune sécurité et donne
+  l'impression que le module entier est hors sujet. Deux fonctions existent désormais :
+  `checkBioLabSafety` (requêtes, strict et inchangé) et `checkBioLabLabelSafety` (libellés, mêmes
+  interdictions de fond). Voir ADR 0021.
+- **« plasmide » n'était jamais bloqué en français.** Le motif ne contenait que le mot anglais
+  `plasmid`, entouré de limites de mot : `\bplasmid\b` échoue entre « d » et « e ». Le garde-fou
+  annonçait bloquer les plasmides sans le faire. Corrigé en `plasmide?s?`.
+
+Les agents infectieux **nommés** (Ebola, variole, VIH, anthrax) restent bloqués dans les deux
+fonctions : la catégorie « Viruses » de BioArt n'est donc pas intégrable en l'état, et la rouvrir
+relève d'une décision produit.
 
 ## [0.13] — 2026-11-15 — Mode Étude : parcours guidés, trois niveaux de lecture et défis vérifiés par calcul
 
