@@ -20,3 +20,4 @@ Format : *Contexte → Décision → Conséquences*. Une ADR n'est jamais modifi
 | [0014](0014-structure-connectee-compartiments-et-parite.md) | Extension 0.10.0 : structure connectée, compartiments sanguins et parité des modules | acceptée | 2026-11-22 |
 | [0015](0015-biolab-schemas-scenarios-atlas.md) | BioLab 0.11.0 : schémas calculés (`bio-scene-v2`), quatre scénarios supplémentaires et atlas cellulaire enrichi | acceptée | 2026-11-15 |
 | [0016](0016-pwa-sous-chemin-et-exactitude-acido-basique.md) | PWA en sous-chemin, exactitude acido-basique et révision transverse 0.11.1 | acceptée | 2026-11-15 |
+| [0017](0017-perf-profil-honore-et-garde-fous-uis.md) | Profil de performance réellement appliqué et garde-fous contre le gel de l'interface (0.11.2) | acceptée | 2026-11-15 |

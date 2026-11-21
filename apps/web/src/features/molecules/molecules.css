@@ -55,6 +55,40 @@
   display: block;
   border-radius: 8px;
 }
+.viewer2d-wrap {
+  display: grid;
+  gap: 8px;
+}
+.viewer2d-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.viewer2d-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--mut);
+}
+.viewer2d-field .select {
+  min-width: 132px;
+}
+.viewer2d-zoom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.viewer2d-zoom .btn {
+  min-width: 36px;
+  min-height: 32px;
+  padding: 0 8px;
+}
+.viewer2d-caption {
+  margin: 0;
+}
 /* ---- Studio 3D ---- */
 .v3d {
   display: flex;

@@ -171,6 +171,13 @@ function foldCarbonHydrogens(mol: SdfMolecule): EditorGraph {
 
 const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 
+/**
+ * Délai au-delà duquel une analyse est déclarée abandonnée. Le moteur RDKit en Web Worker possède
+ * son propre délai (20 s) ; ce garde-fou couvre les cas où la promesse ne se règle jamais
+ * (worker tué par le navigateur, WebAssembly bloqué, onglet mis en veille par le système).
+ */
+const CALC_WATCHDOG_MS = 30_000;
+
 export default function MoleculeStudioPage() {
   const d = useDict();
   const s = d.molecules.studio;
@@ -343,6 +350,21 @@ export default function MoleculeStudioPage() {
     abortRef.current = ctrl;
     setCalcState("pending");
 
+    // Chien de garde : un moteur qui ne rend jamais la main (Web Worker tué par le navigateur,
+    // WebAssembly bloqué, calcul arrêté par le système) laissait l'atelier affiché « en cours »
+    // indéfiniment, sans aucun moyen de savoir que plus rien ne viendrait. Au-delà du délai, le
+    // calcul est abandonné, l'état passe en erreur et le dernier résultat connu est conservé :
+    // aucune valeur n'est inventée.
+    const watchdog = window.setTimeout(() => {
+      if (ctrl.signal.aborted) return;
+      ctrl.abort();
+      setCalcState("error");
+      toast.push(
+        "Calcul abandonné : le moteur n'a pas répondu dans le délai imparti. L'atelier reste utilisable.",
+        "error",
+      );
+    }, CALC_WATCHDOG_MS);
+
     const timer = window.setTimeout(() => {
       if (ctrl.signal.aborted) return;
       setCalcState("running");
@@ -368,6 +390,7 @@ export default function MoleculeStudioPage() {
 
     return () => {
       window.clearTimeout(timer);
+      window.clearTimeout(watchdog);
       ctrl.abort();
     };
   }, [graph.atoms.length, molblockCurrent, overrideInput]);
@@ -587,10 +610,14 @@ export default function MoleculeStudioPage() {
         const caption = `${graph.title || analysis?.formula || "Molecule"} — NEXUS LAB · ${analysis ? `RDKit.js ${analysis.rdkitVersion}` : "2D"}`;
         ctx.fillText(caption, 18, 584);
         URL.revokeObjectURL(url);
+        // Le lien doit être attaché au document : un <a> détaché ne déclenche pas le
+        // téléchargement sur Safari/iOS (et n'est pas couvert par les feuilles de style).
         const a = document.createElement("a");
         a.href = c.toDataURL("image/png");
         a.download = `nexus-lab-${baseSlug}.png`;
+        document.body.appendChild(a);
         a.click();
+        a.remove();
         toast.push(`${d.actions.export} : PNG`, "ok");
       };
       img.onerror = () => {

@@ -9,8 +9,10 @@ import {
 } from "@nexus-lab/biolab-engine";
 import { Icon } from "@/components/Icon";
 import { Badge, Notice, Panel, downloadText } from "@/components/ui";
+import { usePreferences } from "@/app/PreferencesContext";
 import { Viewer2D } from "@/features/molecules/Viewer2D";
 import { Viewer3D } from "@/features/molecules/Viewer3D";
+import { PROFILE_EFFECTS } from "@/services/capabilities";
 import { useDict } from "@/i18n";
 import { BioDisclosureCard } from "./BioDisclosureCard";
 import { BioCellSelector } from "./BioCellSelector";
@@ -26,13 +28,18 @@ const SECTOR_LABELS: Record<string, string> = {
 export function BioAtlasTab() {
   const d = useDict();
   const b = d.biolab.atlas;
+  const { profile } = usePreferences();
 
   const [cellId, setCellId] = useState<CellModelId>("eukaryote-animal");
   const cell = useMemo(() => CELL_MODELS.find((c) => c.id === cellId) ?? CELL_MODELS[0]!, [cellId]);
   const [selectedOrgId, setSelectedOrgId] = useState<string>(
     cell.guidedTour?.[0] ?? cell.organelles[0]!.id,
   );
-  const [dnaMode, setDnaMode] = useState<"3d" | "2d">("3d");
+  // La 3D n'est pas ouverte d'office sur un appareil classé « essentiel » : chaque vue 3D crée un
+  // contexte WebGL (ressource limitée) et le logiciel de rendu peut figer le fil principal d'un PC
+  // modeste à chaque changement d'onglet. Le profil est lu au montage, sans jamais forcer la 2D
+  // si l'utilisateur a déjà choisi la 3D.
+  const [dnaMode, setDnaMode] = useState<"3d" | "2d">(() => (PROFILE_EFFECTS[profile].auto3d ? "3d" : "2d"));
   const [compareId, setCompareId] = useState<CellModelId | null>(null);
 
   const orderedOrganelles = useMemo(
@@ -307,10 +314,10 @@ export function BioAtlasTab() {
               initialTilt={{ x: 68, y: -20 }}
               originBadgeText="Modèle éducatif L0"
               originTitleText="Double hélice B-ADN idéalisée (3,4 Å / pb, rotation 36° / pb) — schéma pédagogique, non issu d'une cristallographie PDB expérimentale."
-              fallback={<Viewer2D sdf={bdnaSdf} />}
+              fallback={<Viewer2D sdf={bdnaSdf} controls />}
             />
           ) : (
-            <Viewer2D sdf={bdnaSdf} />
+            <Viewer2D sdf={bdnaSdf} controls />
           )}
         </Panel>
 

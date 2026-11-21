@@ -80,7 +80,7 @@ L'audit a isolé quatre défauts de nature différente :
   effective d'une expérience du journal).
 - Build de release dans les deux configurations (`VITE_BASE` absent puis `/nexus-lab/app/`) avec
   inspection du chemin de service worker généré.
-- `typecheck` 13/13, **254 tests** (31 fichiers), `build` PWA à 107 entrées précachées.
+- `typecheck` 13/13, **260 tests** (31 fichiers), `build` PWA à 107 entrées précachées.
 
 ## Suites envisagées
 

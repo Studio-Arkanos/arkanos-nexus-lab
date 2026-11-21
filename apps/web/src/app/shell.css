@@ -35,8 +35,7 @@
   align-items: center;
   gap: 8px 12px;
   padding: 10px 16px;
-  background: rgba(4, 6, 13, 0.85);
-  backdrop-filter: blur(8px);
+  background: rgba(4, 6, 13, 0.94);
   border-bottom: 1px solid var(--line2);
 }
 .topbar__back {
@@ -132,7 +131,6 @@
   grid-template-columns: repeat(5, 1fr);
   background: rgba(7, 11, 24, 0.96);
   border-top: 1px solid var(--line2);
-  backdrop-filter: blur(8px);
   z-index: 60;
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -282,4 +280,19 @@
   .content {
     padding-bottom: 16px;
   }
+}
+
+/* ---- Effets de flou : réservés aux appareils non classés « essentiel ----
+   Un `backdrop-filter` sur une barre collante (en-tête) et une barre fixe (navigation basse)
+   oblige le compositeur à re-flouter toute la zone à chaque défilement et à chaque répaint.
+   Sur un PC modeste, cela suffit à saturer le fil principal : l'interface paraît figée et les
+   boutons ne répondent plus. Le profil de performance (détecté ou choisi) coupe donc ces effets ;
+   le fond reste opaque, aucune information n'est perdue. */
+html:not([data-profile="essential"]) .topbar,
+html:not([data-profile="essential"]) .bottombar {
+  backdrop-filter: blur(8px);
+}
+html[data-profile="essential"] .topbar,
+html[data-profile="essential"] .bottombar {
+  backdrop-filter: none;
 }

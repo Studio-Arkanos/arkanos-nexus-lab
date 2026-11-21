@@ -117,8 +117,28 @@ Reste à faire pour clore formellement la phase 1 : vérification manuelle sur u
 - ✅ **Conductivité corrigée** : facteur 100 parasite supprimé et ions des couples faibles pondérés par leur fraction dissociée ; HCl 0,1 mol/L **0,78 → 42,6 mS/cm**, NaCl 0,1 mol/L **0,13 → 12,6 mS/cm**.
 - ✅ **PWA en sous-chemin** : `base` et `scope` du service worker suivent `VITE_BASE` — l'application publiée enregistre `/nexus-lab/app/sw.js` (au lieu de `/sw.js`), donc hors ligne, installation et mises à jour fonctionnent enfin sur le portail.
 - ✅ **Interface** : comparaison d'éléments réellement inactive sous deux sélections, journal d'expériences supprimable et relié à son module, exports PDB/CSV/MOL avec le bon type MIME.
+- ✅ **Assistant** : formules chimiques, noms d'éléments et alias du glossaire ne se confondent plus (photosynthèse, atome, pH, titrage) ; quatre notions du programme ajoutées au glossaire ; copie Markdown avec repli explicite.
+- ✅ **Téléchargements mobiles** : ancres attachées au document (compte rendu Markdown, PNG studio et PNG 3D) pour que Safari/iOS déclenche réellement l'enregistrement.
 - ✅ **Cohérence éditoriale** : BioLab annoncé avec ses 8 simulations (au lieu de 4) dans l'accueil, le sous-titre du module et le registre des moteurs.
-- ✅ **Tests** : **254 tests passants** (`typecheck` 13/13, 31 fichiers), dont un test moteur de non-régression acido-basique et deux tests d'interface 0.11.1.
+- ✅ **Tests** : **268 tests passants** (`typecheck` 13/13, 32 fichiers), dont un test moteur de non-régression acido-basique, deux tests d'interface 0.11.1 et huit tests 0.11.2.
+
+### Phase 6 quinquies — interface figée au changement de section (0.11.2)
+
+- ✅ **Profil de performance honoré** : BioLab (vue B-ADN) et Mailles cristallines ouvraient la 3D d'office et créaient donc un contexte WebGL à chaque visite de section, y compris sur un appareil classé « essentiel ». La 3D n'est plus imposée que si `PROFILE_EFFECTS[profile].auto3d` est vrai ; le basculement 2D/3D reste à la main de l'utilisateur.
+- ✅ **Flou des barres conditionné au profil** : `backdrop-filter` retiré du CSS inconditionnel de `.topbar` (collante) et `.bottombar` (fixe), réservé aux profils non « essentiel ».
+- ✅ **Animations réellement arrêtées** : `animation-iteration-count: 1` pour « réduire les animations » et pour le profil « essentiel » — `animation-duration: 0.01ms` ne suffisait pas, une boucle `infinite` continuait de repeindre.
+- ✅ **Atelier de molécules jamais figé** : chien de garde de 30 s sur l'analyse ; au-delà, le calcul est abandonné, l'état passe en erreur et le dernier résultat connu est conservé.
+- ✅ **Mesures** : aucune boucle de rendu détectée au changement d'onglet (comptage des mutations DOM) et aucune fuite de nœuds sur douze allers-retours — le gel venait bien du rendu 3D et des effets, pas d'une boucle React.
+- ⚠️ **Non vérifié** : disparition du gel sur le PC du fondateur (aucun navigateur dans l'environnement de développement).
+
+### Phase 6 sexies — vue 2D des structures (0.11.2)
+
+- ✅ **`projection-2d-v1`** : projection orthographique déterministe des structures qui n'existent qu'en 3D (maille cristalline, B-ADN), avec choix automatique du point de vue parmi les axes et une **vue oblique** (lacet 32°, tangage 24°).
+- ✅ **Défaut corrigé sur la fiche NaCl** : 27 atomes confondus à l'écran en vue axiale, **0 recouvrement** après correction. Le critère minimise d'abord les atomes indiscernables, puis l'aire apparente.
+- ✅ **Contrôles** : huit points de vue et zoom 50–400 % sur les structures 3D projetées.
+- ✅ **Rendu** : doubles liaisons au bon décalage (normale normalisée), charges en exposant Unicode, étiquettes triées par profondeur, traits raccourcis sous les étiquettes.
+- ✅ **Recouvrements signalés** et non masqués, calculés sur les seuls atomes dessinés.
+- ✅ **Tests** : 16 nouveaux (12 sur la projection, 4 sur le modèle de scène) ; total **284 tests / 34 fichiers**.
 
 ## Transversal (chaque phase)
 

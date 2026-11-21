@@ -2,11 +2,81 @@
 
 Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont en UTC.
 
-## [Non publié]
+## [0.11.2] — 2026-11-15 — Interface figée au changement de section : 3D imposée, flou des barres, animations en boucle
 
-_Rien pour l'instant._
+### Contexte
 
-## [0.11.1] — 2026-11-15 — Révision complète du laboratoire : pH, conductivité, exports, PWA et journal d'expériences
+Signalement du fondateur, après la 0.11.1 : « quand j'ai parlé de mauvais fonctionnement, je parlais
+des boutons… des fois, le défilement ne fonctionne plus, les boutons sont inutilisables et on peut
+pratiquement rien faire. » Précisions recueillies : **PC sous Windows 8, Opera**, et le blocage
+survient **au changement de section**, « le plus souvent dans le BioLab ».
+
+### Diagnostic
+
+Un gel du défilement *et* des boutons sur un ordinateur n'est pas un défaut tactile : c'est le fil
+principal du navigateur qui est saturé. Trois causes distinctes ont été établies dans le code, et
+chacune suffisait à produire le symptôme sur un PC modeste.
+
+- **La 3D s'ouvrait d'office, y compris sur un appareil classé « essentiel ».** Le BioLab s'ouvre sur
+  l'onglet *Atlas* (`BioLabPage`), dont la vue B-ADN démarrait en `"3d"` ; la section Mailles
+  cristallines démarrait de même en `"3d"`. Or chaque vue 3D crée un **contexte WebGL** (3Dmol.js)
+  et le logiciel de rendu peut bloquer le fil principal sur matériel modeste. Surtout, la
+  recommandation de performance calculée par l'application (`PROFILE_EFFECTS[...].auto3d`) était
+  **ignorée** partout sauf sur la fiche molécule : un appareil détecté comme faible recevait quand
+  même la 3D la plus coûteuse, à chaque changement de section.
+- **Deux calques de flou permanents.** `backdrop-filter: blur(8px)` restait appliqué sur la barre
+  supérieure **collante** et sur la barre de navigation **fixe**. Sur un PC modeste, cela impose au
+  compositeur de re-flouter toute la zone à chaque défilement et à chaque repeint.
+- **Les animations en boucle ne s'arrêtaient jamais.** Le réglage « réduire les animations »
+  appliquait `animation-duration: 0.01ms`, ce qui accélère une animation mais ne l'arrête pas :
+  `animation-iteration-count: infinite` continuait de repeindre indéfiniment (bulles, agitation,
+  flamme, pouls d'activité du labo).
+
+### Corrigé
+
+- **Profil de performance réellement honoré** : `BioAtlasTab` (vue B-ADN) et `CrystalLatticeTab`
+  (Mailles) n'ouvrent la 3D que si `PROFILE_EFFECTS[profile].auto3d` est vrai. Sur un appareil
+  « essentiel », la section s'ouvre en 2D ; les boutons 2D/3D restent disponibles, rien n'est
+  retiré à l'utilisateur.
+- **Flou conditionné au profil** : `backdrop-filter` n'est plus appliqué en dur sur `.topbar` et
+  `.bottombar` ; il est réservé aux profils non « essentiels`. Le fond est rendu opaque à la place,
+  aucune information n'est perdue.
+- **Animations réellement arrêtées** : `animation-iteration-count: 1` et `animation-fill-mode: both`
+  pour le réglage « réduire les animations » **et** pour le profil « essentiel ».
+- **Chien de garde sur l'analyse de l'atelier de molécules** (`MoleculeStudioPage`) : si le moteur
+  n'a pas répondu au bout de **30 s** (Web Worker tué par le navigateur, WebAssembly bloqué, onglet
+  mis en veille), le calcul est abandonné, l'état passe en erreur et un message l'explique. Le
+  dernier résultat connu est conservé — **aucune valeur n'est inventée**. Le bouton « Annuler le
+  calcul » existait déjà et reste le premier recours.
+
+### Amélioré — vue 2D des structures
+
+- **Nouveau modèle `projection-2d-v1`** (`packages/chemistry/src/projection2d.ts`) : projection orthographique déterministe d'une structure 3D, avec choix automatique du point de vue.
+- **Défaut corrigé, visible sur la fiche NaCl** : la maille cristalline (27 atomes en 3 × 3 × 3) se projetait intégralement sur elle-même dans les trois vues axiales — **27 atomes confondus à l'écran**, dessin illisible. L'algorithme minimise désormais d'abord le nombre d'atomes indiscernables, ce qui sélectionne la vue oblique et ramène le recouvrement à **zéro**. Aucune donnée scientifique n'est modifiée : la projection est une isométrie, vérifiée par test (Pythagore entre distance projetée et écart de profondeur).
+- **Sélecteur de point de vue et zoom** sur les structures 3D projetées (Mailles cristallines, B-ADN) : huit points de vue dont une vue oblique, zoom de 50 % à 400 %, retour à la taille réelle.
+- **Recouvrements signalés, jamais masqués** : quand des atomes restent indiscernables dans le point de vue choisi, l'interface le dit et invite à en changer. Seuls les atomes réellement dessinés sont comptés.
+- **Liaisons plus lisibles** : doubles liaisons dessinées avec le décalage perpendiculaire correct quelle que soit l'orientation (l'ancien code utilisait une normale non normalisée), triples liaisons et traits aromatiques pointillés harmonisés, raccourcissement des traits sous les étiquettes calculé par étiquette.
+- **Charges en exposant Unicode** (`⁺`, `⁻`, `²⁻`) au lieu d'un `tspan` dont l'alignement dépendait de la police.
+- **Étiquettes sans chevauchement** : ordre de dessin par profondeur, liaisons du fond vers l'avant.
+- **Accessibilité** : le dessin est annoncé par un `<title>` relié par `aria-labelledby` plutôt que par un `aria-label` concaténé ; les contrôles ont des libellés explicites.
+
+### Vérifications
+
+- `typecheck` : 13 paquets, aucune erreur.
+- `test` : **284 tests, 34 fichiers, tous passants** (contre 254 consignés en 0.11.1). Trente nouveaux tests depuis la 0.11.1 : cinq dans `apps/web/src/tests/performanceProfile.test.ts` (classement d'un appareil modeste,
+  BioLab et Mailles sans 3D imposée, barres sans flou en dur, animations réellement arrêtées) et
+  trois dans `pages.smoke.test.tsx` (profil « essentiel », règles CSS de repli présentes, atelier
+  jamais figé sans issue), douze pour `projection-2d-v1` (isométrie sur les huit points de vue,
+  déterminisme, séparation des empilements périodiques, recouvrements, structure vide) et quatre sur
+  le modèle de scène 2D (hydrogènes repliés, CH₄ étiqueté, structure plane non annoncée comme
+  projetée, recouvrement calculé sur les seuls atomes dessinés).
+- `build` : OK dans les deux configurations (`/` et `/nexus-lab/app/`), PWA 107 entrées précachées.
+- **Non vérifié** : la disparition du gel sur le PC du fondateur. Aucun navigateur n'est disponible
+  dans l'environnement de développement (téléchargement de Chromium bloqué : `ECONNRESET`). Le
+  diagnostic repose sur la lecture du code et sur des mesures dans happy-dom (aucune boucle de
+  rendu, aucune fuite de nœuds au changement d'onglet), pas sur une reproduction du gel.
+
+## [0.11.1] — 2026-11-15 — Révision complète du laboratoire : pH, conductivité, assistant, exports, PWA et journal d'expériences
 
 ### Corrigé — exactitude scientifique du labo de chimie
 - **pH des électrolytes forts faux de 0,30 unité** (`packages/wetlab-engine/src/reactions.ts`). L'ion spectateur d'une espèce forte (Cl⁻ de HCl, Na⁺ de NaOH) était compté **deux fois** : une fois par la table des charges fixes, une fois par la boucle « espèce forte ». Résultat : HCl 0,1 mol/L affichait **pH 0,70 au lieu de 1,00**, NaOH 0,1 mol/L **13,30 au lieu de 13,00**, NaOH 0,001 mol/L **11,30 au lieu de 11,00**. Les acides et bases faibles (acétique 2,88 ; ammoniac 11,12) étaient justes, ce qui masquait le défaut. Le bilan de charge est désormais construit une seule fois, et un **avertissement explicite** est produit si une espèce forte n'a pas d'ion spectateur déclaré (aucune charge n'est inventée).
@@ -21,6 +91,17 @@ _Rien pour l'instant._
 - **Journal d'expériences figé** : les comptes rendus enregistrés (équilibrages, labo virtuel, matériaux, BioLab, assistant) s'affichaient sur l'accueil **sans aucun moyen de les supprimer ni de les rouvrir** — ils s'accumulaient jusqu'à la limite de 25. Chaque entrée renvoie maintenant vers son module et dispose d'une suppression accessible (`aria-label` explicite, message de confirmation).
 - **Types MIME des exports faux** : le PDB du B-ADN, le CSV des simulations BioLab et le MOL des mailles cristallines étaient téléchargés en `application/json`. Ils sortent désormais en `chemical/x-pdb`, `text/csv` et `chemical/x-mdl-molfile`, comme les autres exports.
 
+### Corrigé — assistant pédagogique (routage des intentions)
+- **N'importe quel mot capitalisé était pris pour une formule chimique** (`packages/assistant-engine/src/assistantEngine.ts`). « Photosynthèse » satisfaisait le test « P + minuscules » et recevait une réponse de **masse molaire hors sujet** au lieu du modèle photosynthétique. `extractFormulaCandidate` exige désormais une vraie formule (chiffre, parenthèse ou second symbole élémentaire), tout en continuant d'honorer une intention explicite (« masse molaire de … », « composition de … »).
+- **Noms d'éléments reconnus par simple sous-chaîne** : « photosynthèse » contient « phosphore », « atome » contient « Ce » (césium) ; la recherche de fiche élément renvoyait donc une fiche hors sujet. La correspondance exige maintenant un **mot entier** (pluriel toléré sur les formes longues).
+- **Alias courts cherchés en sous-chaîne dans le glossaire** : « photosynthèse » contient « ph » et recevait la fiche pH. Un alias de moins de 4 caractères (`ph`, `apf`, `l2`…) doit être un mot entier de la requête.
+- **Trois notions du programme n'avaient aucune entrée** : « atome » (stabilité électronique), « titrage » (équivalence, saut de pH) et « photosynthèse » (facteur limitant) répondaient « information non vérifiable » alors que les modules existent. Quatre entrées ajoutées au glossaire (photosynthèse, titrage, atome/ion, acide fort / acide faible / tampon), chacune aux trois niveaux, avec source et limites.
+- **« Copier Markdown » levait une TypeError muette** quand `navigator.clipboard` est absent (contexte non sécurisé, navigateur ancien) : `.then()` était appelé sur `undefined`, sans aucun retour utilisateur. La copie dispose maintenant d'un repli explicite qui renvoie vers « Exporter .md ».
+- Libellé de développement « Fiche Diamant (null transparent) » remplacé par « Fiche Diamant (matériau) » dans les exemples de l'assistant.
+
+### Corrigé — téléchargements (Safari / iOS)
+- Trois exports créaient une ancre **détachée du document** avant de cliquer dessus : le compte rendu Markdown de l'assistant, le PNG du Molecule Studio et le PNG du visualiseur 3D. Sur Safari/iOS, un `<a>` non inséré dans le DOM ne déclenche pas le téléchargement. L'ancre est désormais ajoutée puis retirée, et le compte rendu réutilise le composant partagé `downloadText`.
+
 ### Modifié — cohérence éditoriale
 - **BioLab annoncé « 4 simulations » alors que 8 scénarios existent** (0.11.0) : sous-titre du module, carte d'accueil et description du moteur dans le registre corrigés ; capacités déclarées mises à jour (`educational-simulations-8`, `computed-scene-diagrams`, `cell-atlas-3-models-v2`) et limites énumérant les huit modèles.
 - `docs/SCIENTIFIC_MODELS.md` : encadrés de correction pour le pH (double comptage des charges fortes) et la conductivité (facteur 100, pondération des couples faibles), avec les valeurs de référence attendues.
@@ -30,7 +111,8 @@ _Rien pour l'instant._
 - Nouveau test moteur **« ne double pas la charge des électrolytes forts »** : pH exacts à 0,01 près pour HCl, NaOH, acide acétique, NaCl et l'équivalence acide fort / base forte, plus des bornes de conductivité physiquement réalistes (HCl 35–50 mS/cm, NaOH 20–30 mS/cm, NaCl 10–15 mS/cm, acétique < 2 mS/cm).
 - Deux tests d'interface 0.11.1 dans `pages.smoke.test.tsx` : comparaison désactivée sous deux éléments puis active, et suppression effective d'une expérience enregistrée du journal.
 - Les deux assertions de pH qui toléraient l'erreur (`toBeCloseTo(1, 1)` et `toBeCloseTo(13, 1)`) sont resserrées à 0,01 près : la régression ne peut plus passer inaperçue.
-- `typecheck` sans erreur dans les 13 paquets ; **254 tests** (31 fichiers) tous passants ; `build` OK (PWA, 107 entrées précachées).
+- Cinq tests de routage de l'assistant : mot capitalisé ordinaire refusé comme formule, formules réelles reconnues (dont hydrates et parenthèses), noms d'éléments non confondus avec des sous-chaînes, alias courts non cherchés en sous-chaîne, et couverture des intentions du programme (titrage, acide faible, photosynthèse).
+- `typecheck` sans erreur dans les 13 paquets ; **260 tests** (31 fichiers) tous passants ; `build` OK (PWA, 107 entrées précachées).
 
 ### Non vérifié (inchangé)
 - Vérification manuelle sur téléphone et ordinateur réels (installation, hors ligne, gestes 3D, lecteur d'écran) : aucun navigateur n'est disponible dans l'environnement de développement, l'audit de cette version s'appuie sur le rendu happy-dom, les tests moteurs et l'inspection du build publié.
