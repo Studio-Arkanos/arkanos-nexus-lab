@@ -256,7 +256,9 @@ export const MODULES: readonly ModuleManifest[] = [
     id: "study",
     labelKey: "study",
     version: "1.0.0",
-    status: "available",
+    // Mis en pause le 2026-11-15 sur décision produit. Le code est complet et fonctionnel : ce
+    // statut retire l'accès sans rien supprimer. Repasser en "available" suffit à réactiver.
+    status: "paused",
     capabilities: [
       "guided-paths-3",
       "three-reading-levels",
@@ -268,6 +270,7 @@ export const MODULES: readonly ModuleManifest[] = [
     requiresPlatform: [],
     dependsOn: ["periodic-table", "molecules", "simulations", "physics"],
     limits: [
+      "Module en pause : les parcours restent consultables mais l'accès est retiré du menu tant que la décision produit n'est pas revue.",
       "Trois parcours seulement dans cette version : atomes et molécules, équilibrage de réactions, chute libre. Les autres modules n'ont pas encore de parcours guidé.",
       "Les défis sont vérifiés par calcul déterministe local ; aucun score, aucune progression et aucune réponse ne sont enregistrés ni transmis.",
       "Le mode Étude simplifie les blocs techniques mais n'adapte pas encore tous les textes de l'application : certaines pages restent écrites pour un public initié.",
@@ -306,7 +309,7 @@ function hasCapability(c: Capabilities, req: PlatformRequirement): boolean {
 
 /**
  * Dégrade le statut déclaré en fonction de l'état réel :
- * - `planned` / `disabled` : inchangé ;
+ * - `planned` / `disabled` / `paused` : inchangé (ce sont des états voulus, pas des constats) ;
  * - moteur requis indisponible → `disabled` (jamais « disponible ») ;
  * - capacité de plateforme manquante → `disabled`.
  */

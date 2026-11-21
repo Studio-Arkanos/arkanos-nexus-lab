@@ -181,7 +181,16 @@ export const fail = <E>(error: E, unsupported = false): Result<never, E> => ({
 
 /* ---------------- Manifestes de modules (cahier des charges §3.3) ---------------- */
 
-export type ModuleStatus = "available" | "experimental" | "planned" | "disabled";
+/**
+ * - `available` : opérationnel et vérifié à l'exécution ;
+ * - `experimental` : opérationnel mais présenté comme tel ;
+ * - `planned` : pas encore construit ;
+ * - `disabled` : présent mais indisponible sur cet appareil (moteur ou capacité manquante) ;
+ * - `paused` : **volontairement mis en pause par décision produit**. Le code existe et fonctionne,
+ *   mais l'accès est retiré et la route affiche une explication. Distinct de `disabled`, qui est un
+ *   constat technique : ici, rien ne manque, c'est un choix. Réactiver = repasser en `available`.
+ */
+export type ModuleStatus = "available" | "experimental" | "planned" | "disabled" | "paused";
 
 export type PlatformRequirement = "webgl" | "wasm" | "indexedDb" | "serviceWorker" | "online";
 

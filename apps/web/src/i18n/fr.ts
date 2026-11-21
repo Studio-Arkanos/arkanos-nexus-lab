@@ -124,7 +124,7 @@ export const fr = {
     quickMoleculeHint: "Construire, importer (SMILES/MOL/SDF), valider et exporter des molécules.",
     quickSimulations: "Réactions & Labo virtuel",
     modules: "Modules",
-    moduleStatusShort: { available: "Disponible", experimental: "Expérimental", planned: "À venir", disabled: "Indisponible ici" } as Record<"available" | "experimental" | "planned" | "disabled", string>,
+    moduleStatusShort: { available: "Disponible", experimental: "Expérimental", planned: "À venir", disabled: "Indisponible ici", paused: "En pause" } as Record<"available" | "experimental" | "planned" | "disabled" | "paused", string>,
     recentProjects: "Projets récents",
     recentMolecules: "Dernières molécules consultées",
     recentElements: "Derniers éléments consultés",
@@ -582,7 +582,7 @@ export const fr = {
       "Statut vérifié à l'exécution : un module n'est affiché « disponible » que si ses moteurs répondent et que les capacités requises sont présentes.",
     modulesList: "Modules",
     enginesList: "Moteurs de calcul",
-    moduleStatus: { available: "Disponible", experimental: "Expérimental", planned: "À venir", disabled: "Indisponible sur cet appareil" } as Record<"available" | "experimental" | "planned" | "disabled", string>,
+    moduleStatus: { available: "Disponible", experimental: "Expérimental", planned: "À venir", disabled: "Indisponible sur cet appareil", paused: "En pause — accès retiré" } as Record<"available" | "experimental" | "planned" | "disabled" | "paused", string>,
     missingEngines: "moteurs manquants",
     missingPlatform: "capacités manquantes",
     engineLevel: "niveau",
@@ -761,6 +761,22 @@ export const fr = {
     },
   },
   study: {
+    paused: {
+      title: "Le mode Étude est en pause",
+      intro:
+        "Cette fonction a été volontairement mise en pause. Les parcours guidés, les trois niveaux de lecture et les défis vérifiés par calcul sont terminés et fonctionnent — rien n'a été supprimé.",
+      whyTitle: "Pourquoi cette pause",
+      why:
+        "La décision est éditoriale, pas technique. Plutôt que d'ouvrir trois parcours seulement et de laisser croire que tout le programme est couvert, nous préférons suspendre l'accès le temps de décider du périmètre définitif.",
+      keepTitle: "Ce qui reste disponible",
+      keep1: "Les parcours existants restent dans l'application, intacts et testés.",
+      keep2: "Les modules scientifiques (atomes, molécules, simulations, physique) ne sont pas concernés.",
+      keep3: "Le mode Étude peut être réactivé par un simple changement de statut, sans réécriture.",
+      whatTitle: "Ce qui n'est pas accessible",
+      what:
+        "Le lien vers Étude a été retiré du menu et de l'accueil. Les adresses directes affichent cet écran au lieu des parcours.",
+      backHome: "Retour à l'accueil",
+    },
     kicker: "Mode Étude — 0.13",
     title: "Étude — parcours guidés",
     subtitle:

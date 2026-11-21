@@ -19,7 +19,9 @@ const LabPage = lazy(() => import("@/features/lab/LabPage"));
 const BioLabPage = lazy(() => import("@/features/biolab/BioLabPage"));
 const AssistantPage = lazy(() => import("@/features/assistant/AssistantPage"));
 const PhysicsPage = lazy(() => import("@/features/physics/PhysicsPage"));
-const StudyPage = lazy(() => import("@/features/study/StudyPage"));
+// Le module Étude est en pause : les parcours (`StudyPage`) ne sont plus montés par les routes.
+// Le fichier reste en place, intact, pour une réactivation par simple changement de statut.
+const StudyPausedNotice = lazy(() => import("@/features/study/StudyPausedNotice"));
 const ComingSoonPage = lazy(() => import("@/features/placeholders/ComingSoonPage"));
 const NotFoundPage = lazy(() => import("@/features/placeholders/NotFoundPage"));
 
@@ -43,9 +45,12 @@ export function AppRoutes() {
         <Route path="/labo" element={<LabPage />} />
         <Route path="/biolab" element={<BioLabPage />} />
         <Route path="/physique" element={<PhysicsPage />} />
-        <Route path="/etude" element={<StudyPage />} />
-        <Route path="/etude/:pathId" element={<StudyPage />} />
-        <Route path="/etude/:pathId/:stepIndex" element={<StudyPage />} />
+        {/* Mode Étude en pause (MODULES.status === "paused") : les trois anciennes routes affichent
+            une explication au lieu des parcours. Aucun lien du menu ne pointe plus ici ; on garde les
+            routes pour que les adresses directes ne finissent pas en 404 silencieuse. */}
+        <Route path="/etude" element={<StudyPausedNotice />} />
+        <Route path="/etude/:pathId" element={<StudyPausedNotice />} />
+        <Route path="/etude/:pathId/:stepIndex" element={<StudyPausedNotice />} />
         <Route path="/assistant" element={<AssistantPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
