@@ -1,7 +1,7 @@
 {
   "name": "@nexus-lab/web",
   "private": true,
-  "version": "0.11.2",
+  "version": "0.12.0",
   "description": "NEXUS LAB — application Web / PWA (écosystème Arkanos).",
   "license": "MIT",
   "type": "module",
@@ -26,6 +26,7 @@
     "@nexus-lab/materials-engine": "workspace:*",
     "@nexus-lab/molecular-engine": "workspace:*",
     "@nexus-lab/one-id-client": "workspace:*",
+    "@nexus-lab/physics-engine": "workspace:*",
     "@nexus-lab/reaction-engine": "workspace:*",
     "@nexus-lab/simulation-contracts": "workspace:*",
     "@nexus-lab/wetlab-engine": "workspace:*",

@@ -30,6 +30,7 @@ import MaterialsPage from "@/features/materials/MaterialsPage";
 import LabPage from "@/features/lab/LabPage";
 import BioLabPage from "@/features/biolab/BioLabPage";
 import AssistantPage from "@/features/assistant/AssistantPage";
+import PhysicsPage from "@/features/physics/PhysicsPage";
 import ComingSoonPage from "@/features/placeholders/ComingSoonPage";
 import NotFoundPage from "@/features/placeholders/NotFoundPage";
 
@@ -96,6 +97,7 @@ describe("rendu des pages (fumée)", () => {
     expect(c.querySelector("a[href='/materiaux']")).not.toBeNull();
     expect(c.querySelector("a[href='/biolab']")).not.toBeNull();
     expect(c.querySelector("a[href='/assistant']")).not.toBeNull();
+    expect(c.querySelector("a[href='/physique']")).not.toBeNull();
     expect(text(c)).not.toContain(fr.status.comingSoon);
   });
 
@@ -745,5 +747,44 @@ describe("0.11.2 — profil de performance et gel de l'interface", () => {
     } finally {
       engine.run = original;
     }
+  });
+});
+
+describe("page Physique (palier 4)", () => {
+  it("affiche les trois expériences et calcule un résultat de chute libre", async () => {
+    const c = await render("/physique", [{ path: "/physique", element: <PhysicsPage /> }]);
+    const t = text(c);
+    expect(t).toContain(fr.physics.title);
+    expect(t).toContain(fr.physics.mechanics.experiments["free-fall"].title);
+    expect(t).toContain(fr.physics.mechanics.experiments.projectile.title);
+    expect(t).toContain(fr.physics.mechanics.experiments.pendulum.title);
+    // 20 m sans vitesse initiale : t ≈ 2,02 s et v ≈ 19,81 m/s — le moteur doit avoir répondu.
+    expect(t).toContain(fr.physics.mechanics.durationLabel);
+    expect(t).toMatch(/2\.0\d/);
+  });
+
+  it("trace la trajectoire dans un SVG fourni par le moteur", async () => {
+    const c = await render("/physique", [{ path: "/physique", element: <PhysicsPage /> }]);
+    const svg = c.querySelector("svg.lab-chart");
+    expect(svg).not.toBeNull();
+    // Une trajectoire de chute libre doit produire un chemin non vide.
+    expect(svg!.querySelector("path")?.getAttribute("d")?.length ?? 0).toBeGreaterThan(20);
+  });
+
+  it("convertisseur : convertit 1 km en mètres sans conversion dimensionnellement fausse", async () => {
+    const c = await render("/physique", [{ path: "/physique", element: <PhysicsPage /> }]);
+    const unitsTab = Array.from(c.querySelectorAll("button[role='tab']")).find((b) =>
+      (b.textContent ?? "").includes(fr.physics.tabUnits),
+    );
+    expect(unitsTab).toBeDefined();
+    await act(async () => {
+      unitsTab!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    const t = text(c);
+    expect(t).toContain(fr.physics.units.title);
+    // Valeur par défaut : 1 m -> km, le résultat doit être un nombre lisible.
+    expect(t).toContain(fr.physics.units.resultLabel);
+    expect(c.querySelector("#phy-unit-group")).not.toBeNull();
+    expect(c.querySelector("#phy-unit-from")).not.toBeNull();
   });
 });

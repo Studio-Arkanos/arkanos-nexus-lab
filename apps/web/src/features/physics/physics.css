@@ -1,0 +1,119 @@
+/* Section Physique (palier 4, version 0.12). */
+.phy-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.phy-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  background: var(--bg1);
+  color: var(--mut);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.phy-tab[aria-selected="true"] {
+  border-color: var(--cy);
+  color: var(--tx);
+  background: rgba(53, 224, 255, 0.08);
+}
+
+.phy-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .phy-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.phy-exp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.phy-exp-btn {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: var(--r);
+  border: 1px solid var(--line2);
+  background: var(--bg1);
+  color: var(--tx);
+  cursor: pointer;
+}
+
+.phy-exp-btn--active {
+  border-color: var(--cy);
+  background: rgba(53, 224, 255, 0.08);
+}
+
+.phy-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.phy-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.phy-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+}
+
+.phy-metric {
+  border: 1px solid var(--line2);
+  border-radius: var(--r);
+  padding: 10px 12px;
+  background: var(--bg1);
+}
+
+.phy-chart-box {
+  background: var(--bg0);
+  border: 1px solid var(--line2);
+  border-radius: var(--r);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.phy-units-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.phy-units-result {
+  margin-top: 14px;
+  border: 1px solid var(--line2);
+  border-radius: var(--r);
+  padding: 12px;
+  background: var(--bg1);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.phy-units-notes {
+  margin-top: 14px;
+}

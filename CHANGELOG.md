@@ -2,6 +2,94 @@
 
 Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont en UTC.
 
+## [0.12] — 2026-11-15 — Palier 4 : moteur de simulation physique (mécanique, unités, incertitudes)
+
+### Contexte
+
+Quatrième palier de la mise à jour majeure. Le brief demandait un **moteur de simulation physique**
+parmi les huit capacités encore absentes ; le palier 4 est celui qui le livre. Le sous-domaine a été
+laissé ouvert : plutôt que d'ouvrir quatre domaines à moitié (mécanique, électricité,
+thermodynamique, optique), le palier livre d'abord les **briques transversales** dont tout domaine
+aura besoin — dimensions, incertitudes — puis un premier domaine complet, la **mécanique**.
+
+### Nouveau paquet — `@nexus-lab/physics-engine`
+
+Paquet de calcul pur, sans dépendance d'exécution hors workspace, sans aléatoire, sans horloge.
+Trois modules :
+
+| Module | Identifiant | Contenu |
+| --- | --- | --- |
+| `units/dimensions.ts` | `dimension-v1` | 7 dimensions SI de base, table exhaustive de 36 unités nommées, conversions vérifiées dimensionnellement |
+| `units/uncertainty.ts` | `uncertainty-v1` | propagation GUM au premier ordre, incertitude élargie, écriture normalisée des mesures |
+| `mechanics/mechanicsEngine.ts` | `physics-mechanics 1.0.0` | 3 expériences : chute libre, tir balistique, pendule simple |
+
+### Ajouté
+
+- **`dimension-v1` — cohérence dimensionnelle vérifiée.** Une grandeur porte un nombre, une unité et
+  ses dimensions. `add`/`subtract` **refusent** d'additionner des mètres et des secondes, avec un
+  message explicite. Les conversions passent par l'unité SI de base, ce qui rend les facteurs exacts
+  (1 in = 0,0254 m ; 1 atm = 101 325 Pa ; 1 kWh = 3,6 × 10⁶ J) et gère les deux seules unités à
+  décalage additif (K / °C).
+- **`uncertainty-v1` — propagation des incertitudes (GUM).** Somme en quadrature, produit en
+  incertitude relative, propagation par dérivée, facteur d'élargissement *k* = 2 (≈ 95 %). L'écriture
+  des mesures suit la convention GUM §7.2.6 (deux chiffres significatifs sur *u* quand son premier
+  chiffre est 1 ou 2, un seul sinon).
+- **`physics-mechanics` — trois expériences résolues analytiquement.** Aucune intégration à pas de
+  temps : les solutions sont **exactes dans le modèle choisi**, donc reproductibles au bit près et
+  vérifiables à la main par un élève.
+  - Chute libre : `t = (√(v₀² + 2gh) − v₀)/g`, `v = √(v₀² + 2gh)`, vitesse initiale signée.
+  - Tir balistique : `R = v²sin(2θ)/g`, `H = v²sin²θ/(2g)`, `T = 2v sinθ/g`.
+  - Pendule simple : `T = 2π√(L/g)`, avec l'écart du modèle linéarisé **θ₀²/16** affiché et un
+    avertissement au-delà de 15° d'amplitude.
+- **Gravité en paramètre d'entrée, jamais en constante cachée** : `g` est saisissable (1,62 m/s²
+  Lune … 24,79 m/s² Jupiter) et son incertitude est propagée jusqu'au résultat au même titre que
+  celle de la hauteur ou de la longueur.
+- **Trajectoires échantillonnées** (40 pas fixes) renvoyées par le moteur et tracées en SVG pur,
+  sans bibliothèque graphique.
+- **Page Physique** (`/physique`) : deux onglets — *Mécanique (L1)* et *Convertisseur d'unités* —,
+  export CSV/JSON des trajectoires, compte rendu enregistrable dans le journal local (nouveau type
+  `physics`).
+- **Convertisseur d'unités** (`dimension-v1` exposé) : 14 grandeurs, les unités cibles étant
+  restreintes à la grandeur sélectionnée. Une conversion incohérente affiche le refus du moteur, pas
+  un tiret muet.
+- **Module et moteur déclarés** dans le registre (`MODULES`, `engineRegistry`, `OPERATIONAL_ENGINE_IDS`)
+  et **carte d'accueil** mise à jour : le module apparaît « disponible » parce que son moteur est
+  réellement instancié, pas parce qu'il est déclaré.
+
+### Corrigé
+
+- **`formatNumber` produisait des sorties illisibles** (décimales de la représentation binaire) et
+  n'était pas exporté. Il est désormais exporté, borné à 6 chiffres significatifs, avec bascule en
+  notation scientifique hors plage lisible et `—` pour les valeurs non finies.
+- **`formatMeasurement` arrondissait à la baisse** : `(0.35).toFixed(1)` renvoie `"0.3"` (0,35 n'est
+  pas représentable en binaire). Une incertitude sous-annoncée est une faute scientifique ; l'arrondi
+  passe par `Math.round(scaled ± 1e-9·scale)/factor`.
+- **Bug de période du pendule trouvé par les tests** : la propagation utilisait `propagateUnary` avec
+  une fonction de transformation au lieu d'une dérivée, et divisait la période par π. Corrigé et
+  couvert par un test analytique (`T = 2,0061 s` pour `L = 1 m`).
+
+### Tests
+
+- **50 tests** dans `physics-engine` (26 sur les unités et incertitudes, 24 sur la mécanique), dont
+  des références analytiques indépendantes du code : `T = 2π√(1/9,81) = 2,0061 s`,
+  `R = v²/g = 40,774 m` à 45°, `t = √(2h/g) = 2,0188 s` pour 20 m, et la propriété d'angle
+  complémentaire (30° et 60° donnent la même portée).
+- **Total : 373 tests / 36 fichiers** (contre 284 / 34 en 0.11.2). `typecheck` 14/14 sans erreur.
+- **Nouveaux tests d'interface** : rendu de la page, présence du tracé SVG calculé, bascule vers le
+  convertisseur, et non-régression de la carte d'accueil.
+
+### Mesures
+
+- Bundle de production : **11 Mo**, **109 entrées de précache** (contre 107), soit **+39 Kio** de
+  JavaScript pour la section entière — le moteur de mécanique n'ajoute aucune dépendance.
+- Aucune nouvelle dépendance d'exécution dans tout le dépôt.
+
+### Non vérifié
+
+- Le rendu réel sur le PC du fondateur (Windows 8 + Opera) : aucun navigateur n'est disponible dans
+  l'environnement de développement. Les tracés sont du SVG statique, sans animation ni WebGL, ce qui
+  est le cas le moins coûteux pour ce matériel — mais cela reste une analyse, pas une mesure.
+
 ## [0.11.2] — 2026-11-15 — Interface figée au changement de section : 3D imposée, flou des barres, animations en boucle
 
 ### Contexte

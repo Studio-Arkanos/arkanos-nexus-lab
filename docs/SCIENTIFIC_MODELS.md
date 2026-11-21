@@ -280,6 +280,80 @@ Les trois modèles cellulaires décrivent maintenant, pour chaque compartiment :
 
 Cellule animale : membrane, noyau/nucléole, réticulum, Golgi, mitochondrie, ribosomes, lysosome, cytosquelette. Cellule végétale : paroi pectocellulosique, membrane, vacuole centrale, noyau, chloroplaste, mitochondrie, réticulum, dictyosomes, ribosomes. Procaryote : enveloppe et paroi, nucléoïde, ribosomes 70S, mention schématique des plasmides (sans gène ni séquence), flagelle, pili — **aucun protocole de culture ni de manipulation génétique**.
 
+## 11 quinquies. Physique — dimensions, incertitudes et mécanique (0.12)
+
+Le palier 4 introduit le premier domaine physique de NEXUS LAB. Deux briques transversales sont
+posées une fois pour toutes, puis un domaine complet est bâti dessus.
+
+### 11 quinquies.1 `dimension-v1` — cohérence dimensionnelle (L1)
+
+Une grandeur n'est pas un nombre : c'est un nombre, une unité et des **dimensions**, exprimées en
+puissances entières des sept grandeurs de base du SI (L, M, T, I, Θ, N, J).
+
+- **Additions et soustractions refusées entre dimensions différentes** — c'est le service principal :
+  une erreur d'unité est détectée au calcul, pas affichée silencieusement.
+- **Conversion par substitution d'unités** : on ramène à l'unité SI de base, puis on redescend dans
+  l'unité cible. Les facteurs sont les définitions exactes du SI : 1 in = 0,0254 m, 1 ft = 0,3048 m,
+  1 bar = 10⁵ Pa, 1 atm = 101 325 Pa, 1 kWh = 3,6 × 10⁶ J, 36 km/h = 10 m/s.
+- **Températures** : seules unités à **décalage additif** (K ↔ °C, 273,15). Un *écart* de température
+  se convertit sans décalage — la nuance n'est pas masquée à l'utilisateur.
+- **Portée volontairement bornée** : 36 unités nommées, pas une de plus. Aucune unité « métier »
+  inventée. Une conversion impossible lève une erreur explicite, elle ne renvoie pas `NaN`.
+
+### 11 quinquies.2 `uncertainty-v1` — propagation GUM (L1)
+
+Propagation au **premier ordre** (Guide to the Expression of Uncertainty in Measurement), variables
+supposées **indépendantes** — hypothèse affichée dans l'interface, pas seulement dans le code.
+
+- Somme : `u² = Σ uᵢ²` (quadrature). Produit : `(u/P)² = Σ (nᵢ·u(xᵢ)/xᵢ)²`.
+- Fonction quelconque : `u(y) = |dy/dx|·u(x)`, par dérivée analytique fournie par l'appelant.
+- Incertitude élargie : *k* = 2, soit ≈ 95 % pour une distribution normale.
+- **Écriture** : convention GUM §7.2.6 — deux chiffres significatifs sur *u* quand son premier chiffre
+  est 1 ou 2, un seul sinon. L'arrondi est **exempt du biais binaire** : `toFixed` sous-annonce
+  certaines incertitudes (`(0.35).toFixed(1) === "0.3"`), ce qui serait une faute scientifique.
+
+### 11 quinquies.3 `physics-mechanics 1.0.0` (L1)
+
+Trois expériences fermées, **toutes résolues analytiquement**. Aucune n'intègre d'équation
+différentielle : un résultat dépendant du pas de temps serait invérifiable par un élève, et non
+reproductible d'une machine à l'autre.
+
+| Expérience | Grandeurs calculées | Formules |
+| --- | --- | --- |
+| Chute libre | durée `t`, vitesse d'impact `v` | `t = (√(v₀² + 2gh) − v₀)/g` ; `v = √(v₀² + 2gh)` |
+| Tir balistique | portée `R`, hauteur max `H`, durée de vol `T` | `R = v²sin(2θ)/g` ; `H = v²sin²θ/(2g)` ; `T = 2v sinθ/g` |
+| Pendule simple | période `T`, fréquence `f` | `T = 2π√(L/g)` ; `f = 1/T` |
+
+**Gravité** : `g = 9,81 ± 0,01 m/s²` par défaut, mais c'est un **paramètre d'entrée modifiable et
+propagé**, jamais une constante cachée. L'utilisateur peut simuler un autre astre (Lune 1,62 ;
+Mars 3,71 ; Jupiter 24,79 m/s²) et l'incertitude suit.
+
+**Propagation effective** :
+- chute libre : `∂t/∂h = 1/√(2gh)` ; à 20 m, `u(h) = 0,1 m` → `u(t) = 0,0050 s` ;
+- pendule : `u(T)/T = ½·√((uL/L)² + (ug/g)²)` — l'exposant ½ porte sur le produit `L/g` entier ;
+- balistique : propagation relative sur `v`, `θ` et `g`.
+
+**Limites assumées, affichées dans l'interface** :
+- ni frottement de l'air, ni poussée d'Archimède, ni rotation du corps, ni correction relativiste ;
+- le pendule est **linéarisé** (`sin θ ≈ θ`) : la période affichée sous-estime la période réelle
+  d'environ `θ₀²/16` en valeur relative, soit ≈ 0,16 % à 10° et 1,7 % à 30° ; au-delà de 15°, un
+  avertissement explicite est émis et la valeur est présentée comme une borne inférieure ;
+- la balistique suppose une portée au **même niveau** que le lancement ;
+- l'amplitude du pendule n'est **pas** propagée dans l'incertitude (seules L et g le sont) — c'est une
+  limitation déclarée, pas un oubli.
+
+**Trajectoires** : 40 pas fixes, échantillonnage déterministe. Pour le pendule, la trajectoire est une
+**représentation du mouvement angulaire** sur une période, pas une intégration numérique.
+
+### 11 quinquies.4 Ce que la physique ne fait pas (0.12)
+
+- Pas d'électricité, de thermodynamique, d'optique ni de mécanique des fluides dans cette version :
+  ces domaines réutiliseront `dimension-v1` et `uncertainty-v1`, mais ne sont pas livrés.
+- Pas de choc, de ressort, de frottement solide, de moment d'inertie, de pendule physique.
+- Pas de simulation à pas de temps (pas de N-corps, pas de chaos), pas de relativité ni de quantique.
+- Aucune valeur « expérimentale » n'est générée : tout résultat est calculable à la main à partir des
+  formules affichées, et un élève peut le vérifier.
+
 ## 12. Ce que NEXUS LAB 0.11.0 ne fait pas
 
 - Pas de génération de conformères 3D locale (ETKDG/MMFF absents de RDKit MinimalLib), pas d'import `InChI=...` en entrée, pas de surfaces moléculaires, d'orbitales ni de trajectoires ; les mesures 3D ne sont pas des mesures expérimentales (voir §6.3).
@@ -318,5 +392,8 @@ Cellule animale : membrane, noyau/nucléole, réticulum, Golgi, mitochondrie, ri
 | Réponse des organismes modèles | organism-response-v1 | `packages/wetlab-engine/src/organism.ts` |
 | Animations déterministes | wetlab-animation-v1 | `packages/wetlab-engine/src/animation.ts` |
 | Moteur du labo de chimie | wetlab-simulator 1.1.0 | `packages/wetlab-engine/src/wetlabEngine.ts` |
+| Dimensions & unités SI | dimension-v1 | `packages/physics-engine/src/units/dimensions.ts` |
+| Propagation des incertitudes (GUM) | uncertainty-v1 | `packages/physics-engine/src/units/uncertainty.ts` |
+| Mécanique classique | physics-mechanics 1.0.0 | `packages/physics-engine/src/mechanics/mechanicsEngine.ts` |
 
 Versions indépendantes de celle de l'application (SemVer, cahier des charges §14) : un changement de résultat pour une même entrée exige une version majeure du moteur, une entrée dans `CHANGELOG.md` et la mise à jour de ce document. Les jeux de données ont leur propre version (date de récupération, voir `DATA_SOURCES.md`).
