@@ -11,7 +11,7 @@ import {
 import type { CalculationMetadata } from "@nexus-lab/simulation-contracts";
 import { CalculationMeta } from "@/components/CalculationMeta";
 import { Icon } from "@/components/Icon";
-import { Badge, Notice, Panel, useToast } from "@/components/ui";
+import { Badge, Notice, Panel, downloadText, useToast } from "@/components/ui";
 import { useDict } from "@/i18n";
 import { assistantEngine, optionalRemoteReformulate } from "@/scientific/assistantClient";
 import { useOnline } from "@/services/network";
@@ -37,7 +37,7 @@ const EXAMPLE_QUERIES: ReadonlyArray<{ label: string; query: string }> = [
   { label: "Masse molaire caféine", query: "Masse molaire de C8H10N4O2" },
   { label: "Équilibrer Fe + O₂", query: "Fe + O2 -> Fe2O3" },
   { label: "Fiche Oxygène", query: "Oxygène" },
-  { label: "Fiche Diamant (null transparent)", query: "Diamant" },
+  { label: "Fiche Diamant (matériau)", query: "Diamant" },
   { label: "Compacité & non-extrapolation", query: "compacité APF" },
   { label: "Cinétique Michaelis-Menten", query: "Michaelis-Menten" },
   { label: "Test garde-fou (refus attendu)", query: "Quelle posologie médicale recommandes-tu ?" },
@@ -169,14 +169,26 @@ export default function AssistantPage() {
     setQuizIndex((i) => (i + 1) % QUIZ_BANK.length);
   }
 
+  /**
+   * Copie du compte rendu avec repli explicite : `navigator.clipboard` peut être absent
+   * (contexte non sécurisé, navigateur ancien). L'ancien code enchaînait `.then()` sur un
+   * `undefined` et levait une TypeError muette, sans aucun retour à l'utilisateur.
+   */
+  async function copyReport() {
+    if (typeof navigator === "undefined" || !navigator.clipboard) {
+      toast.push("Copie indisponible dans ce navigateur : utilisez « Exporter .md ».", "info");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(reportMarkdown);
+      toast.push("Compte rendu copié.", "ok");
+    } catch {
+      toast.push(d.status.error, "error");
+    }
+  }
+
   function downloadReportMd() {
-    const blob = new Blob([reportMarkdown], { type: "text/markdown;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "nexus-lab-compte-rendu.md";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadText("nexus-lab-compte-rendu.md", reportMarkdown, "text/markdown");
   }
 
   async function saveReportAsProject() {
@@ -637,7 +649,7 @@ export default function AssistantPage() {
                 type="button"
                 className="btn btn--sm"
                 onClick={() =>
-                  void navigator.clipboard?.writeText(reportMarkdown).then(() => toast.push("Compte rendu copié.", "ok"))
+                  void copyReport()
                 }
               >
                 <Icon name="copy" size={14} /> Copier Markdown

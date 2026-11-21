@@ -117,8 +117,10 @@ Reste à faire pour clore formellement la phase 1 : vérification manuelle sur u
 - ✅ **Conductivité corrigée** : facteur 100 parasite supprimé et ions des couples faibles pondérés par leur fraction dissociée ; HCl 0,1 mol/L **0,78 → 42,6 mS/cm**, NaCl 0,1 mol/L **0,13 → 12,6 mS/cm**.
 - ✅ **PWA en sous-chemin** : `base` et `scope` du service worker suivent `VITE_BASE` — l'application publiée enregistre `/nexus-lab/app/sw.js` (au lieu de `/sw.js`), donc hors ligne, installation et mises à jour fonctionnent enfin sur le portail.
 - ✅ **Interface** : comparaison d'éléments réellement inactive sous deux sélections, journal d'expériences supprimable et relié à son module, exports PDB/CSV/MOL avec le bon type MIME.
+- ✅ **Assistant** : formules chimiques, noms d'éléments et alias du glossaire ne se confondent plus (photosynthèse, atome, pH, titrage) ; quatre notions du programme ajoutées au glossaire ; copie Markdown avec repli explicite.
+- ✅ **Téléchargements mobiles** : ancres attachées au document (compte rendu Markdown, PNG studio et PNG 3D) pour que Safari/iOS déclenche réellement l'enregistrement.
 - ✅ **Cohérence éditoriale** : BioLab annoncé avec ses 8 simulations (au lieu de 4) dans l'accueil, le sous-titre du module et le registre des moteurs.
-- ✅ **Tests** : **254 tests passants** (`typecheck` 13/13, 31 fichiers), dont un test moteur de non-régression acido-basique et deux tests d'interface 0.11.1.
+- ✅ **Tests** : **260 tests passants** (`typecheck` 13/13, 31 fichiers), dont un test moteur de non-régression acido-basique et deux tests d'interface 0.11.1.
 
 ## Transversal (chaque phase)
 

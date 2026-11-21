@@ -6,7 +6,7 @@ Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont 
 
 _Rien pour l'instant._
 
-## [0.11.1] — 2026-11-15 — Révision complète du laboratoire : pH, conductivité, exports, PWA et journal d'expériences
+## [0.11.1] — 2026-11-15 — Révision complète du laboratoire : pH, conductivité, assistant, exports, PWA et journal d'expériences
 
 ### Corrigé — exactitude scientifique du labo de chimie
 - **pH des électrolytes forts faux de 0,30 unité** (`packages/wetlab-engine/src/reactions.ts`). L'ion spectateur d'une espèce forte (Cl⁻ de HCl, Na⁺ de NaOH) était compté **deux fois** : une fois par la table des charges fixes, une fois par la boucle « espèce forte ». Résultat : HCl 0,1 mol/L affichait **pH 0,70 au lieu de 1,00**, NaOH 0,1 mol/L **13,30 au lieu de 13,00**, NaOH 0,001 mol/L **11,30 au lieu de 11,00**. Les acides et bases faibles (acétique 2,88 ; ammoniac 11,12) étaient justes, ce qui masquait le défaut. Le bilan de charge est désormais construit une seule fois, et un **avertissement explicite** est produit si une espèce forte n'a pas d'ion spectateur déclaré (aucune charge n'est inventée).
@@ -21,6 +21,17 @@ _Rien pour l'instant._
 - **Journal d'expériences figé** : les comptes rendus enregistrés (équilibrages, labo virtuel, matériaux, BioLab, assistant) s'affichaient sur l'accueil **sans aucun moyen de les supprimer ni de les rouvrir** — ils s'accumulaient jusqu'à la limite de 25. Chaque entrée renvoie maintenant vers son module et dispose d'une suppression accessible (`aria-label` explicite, message de confirmation).
 - **Types MIME des exports faux** : le PDB du B-ADN, le CSV des simulations BioLab et le MOL des mailles cristallines étaient téléchargés en `application/json`. Ils sortent désormais en `chemical/x-pdb`, `text/csv` et `chemical/x-mdl-molfile`, comme les autres exports.
 
+### Corrigé — assistant pédagogique (routage des intentions)
+- **N'importe quel mot capitalisé était pris pour une formule chimique** (`packages/assistant-engine/src/assistantEngine.ts`). « Photosynthèse » satisfaisait le test « P + minuscules » et recevait une réponse de **masse molaire hors sujet** au lieu du modèle photosynthétique. `extractFormulaCandidate` exige désormais une vraie formule (chiffre, parenthèse ou second symbole élémentaire), tout en continuant d'honorer une intention explicite (« masse molaire de … », « composition de … »).
+- **Noms d'éléments reconnus par simple sous-chaîne** : « photosynthèse » contient « phosphore », « atome » contient « Ce » (césium) ; la recherche de fiche élément renvoyait donc une fiche hors sujet. La correspondance exige maintenant un **mot entier** (pluriel toléré sur les formes longues).
+- **Alias courts cherchés en sous-chaîne dans le glossaire** : « photosynthèse » contient « ph » et recevait la fiche pH. Un alias de moins de 4 caractères (`ph`, `apf`, `l2`…) doit être un mot entier de la requête.
+- **Trois notions du programme n'avaient aucune entrée** : « atome » (stabilité électronique), « titrage » (équivalence, saut de pH) et « photosynthèse » (facteur limitant) répondaient « information non vérifiable » alors que les modules existent. Quatre entrées ajoutées au glossaire (photosynthèse, titrage, atome/ion, acide fort / acide faible / tampon), chacune aux trois niveaux, avec source et limites.
+- **« Copier Markdown » levait une TypeError muette** quand `navigator.clipboard` est absent (contexte non sécurisé, navigateur ancien) : `.then()` était appelé sur `undefined`, sans aucun retour utilisateur. La copie dispose maintenant d'un repli explicite qui renvoie vers « Exporter .md ».
+- Libellé de développement « Fiche Diamant (null transparent) » remplacé par « Fiche Diamant (matériau) » dans les exemples de l'assistant.
+
+### Corrigé — téléchargements (Safari / iOS)
+- Trois exports créaient une ancre **détachée du document** avant de cliquer dessus : le compte rendu Markdown de l'assistant, le PNG du Molecule Studio et le PNG du visualiseur 3D. Sur Safari/iOS, un `<a>` non inséré dans le DOM ne déclenche pas le téléchargement. L'ancre est désormais ajoutée puis retirée, et le compte rendu réutilise le composant partagé `downloadText`.
+
 ### Modifié — cohérence éditoriale
 - **BioLab annoncé « 4 simulations » alors que 8 scénarios existent** (0.11.0) : sous-titre du module, carte d'accueil et description du moteur dans le registre corrigés ; capacités déclarées mises à jour (`educational-simulations-8`, `computed-scene-diagrams`, `cell-atlas-3-models-v2`) et limites énumérant les huit modèles.
 - `docs/SCIENTIFIC_MODELS.md` : encadrés de correction pour le pH (double comptage des charges fortes) et la conductivité (facteur 100, pondération des couples faibles), avec les valeurs de référence attendues.
@@ -30,7 +41,8 @@ _Rien pour l'instant._
 - Nouveau test moteur **« ne double pas la charge des électrolytes forts »** : pH exacts à 0,01 près pour HCl, NaOH, acide acétique, NaCl et l'équivalence acide fort / base forte, plus des bornes de conductivité physiquement réalistes (HCl 35–50 mS/cm, NaOH 20–30 mS/cm, NaCl 10–15 mS/cm, acétique < 2 mS/cm).
 - Deux tests d'interface 0.11.1 dans `pages.smoke.test.tsx` : comparaison désactivée sous deux éléments puis active, et suppression effective d'une expérience enregistrée du journal.
 - Les deux assertions de pH qui toléraient l'erreur (`toBeCloseTo(1, 1)` et `toBeCloseTo(13, 1)`) sont resserrées à 0,01 près : la régression ne peut plus passer inaperçue.
-- `typecheck` sans erreur dans les 13 paquets ; **254 tests** (31 fichiers) tous passants ; `build` OK (PWA, 107 entrées précachées).
+- Cinq tests de routage de l'assistant : mot capitalisé ordinaire refusé comme formule, formules réelles reconnues (dont hydrates et parenthèses), noms d'éléments non confondus avec des sous-chaînes, alias courts non cherchés en sous-chaîne, et couverture des intentions du programme (titrage, acide faible, photosynthèse).
+- `typecheck` sans erreur dans les 13 paquets ; **260 tests** (31 fichiers) tous passants ; `build` OK (PWA, 107 entrées précachées).
 
 ### Non vérifié (inchangé)
 - Vérification manuelle sur téléphone et ordinateur réels (installation, hors ligne, gestes 3D, lecteur d'écran) : aucun navigateur n'est disponible dans l'environnement de développement, l'audit de cette version s'appuie sur le rendu happy-dom, les tests moteurs et l'inspection du build publié.

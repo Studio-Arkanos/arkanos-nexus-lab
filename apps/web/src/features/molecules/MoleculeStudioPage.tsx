@@ -587,10 +587,14 @@ export default function MoleculeStudioPage() {
         const caption = `${graph.title || analysis?.formula || "Molecule"} — NEXUS LAB · ${analysis ? `RDKit.js ${analysis.rdkitVersion}` : "2D"}`;
         ctx.fillText(caption, 18, 584);
         URL.revokeObjectURL(url);
+        // Le lien doit être attaché au document : un <a> détaché ne déclenche pas le
+        // téléchargement sur Safari/iOS (et n'est pas couvert par les feuilles de style).
         const a = document.createElement("a");
         a.href = c.toDataURL("image/png");
         a.download = `nexus-lab-${baseSlug}.png`;
+        document.body.appendChild(a);
         a.click();
+        a.remove();
         toast.push(`${d.actions.export} : PNG`, "ok");
       };
       img.onerror = () => {

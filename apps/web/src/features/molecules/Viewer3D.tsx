@@ -248,10 +248,14 @@ export function Viewer3D({ sdf, moleculeId, moleculeName, origin, fixedRadii, in
         ctx.fillStyle = "rgba(223,241,255,0.75)";
         ctx.font = `${Math.max(12, Math.round(c.width / 60))}px Rajdhani, sans-serif`;
         ctx.fillText(`${moleculeName} — NEXUS LAB · 3Dmol.js · ${originLabel(origin, t)}`, 14, c.height - 14);
+        // Ancre attachée au document : indispensable pour que le téléchargement se
+        // déclenche réellement sur Safari/iOS.
         const a = document.createElement("a");
         a.href = c.toDataURL("image/png");
         a.download = `nexus-lab-${moleculeId}-3d.png`;
+        document.body.appendChild(a);
         a.click();
+        a.remove();
         toast.push(d.actions.export + " : PNG", "ok");
       };
       img.src = dataUrl;

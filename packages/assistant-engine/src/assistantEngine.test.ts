@@ -115,6 +115,64 @@ const ctx: AssistantKnowledgeContext = {
   moleculesDatasetLabel: "test-molecules",
 };
 
+describe("@nexus-lab/assistant-engine — routage des intentions (0.11.1)", () => {
+  const ask = (query: string) => resolveAssistantQuerySync({ query, level: "lycee" }, ctx);
+
+  it("ne prend pas un mot capitalisé ordinaire pour une formule chimique", () => {
+    // Avant 0.11.1, « Photosynthèse » passait le test « formule » (P + minuscules) et
+    // recevait une réponse de masse molaire hors sujet.
+    const r = ask("Photosynthèse");
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.answer.title).toContain("Photosynthèse");
+  });
+
+  it("reconnaît les formules réelles, y compris hydrates et parenthèses", () => {
+    // Le contexte de test ne contient que H, O et Fe : les formules doivent être reconnues
+    // comme telles (jamais routées vers une fiche élément), même si un symbole manque.
+    for (const q of ["Masse molaire de C8H10N4O2", "M( Fe(OH)3 )", "masse molaire de CuSO4.5H2O"]) {
+      const r = ask(q);
+      expect(r.ok, q).toBe(true);
+      // La masse molaire exacte peut ne pas être calculable dans le contexte de test (jeu
+    // d'éléments réduit) : l'intitulé doit alors rester celui du calcul demandé, jamais
+    // une fiche élément hors sujet.
+    if (r.ok) expect(r.answer.title, q).toMatch(/Masse molaire/);
+    }
+    expect(ask("H2O").ok).toBe(true);
+  });
+
+  it("ne confond pas un mot contenant un nom d'élément avec cet élément", () => {
+    // « photosynthèse » contient « phosphore », « atome » contient « Ce » (césium).
+    const photo = ask("photosynthèse");
+    expect(photo.ok).toBe(true);
+    if (photo.ok) expect(photo.answer.title).not.toMatch(/Phosphore|Césium/);
+    const atome = ask("Qu'est-ce qu'un atome ?");
+    expect(atome.ok).toBe(true);
+    if (atome.ok) expect(atome.answer.title).not.toMatch(/Césium/);
+  });
+
+  it("n'attribue pas un alias court à un mot plus long", () => {
+    // « photosynthèse » contient la chaîne « ph » : la fiche pH ne doit plus être renvoyée.
+    const r = ask("photosynthèse");
+    if (r.ok) expect(r.answer.title).not.toContain("pH aqueux");
+    // En revanche les alias courts restent utilisables comme mots entiers.
+    const ph = ask("pH d'une solution");
+    expect(ph.ok).toBe(true);
+    if (ph.ok) expect(ph.answer.title).toContain("pH");
+  });
+
+  it("couvre les intentions du programme (titrage, acide faible, photosynthèse)", () => {
+    for (const [q, expected] of [
+      ["titrage", /titrage/i],
+      ["acide faible", /acide/i],
+      ["photosynthèse", /Photosynthèse/i],
+    ] as const) {
+      const r = ask(q);
+      expect(r.ok, q).toBe(true);
+      if (r.ok) expect(r.answer.title).toMatch(expected);
+    }
+  });
+});
+
 describe("@nexus-lab/assistant-engine", () => {
   const engine = createAssistantEngine(ctx);
 

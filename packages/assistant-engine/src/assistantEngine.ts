@@ -33,16 +33,35 @@ function fold(s: string): string {
     .trim();
 }
 
+/**
+ * Reconnaît une formule chimique (H2O, C8H10N4O2, Ca(OH)2, CuSO4·5H2O…) sans la confondre
+ * avec un mot ordinaire capitalisé. Avant 0.11.1, « Photosynthèse » ou « Titrage » étaient
+ * acceptés comme formules : la requête recevait une réponse de masse molaire hors sujet
+ * (ex. « pH aqueux » au lieu du modèle photosynthétique) au lieu d'être routée correctement.
+ */
+function looksLikeFormula(token: string): boolean {
+  if (token.length < 2 || token.length > 40) return false;
+  if (!/^[A-Z]/.test(token)) return false;
+  // Élément(s) initial(aux) + chiffres/parenthèses, éventuellement plusieurs blocs (Ca(OH)2, Fe2O3).
+  const chemical = /^[A-Z][a-z]?(?:\d+(?:\.\d+)?)?(?:\([A-Za-z0-9]+\)\d*|[A-Z][a-z]?(?:\d+(?:\.\d+)?)?)*$/;
+  if (!chemical.test(token)) return false;
+  // Un simple mot capitalisé (« Oxygène », « Diamant », « Titrage ») n'est pas une formule :
+  // il faut au moins un chiffre, une parenthèse ou plusieurs symboles élémentaires.
+  return /\d|\(/.test(token) || /^[A-Z][a-z]?[A-Z]/.test(token);
+}
+
 function extractFormulaCandidate(raw: string): string | null {
   const m =
     raw.match(/\bmasse\s+molaire\s+(?:de\s+|du\s+|d'|M\()?\s*([A-Z][A-Za-z0-9()^+\-]{0,40})/i) ??
-    raw.match(/\bM\(\s*([A-Z][A-Za-z0-9()^+\-]{1,40})\s*\)/) ??
+    // « M(Ca(OH)2) » : les parenthèses internes font partie de la formule (groupes Ca(OH)2).
+    raw.match(/\bM\(\s*([A-Z][A-Za-z0-9()^+\-]{1,40}(?:\([A-Za-z0-9]+\)\d*){0,4})\s*\)/) ??
     raw.match(/\bcomposition\s+(?:massique\s+)?(?:de\s+|du\s+|d')?\s*([A-Z][A-Za-z0-9()]{1,40})/i);
-  if (m?.[1]) return m[1].replace(/[?.!,;:)]+$/, "");
+  const fromPattern = m?.[1]?.replace(/[?.!,;:)]+$/, "");
+  // Une intention explicite (« masse molaire de … », « composition de … ») prime : on ne
+  // vérifie pas la forme, la validation finale reste celle du moteur de masse molaire.
+  if (fromPattern) return fromPattern;
   const trimmed = raw.trim();
-  if (/^[A-Z][A-Za-z0-9()]{0,30}$/.test(trimmed) && /\d|[a-z]/.test(trimmed)) {
-    return trimmed;
-  }
+  if (looksLikeFormula(trimmed)) return trimmed;
   return null;
 }
 
@@ -195,15 +214,23 @@ export function resolveAssistantQuerySync(
   const zMatch = raw.match(/\bZ\s*=\s*(\d{1,3})\b/i) ?? raw.match(/\bnum[eé]ro\s+atomique\s+(\d{1,3})\b/i);
   const byZ = zMatch?.[1] ? ctx.elements.find((e) => e.atomicNumber === Number(zMatch[1])) : undefined;
   const byExactSymbol = /^[A-Z][a-z]?$/.test(raw) ? ctx.symbolMap.get(raw) : undefined;
+  // « inclut » ne suffit pas : « photosynthèse » contient « phosphore » et recevait une fiche
+  // élément hors sujet. Le nom doit être un mot entier de la requête (pluriel toléré).
+  const qTokens = qFold.split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
+  const asWord = (nameFold: string): boolean =>
+    nameFold.length >= 3 &&
+    qTokens.some(
+      (w) =>
+        w === nameFold ||
+        // Tolérance pluriel/accord uniquement sur des formes longues : « atome » ne doit pas
+        // désigner le césium (préfixe « ce ») ni « pH » désigner le phosphore (préfixe « ph »).
+        (nameFold.length >= 5 && w.length >= 5 && (w.startsWith(nameFold) || nameFold.startsWith(w))),
+    );
   const byElementName = ctx.elements.find((e) => {
     const nf = fold(e.nameFr);
     const ne = fold(e.name);
     const sym = e.symbol.toLowerCase();
-    return (
-      qFold === sym ||
-      (nf.length >= 3 && qFold.includes(nf)) ||
-      (ne.length >= 4 && qFold.includes(ne))
-    );
+    return qFold === sym || asWord(nf) || (ne.length >= 4 && asWord(ne));
   });
   const el = byZ ?? byExactSymbol ?? byElementName;
   if (el) {
@@ -434,7 +461,7 @@ export function resolveAssistantQuerySync(
   ]);
   const queryWords = qFold
     .split(/[^a-z0-9]+/)
-    .filter((w) => w.length >= 3 && !IGNORED_WORDS.has(w));
+    .filter((w) => w.length >= 2 && !IGNORED_WORDS.has(w));
   let bestEntry = null as (typeof SCIENTIFIC_GLOSSARY_ALL)[number] | null;
   let bestScore = 0;
 
@@ -444,10 +471,17 @@ export function resolveAssistantQuerySync(
     if (termFold.includes(qFold) || qFold.includes(termFold)) score += 12;
     for (const alias of entry.aliases) {
       const af = fold(alias);
-      if (qFold.includes(af)) score += 6;
-      const aliasTokens = af.split(/[^a-z0-9]+/).filter((t) => t.length >= 3);
+      if (!af) continue;
+      const aliasTokens = af.split(/[^a-z0-9]+/).filter((t) => t.length >= 2);
+      // Un alias se reconnaît comme mot de la requête (« pH », « APF », « h3o+ ») ou comme
+      // expression multi-mots (« double helice »). Avant 0.11.1 la recherche se faisait en
+      // sous-chaîne : « photosynthèse » contient « ph » et recevait la fiche pH, « titrage »
+      // ne correspondait à rien alors que les deux modules existent.
+      const asWord = aliasTokens.length > 0 && aliasTokens.every((t) => queryWords.includes(t));
+      const asPhrase = aliasTokens.length > 1 && qFold.includes(af);
+      if (asWord || asPhrase) score += 6;
       for (const w of queryWords) {
-        if (aliasTokens.some((t) => t === w || (w.length >= 5 && t.startsWith(w)))) {
+        if (aliasTokens.some((t) => t === w || (t.length >= 5 && w.length >= 5 && t.startsWith(w)))) {
           score += 3;
         }
       }

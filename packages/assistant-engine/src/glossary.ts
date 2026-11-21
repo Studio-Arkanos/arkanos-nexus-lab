@@ -191,6 +191,82 @@ export const SCIENTIFIC_GLOSSARY: readonly GlossaryEntry[] = [
     route: "/biolab",
   },
   {
+    id: "photosynthesis-model",
+    term: "Photosynthèse : rendement limité par la lumière ou le CO₂",
+    aliases: ["photosynthese", "chlorophylle", "chloroplaste", "facteur limitant", "eclairement", "co2"],
+    category: "biolab",
+    symbolOrFormula: "produit de deux saturations michaéliennes × facteur thermique",
+    unit: "rendement relatif 0–1",
+    levels: {
+      discovery:
+        "Une plante verte fabrique de la matière organique en utilisant la lumière et le dioxyde de carbone de l'air. Si l'un des deux manque, la fabrication ralentit : c'est le facteur limitant.",
+      lycee:
+        "Le modèle combine deux lois de saturation (lumière, CO₂) et un optimum thermique : doubler la lumière ne sert à rien si le CO₂ est déjà limitant, et inversement.",
+      superieur:
+        "Le moteur BioLab (`photogenesis-v1` du modèle `photosynthesis`) multiplie deux saturations michaéliennes indépendantes puis applique une cloche thermique (optimum 25 °C) ; le facteur limitant est nommé explicitement dans les métriques et le schéma calculé.",
+    },
+    limits: "Modèle cinétique borné et abstrait : aucune production agricole, aucun rendement énergétique réel, aucune consigne de culture.",
+    source: "Moteur biolab-simulator 1.1.0 (L3) — scénario photosynthesis",
+    route: "/biolab",
+  },
+  {
+    id: "titration",
+    term: "Titrage acido-basique et équivalence",
+    aliases: ["titrage", "burette", "equivalence", "point equivalent", "dosage"],
+    category: "reactions",
+    symbolOrFormula: "n(acide) = n(base) à l'équivalence (monoacide / monobase)",
+    unit: "mL versés, unité pH",
+    levels: {
+      discovery:
+        "On verse une solution d'un côté du bécher dans l'autre, jusqu'au moment où tout s'est neutralisé : ce moment s'appelle l'équivalence.",
+      lycee:
+        "À l'équivalence, les quantités de matière d'acide et de base sont dans les proportions des coefficients stœchiométriques. Pour un acide fort par une base forte, le saut de pH est brutal et vaut environ 7 au point d'équivalence.",
+      superieur:
+        "Le moteur `wetlab-simulator` calcule la courbe par électroneutralité exacte (bissection sur [H₃O⁺]) et repère l'équivalence par la dérivée maximale de la courbe (pente de pH la plus forte).",
+    },
+    limits: "Modèle idéal : activité = concentration, volumes additifs, 25 °C, sans CO₂ atmosphérique ni réaction secondaire.",
+    source: "Moteur wetlab-simulator 1.1.0 (L1) — onglet Paillasse & titrages",
+    route: "/labo",
+  },
+  {
+    id: "atom-shells",
+    term: "Atome qui se stabilise : stabilité électronique d'un ion",
+    aliases: ["atome qui se stabilise", "stabilisation de l'atome", "stabilite electronique", "octet"],
+    category: "atomes",
+    symbolOrFormula: "configuration du gaz noble le plus proche",
+    unit: "électrons",
+    levels: {
+      discovery:
+        "Un atome devient plus stable lorsqu'il a le même nombre d'électrons que le gaz noble le plus proche : il en perd ou il en gagne quelques-uns.",
+      lycee:
+        "Les alcalins perdent un électron (Na → Na⁺), les halogènes en gagnent un (Cl + e⁻ → Cl⁻) ; la charge de l'ion se lit sur la colonne du tableau périodique.",
+      superieur:
+        "La règle de l'octet est une heuristique historique : elle prédit la valence principale des éléments des blocs s et p, mais reste inexacte pour les métaux de transition et les cas de hypervalence, qui relèvent des orbitales moléculaires.",
+    },
+    limits: "Heuristique pédagogique : aucune énergie de réaction, aucun calcul de structure électronique réelle.",
+    source: "Jeu embarqué des 118 éléments — NEXUS LAB",
+    route: "/elements",
+  },
+  {
+    id: "ph-titration-coverage",
+    term: "Acidité et basicité : acide fort, acide faible, tampon",
+    aliases: ["acide fort", "acide faible", "tampon", "pka", "basicite", "alcalinite"],
+    category: "reactions",
+    symbolOrFormula: "pH = pKa + log₁₀(A⁻/AH)",
+    unit: "unité pH",
+    levels: {
+      discovery:
+        "Un acide fort se dissocie entièrement dans l'eau ; un acide faible ne se dissocie qu'en partie, ce qui rend son pH moins bas et crée un effet tampon.",
+      lycee:
+        "Pour un acide faible, le pH se calcule par Henderson-Hasselbalch ; à demi-neutralisation, pH = pKa. Un tampon résiste aux petits ajouts d'acide ou de base.",
+      superieur:
+        "Le moteur résout l'électroneutralité exacte sans approximation d'Henderson-Hasselbalch, ce qui donne le comportement correct près de l'équivalence et aux très hautes dilutions.",
+    },
+    limits: "Coefficients d'activité négligés, température fixée à 25 °C, aucune espèce autre que celles du catalogue.",
+    source: "Moteur wetlab-simulator 1.1.0 (L1) — acid-base-neutrality-v1",
+    route: "/labo",
+  },
+  {
     id: "model-levels",
     term: "Niveaux de confiance scientifique (L0 à L4) et statuts de provenance",
     aliases: ["niveau", "l0", "l1", "l2", "l3", "l4", "provenance", "statut", "fiabilite", "source"],
