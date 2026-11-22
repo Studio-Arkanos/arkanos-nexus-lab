@@ -2,6 +2,56 @@
 
 Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont en UTC.
 
+## [0.14.2] — 2026-11-15 — Atlas BioLab : passage de 4 à 16 ressources vérifiées
+
+### Contexte
+
+Le catalogue de 0.14 ne comptait que 4 SVG, faute d'accès réseau dans l'environnement de
+développement. Le commanditaire a recommandé six sources : Sciicons, SciDraw, BioIcons, NIH BioArt,
+Bilogicons et BioDiorama.
+
+Cet environnement n'atteint en téléchargement **que GitHub**. Cinq des six sources restent donc
+inaccessibles — mais BioIcons contenait bien plus que le dossier `cc-0` déjà exploité.
+
+### Ajouté — 12 ressources, toutes vérifiées
+
+- **Collection Servier Medical Art** (`static/icons/cc-by-3.0/`), **86 SVG** disponibles, dont
+  **noyau, appareil de Golgi, vacuole et membrane** — précisément les organites qui manquaient.
+- 12 fichiers retenus : noyau, Golgi 2D et 3D, mitochondrie 3D, réticulum rugueux et 3D, vacuole,
+  contour de membrane, cellule 3D, cellule complète, centriole, microtubule.
+- **Licence CC BY 3.0 vérifiée** : fichier `LICENSE` du dossier (texte intégral), arborescence classée
+  par licence, et mention d'attribution de Servier (`smart.servier.com`) dans le README du dépôt.
+- **Chaque ressource porte son crédit** : « Servier Medical Art, via BioIcons — CC BY 3.0 ».
+- Les 12 fichiers ont été **téléchargés et inspectés** : aucun script, aucun gestionnaire
+  d'événements, aucune référence externe.
+
+### Ajouté — 4 sources en attente, avec leur marche à suivre
+
+Sciicons, SciDraw, Bilogicons et BioDiorama sont déclarées en `pending`, avec la raison exacte (site
+non joignable en téléchargement ici) et l'étape suivante pour un poste connecté. Aucune n'est
+intégrée à l'aveugle : une consultation gratuite n'implique pas un droit de réutilisation.
+
+### Performance
+
+- **1,5 Mio brut, 218 Kio compressés** pour les 12 SVG.
+- **Chargement à la demande** : un chunk distinct par SVG, chunk BioLab à 66 Kio. Ouvrir BioLab ne
+  télécharge pas 1,5 Mio.
+- Précache : **127 entrées, 11,6 Mio** (contre 117 et 10,0 Mio).
+
+### Tests
+
+- **+2 tests** de conformité juridique : toute licence à attribution obligatoire **doit** avoir auteur,
+  crédit et URL source renseignés ; toute ressource doit citer une licence déclarée et sa méthode de
+  vérification.
+- Le test « filtre par licence » ne fige plus le catalogue à CC0 : il vérifie que chaque filtre
+  correspond exactement aux ressources qui portent la licence.
+- Web : **192 tests**. `typecheck` 0 erreur.
+
+### Limites connues
+
+Trois organites restent sans illustration : **chloroplaste, flagelle, lysosome**. Aucun SVG de ces
+organites n'existe dans les 2 830 fichiers de BioIcons — ce n'est pas un oubli.
+
 ## [0.14.1] — 2026-11-15 — Mode Étude mis en pause (réversible)
 
 ### Contexte

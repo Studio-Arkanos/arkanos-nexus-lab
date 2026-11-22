@@ -150,10 +150,45 @@ describe("atlas — chargement et recherche", () => {
   });
 
   it("filtre par type de ressource et par licence", () => {
+    // Aucune ressource 3D n'est encore intégrée : c'est une limite connue, pas une propriété à
+    // conserver. Le test vérifie que le filtre fonctionne, pas que le catalogue reste figé.
     expect(searchAtlas({ resourceType: "model_3d" })).toEqual([]);
     expect(searchAtlas({ resourceType: "diagram_2d" }).length).toBe(ATLAS_RESOURCES.length);
-    expect(searchAtlas({ licenseId: "cc-by-3.0" })).toEqual([]);
-    expect(searchAtlas({ licenseId: "cc0-1.0" }).length).toBe(ATLAS_RESOURCES.length);
+
+    // Chaque licence déclarée doit correspondre exactement aux ressources qui la portent :
+    // c'est ce qui garantit qu'un filtre ne mélange pas CC0 et CC BY.
+    for (const lic of ATLAS_LICENSES) {
+      const filtered = searchAtlas({ licenseId: lic.id });
+      expect(filtered.length).toBe(ATLAS_RESOURCES.filter((r) => r.licenseId === lic.id).length);
+    }
+    expect(searchAtlas({ licenseId: "cc-by-3.0" }).length).toBeGreaterThan(0);
+    expect(searchAtlas({ licenseId: "cc0-1.0" }).length).toBeGreaterThan(0);
+  });
+
+  it("toute licence à attribution obligatoire impose une chaîne d'attribution complète", () => {
+    // C'est la contrepartie concrète de CC BY : le crédit n'est pas décoratif, c'est la condition
+    // d'usage. Une ressource CC BY sans auteur ou sans crédit affichable est un manquement juridique.
+    for (const r of ATLAS_RESOURCES) {
+      const lic = atlasLicense(r.licenseId);
+      expect(lic).not.toBeNull();
+      if (!lic) continue;
+      if (lic.attributionRequired) {
+        expect(r.attribution.trim().length).toBeGreaterThan(0);
+        expect(r.author.trim().length).toBeGreaterThan(0);
+        expect(r.licenseUrl).toBeTruthy();
+        // La source doit être citable : sans URL, l'attribution est invérifiable.
+        expect(r.sourceUrl).toMatch(/^https:\/\//);
+      }
+    }
+  });
+
+  it("chaque ressource intégrée cite une source et une licence réellement déclarées", () => {
+    for (const r of ATLAS_RESOURCES) {
+      expect(ATLAS_LICENSES.some((l) => l.id === r.licenseId)).toBe(true);
+      expect(r.sourceName.trim().length).toBeGreaterThan(0);
+      expect(r.licenseVerifiedHow.trim().length).toBeGreaterThan(0);
+      expect(r.licenseVerifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
   });
 
   it("normalise accents et espaces", () => {
