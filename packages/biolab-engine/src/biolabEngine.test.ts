@@ -9,6 +9,7 @@ import {
   biolabToCsv,
   buildCanonicalBdnaPdb,
   buildCanonicalBdnaSdf,
+  checkBioLabLabelSafety,
   checkBioLabSafety,
   createBioLabEngine,
 } from "./index";
@@ -43,6 +44,28 @@ describe("@nexus-lab/biolab-engine", () => {
     expect(checkBioLabSafety("synthèse d'ADN avec CRISPR Cas9").safe).toBe(false);
     expect(checkBioLabSafety("posologie traitement clinique").safe).toBe(false);
     expect(checkBioLabSafety("Analyse de séquence scolaire").safe).toBe(true);
+  });
+
+  it("distingue le garde-fou de requête du garde-fou de libellé, sans affaiblir le premier", () => {
+    // Requête : le vocabulaire sensible reste bloqué, y compris « virus » et « plasmide ».
+    expect(checkBioLabSafety("les virus et les bactéries").safe).toBe(false);
+    expect(checkBioLabSafety("rôle du plasmide").safe).toBe(false);
+
+    // Libellé : nommer un exercice avec du vocabulaire scolaire neutre doit être possible.
+    expect(checkBioLabLabelSafety("comparaison des virus et des bactéries").safe).toBe(true);
+    expect(checkBioLabLabelSafety("rôle du plasmide chez la bactérie").safe).toBe(true);
+
+  });
+
+  it("refuse en exécution une simulation dont le libellé contient une procédure interdite", async () => {
+    // Libellé : les interdictions de fond restent toutes appliquées.
+    expect(checkBioLabLabelSafety("protocole de culture cellulaire").safe).toBe(false);
+    expect(checkBioLabLabelSafety("synthèse d'ADN avec CRISPR Cas9").safe).toBe(false);
+    expect(checkBioLabLabelSafety("posologie traitement clinique").safe).toBe(false);
+    expect(checkBioLabLabelSafety("virus Ebola").safe).toBe(false);
+    expect(checkBioLabLabelSafety("virus de la variole").safe).toBe(false);
+    expect(checkBioLabLabelSafety("le VIH").safe).toBe(false);
+    expect(checkBioLabLabelSafety("toxine botulique").safe).toBe(false);
 
     const blocked = await engine.run({
       scenarioId: "central-dogma",

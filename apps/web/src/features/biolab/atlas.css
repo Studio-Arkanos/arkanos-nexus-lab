@@ -1,0 +1,118 @@
+/* Atlas biologique visuel (0.14) — galerie, visionneuse, provenance. */
+.atlas-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(160px, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .atlas-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+.atlas-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.atlas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.atlas-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  padding: 12px;
+  border-radius: var(--r);
+  border: 1px solid var(--line2);
+  background: var(--bg1);
+  color: var(--tx);
+  cursor: pointer;
+}
+
+.atlas-card:hover,
+.atlas-card:focus-visible {
+  border-color: var(--cy);
+  background: rgba(53, 224, 255, 0.06);
+}
+
+.atlas-card--active {
+  border-color: var(--cy);
+  background: rgba(53, 224, 255, 0.1);
+}
+
+/* --- Visionneuse --- */
+.atlas-viewer__toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.atlas-viewer__stage {
+  position: relative;
+  height: clamp(260px, 42vh, 460px);
+  overflow: hidden;
+  border: 1px solid var(--line2);
+  border-radius: var(--r);
+  background: #f7fbff;
+  touch-action: none;
+  cursor: grab;
+}
+
+.atlas-viewer__stage--dragging {
+  cursor: grabbing;
+}
+
+.atlas-viewer__content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+/* Les SVG sources ont des tailles variées (de 4 à 44 unités) : on borne pour qu'ils restent lisibles. */
+.atlas-viewer__content > svg {
+  max-width: 80%;
+  max-height: 80%;
+  height: auto;
+  width: auto;
+}
+
+/* --- Provenance --- */
+.atlas-provenance {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.atlas-provenance__row {
+  display: grid;
+  grid-template-columns: minmax(120px, 160px) minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+
+.atlas-provenance__row a {
+  color: var(--cy);
+}
+
+@media (max-width: 560px) {
+  .atlas-provenance__row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

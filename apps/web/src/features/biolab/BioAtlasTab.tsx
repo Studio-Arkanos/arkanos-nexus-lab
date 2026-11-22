@@ -16,6 +16,7 @@ import { PROFILE_EFFECTS } from "@/services/capabilities";
 import { useDict } from "@/i18n";
 import { BioDisclosureCard } from "./BioDisclosureCard";
 import { BioCellSelector } from "./BioCellSelector";
+import { AtlasGallery } from "./atlas/AtlasGallery";
 
 const SECTOR_LABELS: Record<string, string> = {
   membrane: "Membrane",
@@ -41,16 +42,26 @@ export function BioAtlasTab() {
   // si l'utilisateur a déjà choisi la 3D.
   const [dnaMode, setDnaMode] = useState<"3d" | "2d">(() => (PROFILE_EFFECTS[profile].auto3d ? "3d" : "2d"));
   const [compareId, setCompareId] = useState<CellModelId | null>(null);
+  // Deux modes dans le même onglet : le schéma interactif existant (conservé tel quel, c'est la
+  // solution de repli et le mode simplifié) et la galerie de ressources vérifiées (0.14).
+  const [mode, setMode] = useState<"schema" | "atlas">("schema");
 
   const orderedOrganelles = useMemo(
     () => [...cell.organelles].sort((a, b) => (a.order ?? 99) - (b.order ?? 99)),
     [cell],
   );
 
-  const activeOrganelle = useMemo(
-    () => cell.organelles.find((o) => o.id === selectedOrgId) ?? cell.organelles[0]!,
-    [cell, selectedOrgId],
-  );
+  // `selectedOrgId` est initialisé depuis le premier modèle, mais il peut ne pas exister dans la
+  // cellule affichée (ex. « membrane » vs « membrane-p », ou après un rechargement avec une
+  // sélection mémorisée). On retombe alors sur le **premier organite de la visite guidée** de la
+  // cellule courante, et non sur `organelles[0]` : c'est ce que l'interface montre réellement à
+  // l'utilisateur, et c'est donc ce que la galerie de l'atlas doit filtrer.
+  const activeOrganelle = useMemo(() => {
+    const direct = cell.organelles.find((o) => o.id === selectedOrgId);
+    if (direct) return direct;
+    const guided = cell.guidedTour?.[0];
+    return cell.organelles.find((o) => o.id === guided) ?? cell.organelles[0]!;
+  }, [cell, selectedOrgId]);
 
   const partnerNames = useMemo(
     () =>
@@ -81,7 +92,32 @@ export function BioAtlasTab() {
 
   return (
     <div className="stack">
-      <Panel title={b.cellSectionTitle} className="stack">
+      <div className="row" role="tablist" aria-label={b.atlasVisualTitle} style={{ gap: 8 }}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "schema"}
+          className={`btn btn--sm ${mode === "schema" ? "btn--primary" : ""}`}
+          onClick={() => setMode("schema")}
+        >
+          <Icon name="dna" size={15} /> {b.schemaModeLabel}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "atlas"}
+          className={`btn btn--sm ${mode === "atlas" ? "btn--primary" : ""}`}
+          onClick={() => setMode("atlas")}
+        >
+          <Icon name="book" size={15} /> {b.atlasVisualTitle}
+        </button>
+      </div>
+
+      {mode === "atlas" ? (
+        <AtlasGallery structureKey={activeOrganelle.id} />
+      ) : (
+        <>
+        <Panel title={b.cellSectionTitle} className="stack">
         <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
           {CELL_MODELS.map((m) => (
             <button
@@ -345,6 +381,8 @@ export function BioAtlasTab() {
           </ul>
         </Panel>
       </div>
+        </>
+      )}
     </div>
   );
 }

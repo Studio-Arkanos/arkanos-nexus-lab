@@ -377,6 +377,37 @@ vérifie que les trois textes diffèrent, faute de quoi le réglage serait purem
 aucune progression et ne transmettent rien. Ils ne remplacent pas un cours, et les trois parcours
 livrés ne couvrent ni les matériaux, ni la biologie, ni le laboratoire de chimie.
 
+## 11 septies. Atlas biologique visuel — ressources externes (`biolab-atlas-v1`, 0.14)
+
+Le BioLab intègre désormais un **catalogue de ressources visuelles externes**, soumis à trois règles.
+
+### 11 septies.1 Aucune ressource sans licence vérifiée
+
+Chaque ressource porte : auteur, source, URL, licence nommée, date de vérification, **méthode de
+vérification**, et statut scientifique. Une ressource dont la licence n'est pas vérifiable n'entre pas
+dans le catalogue redistribuable : elle apparaît dans la liste « en attente », avec la raison.
+
+Les quatre ressources intégrées viennent de **BioIcons** et sont sous **CC0 1.0**. Vérification :
+fichier `LICENSE` du dossier `static/icons/cc-0/` (texte intégral CC0), arborescence du dépôt classée
+par licence, puis inspection du fichier téléchargé.
+
+### 11 septies.2 Une illustration n'est jamais une observation
+
+Le statut scientifique est affiché à côté de la licence. Les quatre ressources sont classées
+`pedagogical` : ce sont des **schémas simplifiés**, jamais des images de microscopie. Cette
+distinction était une exigence explicite du brief et elle est visible, pas seulement stockée.
+
+### 11 septies.3 Aucune donnée inventée
+
+Le catalogue ne contient que des fichiers réellement présents. Aucune dimension, aucune fonction,
+aucune référence n'a été ajoutée pour « compléter » une fiche. Là où une information manque, elle
+manque — et c'est écrit.
+
+**Ce que l'atlas ne fait pas** : ni microscopie, ni modèle 3D manipulable, ni annotation cliquable sur
+les schémas (les coordonnées devraient être relevées à la main). Les conditions d'utilisation d'Allen
+Cell Explorer (non commercial, citation obligatoire) n'ont pas été arbitrées et aucune de ses
+ressources n'est intégrée.
+
 ## 12. Ce que NEXUS LAB 0.11.0 ne fait pas
 
 - Pas de génération de conformères 3D locale (ETKDG/MMFF absents de RDKit MinimalLib), pas d'import `InChI=...` en entrée, pas de surfaces moléculaires, d'orbitales ni de trajectoires ; les mesures 3D ne sont pas des mesures expérimentales (voir §6.3).

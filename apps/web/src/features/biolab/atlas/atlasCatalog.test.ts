@@ -1,0 +1,169 @@
+/**
+ * Tests du catalogue de l'Atlas biologique (`biolab-atlas-v1`).
+ *
+ * Trois familles, par ordre d'importance :
+ * 1. **Intégrité de la provenance** — aucune ressource sans licence vérifiée, sans auteur, sans URL
+ *    de source. C'est l'exigence centrale du brief : une illustration mal créditée est un problème
+ *    juridique, pas un détail d'affichage.
+ * 2. **Sécurité** — le nettoyage SVG doit réellement retirer scripts et gestionnaires d'événements.
+ * 3. **Fonctionnement** — chargement des fichiers réels, recherche, filtres.
+ */
+import { describe, expect, it } from "vitest";
+import {
+  ATLAS_LICENSES,
+  ATLAS_PENDING,
+  ATLAS_RESOURCES,
+  atlasLicense,
+  atlasResource,
+  atlasTotalBytes,
+  isRedistributable,
+  loadAtlasSvg,
+  normalizeAtlasText,
+  resourcesForStructure,
+  sanitizeSvg,
+  searchAtlas,
+} from "./atlasCatalog";
+
+describe("atlas — intégrité de la provenance", () => {
+  it("déclare au moins une ressource et quatre licences", () => {
+    expect(ATLAS_RESOURCES.length).toBeGreaterThan(0);
+    expect(ATLAS_LICENSES).toHaveLength(4);
+  });
+
+  it("chaque ressource a une licence connue, un auteur, une source et une date de vérification", () => {
+    for (const r of ATLAS_RESOURCES) {
+      expect(atlasLicense(r.licenseId), `licence inconnue pour ${r.id}`).not.toBeNull();
+      expect(r.author.length).toBeGreaterThan(0);
+      expect(r.sourceUrl.startsWith("https://")).toBe(true);
+      expect(r.licenseVerifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      // La méthode de vérification doit être décrite : « vérifié » sans dire comment ne vaut rien.
+      expect(r.licenseVerifiedHow.length).toBeGreaterThan(40);
+      expect(r.attribution).toContain("BioIcons");
+    }
+  });
+
+  it("aucune ressource embarquée n'est en attente ou restreinte", () => {
+    for (const r of ATLAS_RESOURCES) {
+      expect(r.validationStatus).toBe("verified");
+      expect(isRedistributable(r), `${r.id} ne devrait pas être redistribuable`).toBe(true);
+    }
+  });
+
+  it("les ressources non intégrées sont documentées avec une raison, jamais silencieusement omises", () => {
+    expect(ATLAS_PENDING.length).toBeGreaterThan(0);
+    for (const p of ATLAS_PENDING) {
+      expect(p.reasonFr.length).toBeGreaterThan(50);
+      expect(p.nextStepFr.length).toBeGreaterThan(30);
+      expect(p.sourceUrl.startsWith("https://")).toBe(true);
+    }
+  });
+
+  it("aucune ressource en attente n'apparaît dans le catalogue redistribuable", () => {
+    const pendingIds = new Set(ATLAS_PENDING.map((p) => p.id));
+    for (const r of ATLAS_RESOURCES) expect(pendingIds.has(r.id)).toBe(false);
+  });
+
+  it("les identifiants sont uniques dans les deux listes", () => {
+    expect(new Set(ATLAS_RESOURCES.map((r) => r.id)).size).toBe(ATLAS_RESOURCES.length);
+    expect(new Set(ATLAS_PENDING.map((p) => p.id)).size).toBe(ATLAS_PENDING.length);
+  });
+
+  it("ne prétend jamais qu'un fichier est vérifié sans taille ni format", () => {
+    for (const r of ATLAS_RESOURCES) {
+      expect(r.bytes).toBeGreaterThan(0);
+      expect(r.format).toBe("SVG");
+      // Le viewBox est nécessaire pour un rendu correct : son absence serait un défaut d'intégration.
+      expect(r.viewBox).toMatch(/^[\d.\s-]+$/);
+    }
+  });
+});
+
+describe("atlas — sécurité du rendu SVG", () => {
+  it("retire les balises script", () => {
+    const { svg, removed } = sanitizeSvg('<svg><script>alert(1)</script><circle r="1"/></svg>');
+    expect(svg).not.toContain("<script");
+    expect(svg).not.toContain("alert(1)");
+    expect(removed).toBeGreaterThan(0);
+  });
+
+  it("retire les gestionnaires d'événements, quelle que soit la casse ou les quotes", () => {
+    const { svg } = sanitizeSvg('<svg><rect ONLOAD="x()" onclick=\'y()\'/><g onMouseOver="z()"/></svg>');
+    expect(svg).not.toMatch(/onload/i);
+    expect(svg).not.toMatch(/onclick/i);
+    expect(svg).not.toMatch(/onmouseover/i);
+  });
+
+  it("retire les références externes et les URI javascript", () => {
+    const { svg } = sanitizeSvg(
+      '<svg><image href="https://exemple.test/x.png"/><use xlink:href="javascript:alert(1)"/></svg>',
+    );
+    expect(svg).not.toContain("https://exemple.test");
+    expect(svg).not.toContain("javascript:");
+  });
+
+  it("retire foreignObject, ENTITY et DOCTYPE", () => {
+    const { svg } = sanitizeSvg(
+      '<!DOCTYPE svg><svg><!ENTITY x "y"><foreignObject><div>x</div></foreignObject></svg>',
+    );
+    expect(svg).not.toContain("<!DOCTYPE");
+    expect(svg).not.toContain("<!ENTITY");
+    expect(svg).not.toContain("foreignObject");
+  });
+
+  it("laisse intact un SVG légitime", () => {
+    const clean = '<svg viewBox="0 0 10 10"><path d="M0 0 L10 10" fill="#fff"/></svg>';
+    const { svg, removed } = sanitizeSvg(clean);
+    expect(svg).toBe(clean);
+    expect(removed).toBe(0);
+  });
+});
+
+describe("atlas — chargement et recherche", () => {
+  it("charge réellement le contenu d'une ressource vérifiée et le nettoie", async () => {
+    const raw = await loadAtlasSvg("bioicons-mitochondria");
+    expect(raw).not.toBeNull();
+    expect(raw!.length).toBeGreaterThan(500);
+    expect(raw).toContain("<svg");
+    // Le fichier réel ne contient aucun motif dangereux. Le nettoyage retire seulement le
+    // commentaire d'export laissé par Inkscape (« Created with Inkscape »), ce qui est attendu :
+    // il ne reste ni script, ni gestionnaire d'événement, ni référence externe.
+    const { svg } = sanitizeSvg(raw!);
+    expect(svg).toContain("<svg");
+    expect(svg).not.toMatch(/<script/i);
+    expect(svg).not.toMatch(/\son[a-z]+\s*=/i);
+    expect(svg).not.toContain("javascript:");
+  });
+
+  it("renvoie null pour une ressource inconnue, sans lever d'exception", async () => {
+    await expect(loadAtlasSvg("ressource-qui-nexiste-pas")).resolves.toBeNull();
+  });
+
+  it("rattache les ressources aux organites du modèle cellulaire", () => {
+    expect(resourcesForStructure("mitochondria").map((r) => r.id)).toContain("bioicons-mitochondria");
+    expect(resourcesForStructure("organite-imaginaire")).toEqual([]);
+  });
+
+  it("recherche par texte, sans tenir compte des accents ni de la casse", () => {
+    expect(searchAtlas({ text: "RETICULUM" }).map((r) => r.id)).toContain("bioicons-endoplasmic-reticulum");
+    expect(searchAtlas({ text: "réticulum" })).toHaveLength(searchAtlas({ text: "RETICULUM" }).length);
+    expect(searchAtlas({ text: "jaiganesh" }).length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("filtre par type de ressource et par licence", () => {
+    expect(searchAtlas({ resourceType: "model_3d" })).toEqual([]);
+    expect(searchAtlas({ resourceType: "diagram_2d" }).length).toBe(ATLAS_RESOURCES.length);
+    expect(searchAtlas({ licenseId: "cc-by-3.0" })).toEqual([]);
+    expect(searchAtlas({ licenseId: "cc0-1.0" }).length).toBe(ATLAS_RESOURCES.length);
+  });
+
+  it("normalise accents et espaces", () => {
+    expect(normalizeAtlasText("  Réticulum  ")).toBe("reticulum");
+    expect(normalizeAtlasText("MITOCHONDRIE")).toBe("mitochondrie");
+  });
+
+  it("expose des accesseurs qui renvoient null plutôt que de lever une erreur", () => {
+    expect(atlasResource("inconnu")).toBeNull();
+    expect(atlasLicense("cc0-1.0")?.attributionRequired).toBe(false);
+    expect(atlasTotalBytes()).toBeGreaterThan(0);
+  });
+});
