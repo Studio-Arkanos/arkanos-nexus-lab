@@ -2,6 +2,78 @@
 
 Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont en UTC.
 
+## [0.15.0] — 2026-11-25 — Étude : le programme de chimie remplace la pause
+
+### Décision
+
+Le mode Étude sort de pause. Il n'est pas réécrit : il reçoit le contenu qui lui manquait. Une
+demande externe proposait de reconstruire le module de zéro ; confrontée au code réel, elle supposait
+des tables pédagogiques Supabase **inexistantes** et ignorait les moteurs déjà disponibles. L'audit
+préalable (`docs/AUDIT_ETUDE_PHASE0.md`) a servi à trier l'intention utile du reste.
+
+Le vrai problème n'était pas l'architecture : c'était qu'il n'y avait **rien à lire**. Trois parcours
+génériques, dont un de physique, ne font pas un manuel.
+
+### Ajouté — un paquet de contenu, sans dépendance
+
+`@nexus-lab/study-content` : textes, structures et références, **zéro dépendance d'exécution**, aucun
+calcul, aucun React. Le contenu pédagogique quitte `physics-engine`, où il n'avait rien à faire.
+
+**Une leçon entièrement rédigée** : *Pourquoi les chimistes comptent en moles* (Seconde, domaine
+*Quantité de matière*). Trois sections, trois niveaux de lecture (collège, lycée, adulte), trois
+exercices. Le premier domaine est complet ; les quatre autres domaines de Seconde sont déclarés avec
+leur objectif et affichés **« à venir »**.
+
+Pourquoi une seule leçon : mieux vaut une leçon juste qui prouve toute la chaîne — texte → formule →
+exercice corrigé → progression — que trente chapitres vides qui donnent l'illusion d'un programme.
+
+### Ajouté — les exercices ne contiennent pas leur réponse
+
+La réponse attendue est **recalculée** à la vérification, par les moteurs existants (`molarMass`,
+`balanceChemicalEquation`) — aucun n'est dupliqué. Comparaison à **tolérance relative** : 1 % d'erreur
+est accepté aussi bien sur 0,001 mol que sur 1 000 g.
+
+Conséquence : si un moteur se corrige, les exercices se corrigent. Et si un exercice est incohérent,
+un test échoue **avant** publication. Un manuel imprimé ne peut pas en dire autant.
+
+La virgule décimale française (`18,0`) est acceptée : la refuser aurait été un bug de localisation.
+
+### Ajouté — progression locale, sans compte
+
+Magasin IndexedDB `studyProgress` — **migration v3 → v4 purement additive**, aucun magasin existant
+touché. Une entrée par leçon : sections vues, exercices réussis, tentatives.
+
+Le modèle n'a **aucun champ** pour un nom, une note ou un classement. Ce n'est pas un manque de
+finition : les utilisateurs sont des mineurs, et une donnée qui n'existe pas ne peut pas fuir.
+
+### Décision — pas de moteur de rendu mathématique
+
+Ni KaTeX ni MathJax. Les formules sont du **texte structuré** avec une légende qui nomme chaque
+symbole. ~280 Ko de polices et de JS pour afficher `n = m / M` sur un Windows 8 / Opera 109 serait
+injustifiable ; une formule image serait de surcroît invisible pour un lecteur d'écran.
+
+### Rétabli — l'accès, sans rien supprimer
+
+`MODULES.study` repasse `available`, la navigation rouvre `/etude`. Les **parcours historiques**
+(`StudyPage`) et l'**écran de pause** sont conservés et testés : les parcours restent montés sous
+`/etude/parcours`. Le fichier de tests de la pause n'a pas été supprimé — il a été **retourné**, pour
+protéger l'invariant inverse : l'état affiché doit correspondre à l'état réel, et aucun changement de
+statut ne doit faire disparaître de code.
+
+### Tests
+
+**192 → 249**, 26 fichiers. Les 22 premiers vivent dans `@nexus-lab/study-content` et vérifient les
+invariants de structure et de sourçage, **sans charger un seul moteur** — c'est la preuve que le
+contenu est réellement indépendant du calcul. Les 35 autres, dans `apps/web`, couvrent la correction (cas justes, faux, arrondis
+d'élève, virgule), l'intégrité du contenu (références présentes, trois niveaux remplis, aucun exercice
+non corrigeable) et le parcours complet d'un élève à travers le DOM : saisie, vérification, réussite
+enregistrée, leçon terminée à 3/3.
+
+### Non vérifié
+
+Rendu visuel et performances sur le PC cible (Windows 8 + Opera 109). Le bac à sable n'a pas de
+navigateur graphique : ce point reste à valider sur machine, et il est annoncé comme tel.
+
 ## [0.14.3] — 2026-11-15 — Atlas : SwissBioPics comble les organites manquants, sans IA
 
 ### Décision

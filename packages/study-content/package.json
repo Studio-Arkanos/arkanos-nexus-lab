@@ -1,0 +1,23 @@
+{
+  "name": "@nexus-lab/study-content",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Contenu pédagogique NEXUS LAB Étude : types de curriculum, chapitres, leçons et exercices vérifiés par les moteurs. Aucun calcul ici : les corrections appellent les moteurs existants.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "dependencies": {},
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

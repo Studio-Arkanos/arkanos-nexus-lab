@@ -256,23 +256,25 @@ export const MODULES: readonly ModuleManifest[] = [
     id: "study",
     labelKey: "study",
     version: "1.0.0",
-    // Mis en pause le 2026-11-15 sur décision produit. Le code est complet et fonctionnel : ce
-    // statut retire l'accès sans rien supprimer. Repasser en "available" suffit à réactiver.
-    status: "paused",
+    // Réactivé avec un contenu vérifié : programme de chimie de Seconde, une leçon complète servie
+    // de bout en bout (texte → formule → exercice corrigé par les moteurs → progression locale).
+    // Les domaines non rédigés sont déclarés et affichés « à venir » plutôt que remplis à vide.
+    status: "available",
     capabilities: [
-      "guided-paths-3",
+      "chemistry-curriculum-3-years",
       "three-reading-levels",
-      "engine-checked-challenges",
+      "engine-checked-exercises",
       "tool-prefill-links",
+      "local-progress",
       "no-tracking",
     ],
     requiresEngines: [],
     requiresPlatform: [],
     dependsOn: ["periodic-table", "molecules", "simulations", "physics"],
     limits: [
-      "Module en pause : les parcours restent consultables mais l'accès est retiré du menu tant que la décision produit n'est pas revue.",
-      "Trois parcours seulement dans cette version : atomes et molécules, équilibrage de réactions, chute libre. Les autres modules n'ont pas encore de parcours guidé.",
-      "Les défis sont vérifiés par calcul déterministe local ; aucun score, aucune progression et aucune réponse ne sont enregistrés ni transmis.",
+      "Contenu partiel assumé : en Seconde, seule une partie des domaines est rédigée ; Première et Terminale sont déclarées mais vides. Les domaines sans leçon sont affichés comme « à venir ».",
+      "Les exercices sont vérifiés par calcul déterministe local, à partir des moteurs scientifiques existants ; aucune réponse n'est écrite en dur dans le contenu.",
+      "La progression (leçons ouvertes, exercices réussis, nombre de tentatives) est stockée uniquement sur l'appareil. Aucun score, aucun classement, aucune transmission.",
       "Le mode Étude simplifie les blocs techniques mais n'adapte pas encore tous les textes de l'application : certaines pages restent écrites pour un public initié.",
     ],
     route: "/etude",

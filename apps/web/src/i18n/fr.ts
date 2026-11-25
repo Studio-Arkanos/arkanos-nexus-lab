@@ -777,6 +777,60 @@ export const fr = {
         "Le lien vers Étude a été retiré du menu et de l'accueil. Les adresses directes affichent cet écran au lieu des parcours.",
       backHome: "Retour à l'accueil",
     },
+    program: {
+      kicker: "Mode Étude — programme de chimie",
+      title: "Choisissez votre classe",
+      intro:
+        "Le programme est découpé en domaines, chapitres et leçons. Seuls les contenus rédigés et vérifiés sont accessibles : ce qui reste à écrire est affiché comme tel, plutôt que rempli de texte générique.",
+      gradeLabel: "Niveau scolaire",
+      gradeNotReady:
+        "Le programme de Première et de Terminale est en préparation. Seule la Seconde est disponible pour l'instant : les chapitres arriveront classe par classe, et aucun contenu ne sera publié sans vérification.",
+      soonBadge: "À venir",
+      soonHint:
+        "Ce domaine est identifié mais son contenu n'est pas encore rédigé. Aucune leçon vide n'est proposée : mieux vaut ne rien afficher que du texte sans substance.",
+      exercisesWord: "exercices",
+      doneLabel: "Terminé",
+      todoLabel: "À commencer",
+      aboutTitle: "Comment fonctionne ce programme",
+      about1:
+        "Chaque leçon explique le pourquoi avant le comment, avec trois niveaux de lecture : collège, lycée, adulte curieux.",
+      about2:
+        "Les exercices ne contiennent pas leur réponse : elle est recalculée à chaque vérification par les moteurs scientifiques de NEXUS LAB.",
+      about3:
+        "Votre progression reste sur cet appareil. Rien n'est transmis, rien n'est noté, aucun classement n'existe.",
+      aboutSource:
+        "Contenu aligné sur le programme de chimie de Seconde (référentiel international adapté) et sur les masses atomiques du tableau périodique embarqué.",
+    },
+    lesson: {
+      notFoundTitle: "Cette leçon n'existe pas",
+      notFoundBody:
+        "Le lien est peut-être ancien. La liste des leçons disponibles se trouve sur la page du programme.",
+      backToProgram: "Programme",
+      completedBadge: "Leçon terminée",
+      exercisesWord: "exercices",
+      readingHint: "le niveau de lecture se change dans les préférences",
+      toolTitle: "Manipuler l'outil",
+      toolHint: "Cette leçon s'appuie sur un outil réel de NEXUS LAB, ouvert avec les bonnes valeurs.",
+      exercisesTitle: "Exercices",
+      exercisesHint: "Réponses vérifiées par calcul. Indice disponible sans pénalité.",
+      referencesTitle: "Références",
+      referencesHint:
+        "Ces références documentent le contenu de la leçon. Une leçon n'est publiée qu'avec ses sources.",
+      exerciseWord: "Exercice",
+      solvedBadge: "Réussi",
+      answerLabel: "Votre réponse",
+      checkAction: "Vérifier",
+      showMethod: "Voir la méthode",
+      hideMethod: "Masquer la méthode",
+      methodLabel: "Méthode :",
+      methodComputed:
+        "Le calcul détaillé ci-dessus est produit par les moteurs de NEXUS LAB au moment de la vérification, pas recopié dans la leçon.",
+      correct: "Correct.",
+      incorrect: "Ce n'est pas la bonne valeur.",
+      expectedWas: "La réponse attendue est",
+      enterNumber: "Saisissez une valeur numérique.",
+      checkUnavailable: "Correction momentanément indisponible.",
+    },
     kicker: "Mode Étude — 0.13",
     title: "Étude — parcours guidés",
     subtitle:

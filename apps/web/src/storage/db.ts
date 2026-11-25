@@ -1,13 +1,14 @@
 /**
  * Base locale IndexedDB (via `idb`).
- * Magasins : projets, historique de consultation, préférences, cache PubChem daté (v3).
+ * Magasins : projets, historique de consultation, préférences, cache PubChem daté (v3),
+ * progression pédagogique Étude (v4).
  * Les données ne quittent jamais l'appareil.
  */
 import type { CachedCompoundEntry } from "@nexus-lab/data-sources";
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 
 export const DB_NAME = "nexus-lab";
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
 
 export type ProjectItemKind = "element" | "molecule";
 
@@ -53,6 +54,31 @@ export interface SettingEntry {
   value: unknown;
 }
 
+/**
+ * Progression d'un élève sur une leçon d'Étude.
+ *
+ * Choix de conception : une entrée **par leçon**, pas par exercice. Un élève veut savoir « où j'en
+ * suis dans cette leçon », pas consulter un journal de 40 lignes. Les réponses individuelles sont
+ * conservées à l'intérieur (`attempts`), pour pouvoir expliquer une erreur plus tard sans changer de
+ * modèle.
+ */
+export interface StudyProgressEntry {
+  /** Identifiant de leçon (`lesson.id` du contenu pédagogique). */
+  lessonId: string;
+  /** Dernière section atteinte. */
+  lastSectionId: string | null;
+  /** Exercices réussis (au moins une réponse correcte). */
+  solvedExerciseIds: string[];
+  /** Nombre de tentatives par exercice — sert à proposer un indice après deux échecs. */
+  attempts: Record<string, number>;
+  /** Date ISO de la première ouverture. */
+  startedAt: string;
+  /** Date ISO de la dernière activité. */
+  updatedAt: string;
+  /** Leçon terminée par l'élève (tous les exercices réussis). */
+  completed: boolean;
+}
+
 interface NexusDB extends DBSchema {
   projects: {
     key: string;
@@ -72,6 +98,11 @@ interface NexusDB extends DBSchema {
     key: string;
     value: CachedCompoundEntry;
     indexes: { "by-cachedAt": string; "by-query": string };
+  };
+  studyProgress: {
+    key: string;
+    value: StudyProgressEntry;
+    indexes: { "by-updated": string };
   };
 }
 
@@ -108,6 +139,13 @@ export function getDb(): Promise<IDBPDatabase<NexusDB>> {
           const pc = db.createObjectStore("pubchemCache", { keyPath: "cacheKey" });
           pc.createIndex("by-cachedAt", "cachedAt");
           pc.createIndex("by-query", "queryNormalized");
+        }
+        // v3 → v4 : progression pédagogique. Migration **additive** : aucun magasin existant n'est
+        // touché, aucune donnée n'est supprimée. Un appareil qui n'ouvre jamais Étude ne voit
+        // simplement pas ce magasin se remplir.
+        if (oldVersion < 4 && !db.objectStoreNames.contains("studyProgress")) {
+          const sp = db.createObjectStore("studyProgress", { keyPath: "lessonId" });
+          sp.createIndex("by-updated", "updatedAt");
         }
       },
     });

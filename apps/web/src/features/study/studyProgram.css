@@ -1,0 +1,116 @@
+/* Étude — programme de chimie et leçons. */
+
+.study-program__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.study-program__link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line, rgba(127, 127, 127, 0.25));
+  border-radius: var(--radius, 10px);
+  text-decoration: none;
+  color: inherit;
+  background: var(--panel-2, transparent);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.study-program__link:hover,
+.study-program__link:focus-visible {
+  border-color: var(--accent, #6aa9ff);
+  transform: translateY(-1px);
+}
+
+.study-program__icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 8px;
+  background: var(--accent-soft, rgba(106, 169, 255, 0.12));
+  color: var(--accent, #6aa9ff);
+}
+
+.study-program__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.study-program__status {
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.study-lesson__hook {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.55;
+}
+
+/* Formules : pas de rendu LaTeX (aucune dépendance mathématique ajoutée). On mise sur une
+   typographie monospace lisible et défilable plutôt que sur une image de formule — une formule
+   doit rester du texte : copiable, indexable, traduisible par un lecteur d'écran. */
+.study-formula {
+  border-left: 3px solid var(--accent, #6aa9ff);
+  background: var(--panel-2, rgba(127, 127, 127, 0.06));
+  border-radius: 0 8px 8px 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+}
+
+.study-formula code {
+  font-size: 1rem;
+  white-space: pre-wrap;
+}
+
+.study-formula__legend {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 0.85rem;
+  color: var(--mut, #9aa4b2);
+}
+
+.study-exercise {
+  border: 1px solid var(--line, rgba(127, 127, 127, 0.25));
+  border-radius: var(--radius, 10px);
+  padding: 12px;
+}
+
+.study-exercise__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.study-exercise__result {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.study-exercise__result.is-ok {
+  background: rgba(64, 192, 120, 0.12);
+  border-left: 3px solid rgb(64, 192, 120);
+}
+
+.study-exercise__result.is-ko {
+  background: rgba(230, 160, 60, 0.12);
+  border-left: 3px solid rgb(230, 160, 60);
+}
+
+.study-exercise__method {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line, rgba(127, 127, 127, 0.3));
+}
