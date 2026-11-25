@@ -1,7 +1,7 @@
 {
   "datasetId": "biolab-visual-atlas",
   "schemaVersion": 1,
-  "retrievedAt": "2026-11-15",
+  "retrievedAt": "2026-11-25",
   "licenses": [
     {
       "id": "cc0-1.0",
@@ -575,6 +575,81 @@
       "offlineAvailable": true,
       "validationStatus": "verified",
       "notesFr": "Parasite flagellé, modèle d'étude du flagelle et de la locomotion cellulaire. Schéma morphologique de référence, échelle non respectée."
+    },
+    {
+      "id": "bioicons-f-actin",
+      "title": "Filament d'actine (F-actine) — structure hélicoïdale",
+      "structureKeys": [
+        "cytoskeleton"
+      ],
+      "resourceType": "diagram_2d",
+      "assetPath": "assets/servier-f-actin.svg",
+      "format": "SVG",
+      "bytes": 51695,
+      "viewBox": "0 0 124.69952 7.0000031",
+      "author": "Hugo Wioland",
+      "sourceName": "BioIcons",
+      "sourceUrl": "https://bioicons.com/icons/cc-by-4.0/Intracellular_components/Hugo-Wioland/F-actin.svg",
+      "repositoryUrl": "https://github.com/duerrsimon/bioicons",
+      "licenseId": "cc-by-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseVerifiedAt": "2026-11-25",
+      "licenseVerifiedHow": "Deux sources concordantes dans le dépôt officiel duerrsimon/bioicons : (1) le fichier est rangé dans le dossier de licence `static/icons/cc-by-4.0/`, dont le fichier LICENSE contient le texte intégral ; (2) l'index du dépôt `static/icons/icons.json` associe explicitement à ce nom d'icône la même licence et le même auteur. Le fichier a été téléchargé et inspecté : aucun script, aucun gestionnaire d'événement, aucune référence externe.",
+      "attribution": "F-actine par Hugo Wioland, via BioIcons — CC BY 4.0",
+      "scientificQuality": "pedagogical",
+      "offlineAvailable": true,
+      "validationStatus": "verified",
+      "notesFr": "Microfilament d'actine représenté comme un double brin enroulé. Non à l'échelle : la période d'hélice réelle (~36 nm) n'est pas respectée à l'affichage. Ne montre ni les monomères G-actine distincts ni la polarité + / −."
+    },
+    {
+      "id": "bioicons-intermediate-filament",
+      "title": "Filament intermédiaire — faisceau",
+      "structureKeys": [
+        "cytoskeleton"
+      ],
+      "resourceType": "diagram_2d",
+      "assetPath": "assets/servier-intermediate-filament.svg",
+      "format": "SVG",
+      "bytes": 12150,
+      "viewBox": "0 0 249.524 29.291",
+      "author": "Servier Medical Art",
+      "sourceName": "BioIcons (fonds Servier Medical Art)",
+      "sourceUrl": "https://bioicons.com/icons/cc-by-3.0/Intracellular_components/Servier/intermediate-filament.svg",
+      "repositoryUrl": "https://github.com/duerrsimon/bioicons",
+      "licenseId": "cc-by-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "licenseVerifiedAt": "2026-11-25",
+      "licenseVerifiedHow": "Deux sources concordantes dans le dépôt officiel duerrsimon/bioicons : (1) le fichier est rangé dans le dossier de licence `static/icons/cc-by-3.0/`, dont le fichier LICENSE contient le texte intégral ; (2) l'index du dépôt `static/icons/icons.json` associe explicitement à ce nom d'icône la même licence et le même auteur. Le fichier a été téléchargé et inspecté : aucun script, aucun gestionnaire d'événement, aucune référence externe.",
+      "attribution": "Servier Medical Art (smart.servier.com), via BioIcons — CC BY 3.0",
+      "scientificQuality": "pedagogical",
+      "offlineAvailable": true,
+      "validationStatus": "verified",
+      "notesFr": "Faisceau de filaments intermédiaires. Schéma pédagogique, non à l'échelle. Ne précise pas le type (kératine, vimentine, lamines) : la morphologie diffère selon le type cellulaire."
+    },
+    {
+      "id": "bioicons-actine-filament",
+      "title": "Filament d'actine — vue simplifiée",
+      "structureKeys": [
+        "cytoskeleton"
+      ],
+      "resourceType": "diagram_2d",
+      "assetPath": "assets/servier-actine-filament.svg",
+      "format": "SVG",
+      "bytes": 38810,
+      "viewBox": "0 0 197.178 25.361",
+      "author": "Servier Medical Art",
+      "sourceName": "BioIcons (fonds Servier Medical Art)",
+      "sourceUrl": "https://bioicons.com/icons/cc-by-3.0/Intracellular_components/Servier/actine-filament.svg",
+      "repositoryUrl": "https://github.com/duerrsimon/bioicons",
+      "licenseId": "cc-by-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "licenseVerifiedAt": "2026-11-25",
+      "licenseVerifiedHow": "Deux sources concordantes dans le dépôt officiel duerrsimon/bioicons : (1) le fichier est rangé dans le dossier de licence `static/icons/cc-by-3.0/`, dont le fichier LICENSE contient le texte intégral ; (2) l'index du dépôt `static/icons/icons.json` associe explicitement à ce nom d'icône la même licence et le même auteur. Le fichier a été téléchargé et inspecté : aucun script, aucun gestionnaire d'événement, aucune référence externe.",
+      "attribution": "Servier Medical Art (smart.servier.com), via BioIcons — CC BY 3.0",
+      "scientificQuality": "pedagogical",
+      "offlineAvailable": true,
+      "validationStatus": "verified",
+      "notesFr": "Vue simplifiée d'un filament d'actine. Non à l'échelle et sans détail des monomères : à utiliser comme repère morphologique, pas comme référence structurale."
     }
   ],
   "pendingResources": [

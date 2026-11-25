@@ -96,7 +96,7 @@ télécharger puis inspecter.
 
 ## 3. Sources examinées et décisions
 
-### 3.1 Intégrées (4 ressources, licence vérifiée)
+### 3.1 Intégrées (23 ressources, licence vérifiée)
 
 Toutes issues de **BioIcons** (dépôt `duerrsimon/bioicons`), dossier `static/icons/cc-0/`, donc sous
 **CC0 1.0 Universal**. Vérification effectuée le **2026-11-15** :
@@ -163,7 +163,22 @@ Crédit affiché : « SwissBioPics, SIB Swiss Institute of Bioinformatics, CC BY
 **Ces quatre ressources comblent les trois organites qui manquaient** — chloroplaste, lysosome et
 flagelle — sans recourir à la moindre illustration générée par IA.
 
-Total du catalogue : **20 ressources**, 2,96 Mio brut, **~800 Kio compressés**, toutes disponibles hors
+**Collection CC BY 3.0 / 4.0 — cytosquelette, ajouté le 2026-11-25 (0.15.1)**
+
+Le cytosquelette était le domaine le plus mal desservi : trois ressources, aucune ne montrant un type
+de filament isolé. Trois fichiers le complètent, choisis parce que leur licence est prouvée **deux
+fois** dans le même dépôt (dossier classé par licence + index `icons.json`).
+
+| Ressource | Fichier | Licence | Auteur | Organite |
+| --- | --- | --- | --- | --- |
+| F-actine — structure hélicoïdale | `F-actin.svg` | CC BY 4.0 | Hugo Wioland | `cytoskeleton` |
+| Filament intermédiaire | `intermediate-filament.svg` | CC BY 3.0 | Servier Medical Art | `cytoskeleton` |
+| Filament d'actine simplifié | `actine-filament.svg` | CC BY 3.0 | Servier Medical Art | `cytoskeleton` |
+
+Aucune illustration générée par IA n'a été utilisée. Les trois fichiers proviennent d'Inkscape ou d'une
+suite vectorielle — pas d'un générateur.
+
+Total du catalogue : **23 ressources**, 3,06 Mio brut, **~815 Kio compressés**, toutes disponibles hors
 ligne. Les 12 organites du modèle cellulaire sont couverts. Les fichiers sont chargés **à la demande** (un chunk distinct par SVG, 66 Kio pour le chunk
 BioLab) : ouvrir BioLab ne télécharge donc pas 1,5 Mio.
 
@@ -250,7 +265,7 @@ afficher. Le visualiseur 3D existant (3Dmol.js) continue de servir pour les stru
 
 | Fonction demandée | État | Raison |
 | --- | --- | --- |
-| Bibliothèque de schémas 2D | ✅ | **16 ressources** vérifiées, 12 organites couverts (noyau, Golgi, mitochondrie, réticulum, vacuole, membrane, cytosquelette) |
+| Bibliothèque de schémas 2D | ✅ | **23 ressources** vérifiées, **les 12 organites du modèle couverts** (noyau, Golgi, mitochondrie, réticulum, vacuole, membrane, cytosquelette, paroi, ribosome, chloroplaste, lysosome, flagelle) |
 | Annotations cliquables sur l'illustration | ❌ | Des coordonnées d'annotation devraient être saisies à la main sur chaque SVG ; les inventer produirait des étiquettes fausses |
 | Mode plein écran | ❌ | L'API Fullscreen est disponible, mais le gain est faible face au zoom déjà présent ; non prioritaire |
 | Explorateur 3D GLB/glTF | ❌ | Voir §4.4 : décision structurante à valider |
@@ -260,7 +275,7 @@ afficher. Le visualiseur 3D existant (3Dmol.js) continue de servir pour les stru
 | Comparateur biologique | ✅ | Déjà présent et opérationnel avant ce palier |
 | Recherche transversale | ✅ | Recherche texte + filtres licence/type/organite |
 | Provenance et licences | ✅ | Visible au même niveau que l'image, avec la méthode de vérification |
-| Cache sélectif hors ligne | ✅ | Les 4 SVG sont dans des chunks dédiés, donc précachés |
+| Cache sélectif hors ligne | ✅ | Chaque SVG est dans un chunk dédié, donc précaché sans bloquer l'ouverture du module |
 
 ---
 
@@ -270,10 +285,11 @@ afficher. Le visualiseur 3D existant (3Dmol.js) continue de servir pour les stru
 | --- | --- | --- |
 | `atlasCatalog.test.ts` | 17 | Intégrité de la provenance (licence connue, auteur, URL, date, méthode), aucune ressource « en attente » dans le catalogue, sécurité SVG (script, `on*`, `javascript:`, `foreignObject`, ENTITY), chargement réel d'un fichier, recherche et filtres |
 | `atlas.test.tsx` | 5 | Le mode Schéma reste par défaut, bascule vers la galerie, provenance affichée, sources en attente signalées, état vide explicite |
-| **Total du dépôt** | **420** | Contre 394 avant ce palier |
+| **Total du dépôt** | **446** | Contre 404 avant ce palier (mesure sur `main` après merge 0.15.0) |
 
-`typecheck` : 0 erreur, 14 paquets. `build` : 11 Mo, **117 entrées de précache** (+4, exactement les
-4 SVG).
+`typecheck` : 0 erreur, 14 paquets. `build` : 13,2 Mio, **141 entrées de précache** — dont un chunk
+distinct par SVG, et les fichiers SwissBioPics les plus lourds (`servier-cell-complete` 760 Kio,
+`3Dmol` 564 Kio, `swissbiopics-plant-cell` 536 Kio) hors du chunk BioLab.
 
 Deux défauts réels ont été trouvés par ces tests et corrigés :
 
@@ -287,11 +303,17 @@ Deux défauts réels ont été trouvés par ces tests et corrigés :
 
 ## 7. Limites connues
 
-- **20 ressources** : c'est une base solide, pas encore un atlas exhaustif. Le socle (provenance,
+- **23 ressources** : c'est une base solide, pas encore un atlas exhaustif. Le socle (provenance,
   licences, sécurité, recherche, offline) est en place ; le contenu peut désormais croître sans
   changer une ligne de code.
-- **Les 12 organites du modèle sont couverts**, mais avec peu de variantes par organite (une à trois
-  illustrations). Un atlas complet demanderait plusieurs vues par organite.
+- **Les 12 organites du modèle sont couverts**, mais très inégalement : mitochondrie 7 vues, membrane
+  7, noyau 6, réticulum 6, cytosquelette 6, Golgi 5 — contre **une seule** pour le ribosome, le
+  lysosome et la paroi, deux pour la vacuole, le chloroplaste et le flagelle. Un atlas utile en classe
+  demanderait au moins trois vues par organite.
+- **Quatre organites du modèle restent sans illustration dédiée** : chloroplaste, lysosome, flagelle et
+  paroi ne sont visibles que **dans une vue d'ensemble** (cellule végétale ou animale annotée), jamais
+  isolés. Cherchés dans BioIcons : `lysosome`, `chloroplast`, `flagell*`, `peroxisome`, `nucleolus`
+  renvoient **zéro** résultat sous licence réutilisable.
 - **Les fichiers SwissBioPics sont volumineux** (270 à 534 Kio). Ils sont chargés à la demande, chunk
   par fichier, mais pèsent sur le précache. Un SVG contient des centaines de tracés annotés : c'est le
   prix de la précision morphologique.
