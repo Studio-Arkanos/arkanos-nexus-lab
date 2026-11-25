@@ -62,12 +62,14 @@ statut ne doit faire disparaître de code.
 
 ### Tests
 
-**192 → 249**, 26 fichiers. Les 22 premiers vivent dans `@nexus-lab/study-content` et vérifient les
-invariants de structure et de sourçage, **sans charger un seul moteur** — c'est la preuve que le
-contenu est réellement indépendant du calcul. Les 35 autres, dans `apps/web`, couvrent la correction (cas justes, faux, arrondis
-d'élève, virgule), l'intégrité du contenu (références présentes, trois niveaux remplis, aucun exercice
-non corrigeable) et le parcours complet d'un élève à travers le DOM : saisie, vérification, réussite
-enregistrée, leçon terminée à 3/3.
+**Web : 192 → 227** (25 fichiers, +35) ; **`@nexus-lab/study-content` : 22** (nouveau paquet).
+Total du dépôt : **446 tests** sur 14 paquets.
+
+Les 22 du paquet de contenu vérifient les invariants de structure et de sourçage **sans charger un
+seul moteur** — c'est la preuve que le contenu est réellement indépendant du calcul. Les 35 autres,
+dans `apps/web`, couvrent la correction (cas justes, faux, arrondis d'élève, virgule), l'intégrité du
+contenu (références présentes, trois niveaux remplis, aucun exercice non corrigeable) et le parcours
+complet d'un élève à travers le DOM : saisie, vérification, réussite enregistrée, leçon terminée à 3/3.
 
 ### Non vérifié
 
