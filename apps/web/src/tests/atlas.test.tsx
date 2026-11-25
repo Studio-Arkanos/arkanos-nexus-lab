@@ -89,11 +89,11 @@ describe("Atlas biologique — intégration à BioLab", () => {
     });
     const t = text(c);
     expect(t).toContain(fr.biolab.atlas.libraryTitle);
-    // La galerie est filtrée sur l'organite sélectionné dans le schéma (mitochondrie par défaut) :
+    // La galerie est filtrée sur l'organite sélectionné dans le schéma (la membrane par défaut) :
     // elle ne présente donc que les ressources rattachées, ce qui évite un catalogue fourre-tout.
-    expect(t).toContain("Mitochondrie");
-    // La mention CC0 doit être visible sans ouvrir la fiche : c'est la licence, pas un détail.
-    expect(t).toContain("CC0");
+    expect(t).toContain("Membrane plasmique");
+    // La licence doit être visible sans ouvrir la fiche : c'est la licence, pas un détail.
+    expect(t).toContain("CC BY 3.0");
   });
 
   it("affiche la provenance complète quand une ressource est sélectionnée", async () => {
@@ -105,7 +105,7 @@ describe("Atlas biologique — intégration à BioLab", () => {
       await new Promise((res) => setTimeout(res, 30));
     });
     const card = Array.from(c.querySelectorAll("button.atlas-card")).find((b) =>
-      (b.textContent ?? "").includes("Mitochondrie"),
+      (b.textContent ?? "").includes("Membrane plasmique"),
     );
     expect(card).toBeDefined();
     await act(async () => {
@@ -120,7 +120,9 @@ describe("Atlas biologique — intégration à BioLab", () => {
     expect(t).toContain(fr.biolab.atlas.provenance.license);
     expect(t).toContain(fr.biolab.atlas.provenance.author);
     expect(t).toContain(fr.biolab.atlas.provenance.verifiedOn);
-    expect(t).toContain("CC0 1.0");
+    expect(t).toContain("CC BY 3.0");
+    // Servier Medical Art doit être crédité nommément : c'est la condition de la licence CC BY.
+    expect(t).toContain("Servier");
     // Le crédit et les limites doivent être affichés, pas seulement stockés.
     expect(t).toContain(fr.biolab.atlas.provenance.credit);
     expect(t).toContain(fr.biolab.atlas.provenance.limits);

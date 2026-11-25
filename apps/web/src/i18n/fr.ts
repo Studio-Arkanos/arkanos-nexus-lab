@@ -124,7 +124,7 @@ export const fr = {
     quickMoleculeHint: "Construire, importer (SMILES/MOL/SDF), valider et exporter des molécules.",
     quickSimulations: "Réactions & Labo virtuel",
     modules: "Modules",
-    moduleStatusShort: { available: "Disponible", experimental: "Expérimental", planned: "À venir", disabled: "Indisponible ici" } as Record<"available" | "experimental" | "planned" | "disabled", string>,
+    moduleStatusShort: { available: "Disponible", experimental: "Expérimental", planned: "À venir", disabled: "Indisponible ici", paused: "En pause" } as Record<"available" | "experimental" | "planned" | "disabled" | "paused", string>,
     recentProjects: "Projets récents",
     recentMolecules: "Dernières molécules consultées",
     recentElements: "Derniers éléments consultés",
@@ -582,7 +582,7 @@ export const fr = {
       "Statut vérifié à l'exécution : un module n'est affiché « disponible » que si ses moteurs répondent et que les capacités requises sont présentes.",
     modulesList: "Modules",
     enginesList: "Moteurs de calcul",
-    moduleStatus: { available: "Disponible", experimental: "Expérimental", planned: "À venir", disabled: "Indisponible sur cet appareil" } as Record<"available" | "experimental" | "planned" | "disabled", string>,
+    moduleStatus: { available: "Disponible", experimental: "Expérimental", planned: "À venir", disabled: "Indisponible sur cet appareil", paused: "En pause — accès retiré" } as Record<"available" | "experimental" | "planned" | "disabled" | "paused", string>,
     missingEngines: "moteurs manquants",
     missingPlatform: "capacités manquantes",
     engineLevel: "niveau",
@@ -761,6 +761,76 @@ export const fr = {
     },
   },
   study: {
+    paused: {
+      title: "Le mode Étude est en pause",
+      intro:
+        "Cette fonction a été volontairement mise en pause. Les parcours guidés, les trois niveaux de lecture et les défis vérifiés par calcul sont terminés et fonctionnent — rien n'a été supprimé.",
+      whyTitle: "Pourquoi cette pause",
+      why:
+        "La décision est éditoriale, pas technique. Plutôt que d'ouvrir trois parcours seulement et de laisser croire que tout le programme est couvert, nous préférons suspendre l'accès le temps de décider du périmètre définitif.",
+      keepTitle: "Ce qui reste disponible",
+      keep1: "Les parcours existants restent dans l'application, intacts et testés.",
+      keep2: "Les modules scientifiques (atomes, molécules, simulations, physique) ne sont pas concernés.",
+      keep3: "Le mode Étude peut être réactivé par un simple changement de statut, sans réécriture.",
+      whatTitle: "Ce qui n'est pas accessible",
+      what:
+        "Le lien vers Étude a été retiré du menu et de l'accueil. Les adresses directes affichent cet écran au lieu des parcours.",
+      backHome: "Retour à l'accueil",
+    },
+    program: {
+      kicker: "Mode Étude — programme de chimie",
+      title: "Choisissez votre classe",
+      intro:
+        "Le programme est découpé en domaines, chapitres et leçons. Seuls les contenus rédigés et vérifiés sont accessibles : ce qui reste à écrire est affiché comme tel, plutôt que rempli de texte générique.",
+      gradeLabel: "Niveau scolaire",
+      gradeNotReady:
+        "Le programme de Première et de Terminale est en préparation. Seule la Seconde est disponible pour l'instant : les chapitres arriveront classe par classe, et aucun contenu ne sera publié sans vérification.",
+      soonBadge: "À venir",
+      soonHint:
+        "Ce domaine est identifié mais son contenu n'est pas encore rédigé. Aucune leçon vide n'est proposée : mieux vaut ne rien afficher que du texte sans substance.",
+      exercisesWord: "exercices",
+      doneLabel: "Terminé",
+      todoLabel: "À commencer",
+      aboutTitle: "Comment fonctionne ce programme",
+      about1:
+        "Chaque leçon explique le pourquoi avant le comment, avec trois niveaux de lecture : collège, lycée, adulte curieux.",
+      about2:
+        "Les exercices ne contiennent pas leur réponse : elle est recalculée à chaque vérification par les moteurs scientifiques de NEXUS LAB.",
+      about3:
+        "Votre progression reste sur cet appareil. Rien n'est transmis, rien n'est noté, aucun classement n'existe.",
+      aboutSource:
+        "Contenu aligné sur le programme de chimie de Seconde (référentiel international adapté) et sur les masses atomiques du tableau périodique embarqué.",
+    },
+    lesson: {
+      notFoundTitle: "Cette leçon n'existe pas",
+      notFoundBody:
+        "Le lien est peut-être ancien. La liste des leçons disponibles se trouve sur la page du programme.",
+      backToProgram: "Programme",
+      completedBadge: "Leçon terminée",
+      exercisesWord: "exercices",
+      readingHint: "le niveau de lecture se change dans les préférences",
+      toolTitle: "Manipuler l'outil",
+      toolHint: "Cette leçon s'appuie sur un outil réel de NEXUS LAB, ouvert avec les bonnes valeurs.",
+      exercisesTitle: "Exercices",
+      exercisesHint: "Réponses vérifiées par calcul. Indice disponible sans pénalité.",
+      referencesTitle: "Références",
+      referencesHint:
+        "Ces références documentent le contenu de la leçon. Une leçon n'est publiée qu'avec ses sources.",
+      exerciseWord: "Exercice",
+      solvedBadge: "Réussi",
+      answerLabel: "Votre réponse",
+      checkAction: "Vérifier",
+      showMethod: "Voir la méthode",
+      hideMethod: "Masquer la méthode",
+      methodLabel: "Méthode :",
+      methodComputed:
+        "Le calcul détaillé ci-dessus est produit par les moteurs de NEXUS LAB au moment de la vérification, pas recopié dans la leçon.",
+      correct: "Correct.",
+      incorrect: "Ce n'est pas la bonne valeur.",
+      expectedWas: "La réponse attendue est",
+      enterNumber: "Saisissez une valeur numérique.",
+      checkUnavailable: "Correction momentanément indisponible.",
+    },
     kicker: "Mode Étude — 0.13",
     title: "Étude — parcours guidés",
     subtitle:

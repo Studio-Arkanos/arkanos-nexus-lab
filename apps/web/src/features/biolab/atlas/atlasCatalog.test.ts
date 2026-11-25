@@ -25,9 +25,19 @@ import {
 } from "./atlasCatalog";
 
 describe("atlas — intégrité de la provenance", () => {
-  it("déclare au moins une ressource et quatre licences", () => {
+  it("déclare des ressources et une licence pour chacune, sans licence orpheline", () => {
     expect(ATLAS_RESOURCES.length).toBeGreaterThan(0);
-    expect(ATLAS_LICENSES).toHaveLength(4);
+    expect(ATLAS_LICENSES.length).toBeGreaterThan(0);
+    // Une licence redistribuable déclarée mais portée par aucune ressource est du bruit dans le
+    // filtre de l'interface. Les licences restrictives (non commerciales, tous droits réservés)
+    // font exception : elles existent comme vocabulaire pour qualifier les sources écartées.
+    for (const lic of ATLAS_LICENSES) {
+      if (!lic.commercialUseAllowed) continue;
+      expect(
+        ATLAS_RESOURCES.some((r) => r.licenseId === lic.id),
+        `licence redistribuable déclarée sans ressource : ${lic.id}`,
+      ).toBe(true);
+    }
   });
 
   it("chaque ressource a une licence connue, un auteur, une source et une date de vérification", () => {
@@ -38,7 +48,11 @@ describe("atlas — intégrité de la provenance", () => {
       expect(r.licenseVerifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       // La méthode de vérification doit être décrite : « vérifié » sans dire comment ne vaut rien.
       expect(r.licenseVerifiedHow.length).toBeGreaterThan(40);
-      expect(r.attribution).toContain("BioIcons");
+      // L'attribution doit nommer l'auteur réel ET la source : « via BioIcons » ne suffit pas,
+      // c'est Servier ou SwissBioPics qui doivent être crédités.
+      const authorKey = (r.author.split("—")[0] ?? r.author).trim().slice(0, 10);
+      expect(r.attribution).toContain(authorKey);
+      expect(r.attribution.length).toBeGreaterThan(20);
     }
   });
 
@@ -150,10 +164,45 @@ describe("atlas — chargement et recherche", () => {
   });
 
   it("filtre par type de ressource et par licence", () => {
+    // Aucune ressource 3D n'est encore intégrée : c'est une limite connue, pas une propriété à
+    // conserver. Le test vérifie que le filtre fonctionne, pas que le catalogue reste figé.
     expect(searchAtlas({ resourceType: "model_3d" })).toEqual([]);
     expect(searchAtlas({ resourceType: "diagram_2d" }).length).toBe(ATLAS_RESOURCES.length);
-    expect(searchAtlas({ licenseId: "cc-by-3.0" })).toEqual([]);
-    expect(searchAtlas({ licenseId: "cc0-1.0" }).length).toBe(ATLAS_RESOURCES.length);
+
+    // Chaque licence déclarée doit correspondre exactement aux ressources qui la portent :
+    // c'est ce qui garantit qu'un filtre ne mélange pas CC0 et CC BY.
+    for (const lic of ATLAS_LICENSES) {
+      const filtered = searchAtlas({ licenseId: lic.id });
+      expect(filtered.length).toBe(ATLAS_RESOURCES.filter((r) => r.licenseId === lic.id).length);
+    }
+    expect(searchAtlas({ licenseId: "cc-by-3.0" }).length).toBeGreaterThan(0);
+    expect(searchAtlas({ licenseId: "cc0-1.0" }).length).toBeGreaterThan(0);
+  });
+
+  it("toute licence à attribution obligatoire impose une chaîne d'attribution complète", () => {
+    // C'est la contrepartie concrète de CC BY : le crédit n'est pas décoratif, c'est la condition
+    // d'usage. Une ressource CC BY sans auteur ou sans crédit affichable est un manquement juridique.
+    for (const r of ATLAS_RESOURCES) {
+      const lic = atlasLicense(r.licenseId);
+      expect(lic).not.toBeNull();
+      if (!lic) continue;
+      if (lic.attributionRequired) {
+        expect(r.attribution.trim().length).toBeGreaterThan(0);
+        expect(r.author.trim().length).toBeGreaterThan(0);
+        expect(r.licenseUrl).toBeTruthy();
+        // La source doit être citable : sans URL, l'attribution est invérifiable.
+        expect(r.sourceUrl).toMatch(/^https:\/\//);
+      }
+    }
+  });
+
+  it("chaque ressource intégrée cite une source et une licence réellement déclarées", () => {
+    for (const r of ATLAS_RESOURCES) {
+      expect(ATLAS_LICENSES.some((l) => l.id === r.licenseId)).toBe(true);
+      expect(r.sourceName.trim().length).toBeGreaterThan(0);
+      expect(r.licenseVerifiedHow.trim().length).toBeGreaterThan(0);
+      expect(r.licenseVerifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
   });
 
   it("normalise accents et espaces", () => {

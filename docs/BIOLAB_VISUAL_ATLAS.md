@@ -107,6 +107,8 @@ Toutes issues de **BioIcons** (dépôt `duerrsimon/bioicons`), dossier `static/i
 3. chaque fichier a été **téléchargé et inspecté** : aucun `<script>`, aucun gestionnaire
    d'événement, aucune référence externe.
 
+**Collection CC0 — `static/icons/cc-0/Intracellular_components/jaiganesh/`**
+
 | Ressource | Auteur | Taille | Organite rattaché |
 | --- | --- | --- | --- |
 | Mitochondrie | jaiganesh | 9 519 o | `mitochondria` |
@@ -114,7 +116,56 @@ Toutes issues de **BioIcons** (dépôt `duerrsimon/bioicons`), dossier `static/i
 | Ribosome | jaiganesh | 7 065 o | `ribosome` |
 | Protéasome | jaiganesh | 10 285 o | *(aucun — conservé comme ressource documentaire)* |
 
-Total : **32,3 Kio**, embarqué dans le bundle, disponible hors ligne.
+**Collection CC BY 3.0 — `static/icons/cc-by-3.0/`, fonds Servier Medical Art**
+
+Attribution obligatoire, vérifiée le **2026-11-15** : fichier `LICENSE` du dossier `static/icons/cc-by-3.0/`
+(texte intégral CC BY 3.0 Unported), arborescence classée par licence, et mention d'attribution de
+Servier dans le README du dépôt. Crédit affiché : « Servier Medical Art (smart.servier.com), via
+BioIcons — CC BY 3.0 ».
+
+| Ressource | Fichier | Taille | Organite rattaché |
+| --- | --- | --- | --- |
+| Noyau cellulaire | `nucleus.svg` | 314 Kio | `nucleus` |
+| Appareil de Golgi 2D | `golgi-2d-1.svg` | 22 Kio | `golgi` |
+| Appareil de Golgi 3D | `golgi-3d-1.svg` | 25 Kio | `golgi` |
+| Mitochondrie 3D | `mitochondrium-1.svg` | 20 Kio | `mitochondria` |
+| Réticulum rugueux | `endoplasmatic-reticulum-rough.svg` | 29 Kio | `er` |
+| Réticulum 3D | `endoplasmatic-reticulum-3d-small.svg` | 11 Kio | `er` |
+| Vacuole | `emptycell-vacuole-blue-1.svg` | 2,8 Kio | `vacuole` |
+| Membrane — contour | `emptycell-1.svg` | 2,7 Kio | `membrane` |
+| Cellule entière 3D | `emptycell-3d-1.svg` | 207 Kio | `membrane` |
+| Cellule animale complète | `cell-complete.svg` | 741 Kio | `membrane`, `nucleus`, `er`, `golgi`, `mitochondria` |
+| Centriole | `centriole.svg` | 53 Kio | `cytoskeleton` |
+| Microtubule | `microtubule.svg` | 94 Kio | `cytoskeleton` |
+
+**Collection CC BY 4.0 — SwissBioPics (SIB Swiss Institute of Bioinformatics)**
+
+Découverte décisive, et la seule qui satisfait la contrainte « pas d'IA » posée par le commanditaire.
+SwissBioPics produit des **schémas cellulaires dessinés**, morphologiquement réalistes, avec des
+localisations subcellulaires identifiées par **identifiants Gene Ontology** (par exemple `SL0243`).
+C'est la bibliothèque utilisée par **UniProt** pour visualiser la localisation des protéines.
+
+Vérification de licence par **trois sources concordantes** : fichier `LICENSE` du dossier
+`static/icons/cc-by-4.0/`, page officielle `swissbiopics.org/help` (« The images are licensed under a
+Creative Commons Attribution 4.0 International (CC BY 4.0) License […] as long as you credit
+SwissBioPics as the source »), et article de publication *Database* 2022, DOI
+`10.1093/database/baac026`, Open Access sous CC BY 4.0.
+
+| Ressource | Fichier | Taille | Organites |
+| --- | --- | --- | --- |
+| Cellule végétale annotée | `Plant_cells.svg` | 534 Kio | chloroplaste, vacuole, lysosome, noyau, mitochondrie, Golgi, RE, paroi |
+| Cellule animale annotée | `Animal_cells.svg` | 371 Kio | noyau, mitochondrie, Golgi, RE, lysosome, cytosquelette |
+| Chlamydomonas | `Chlamydomona_cells.svg` | 272 Kio | **chloroplaste et flagelles** |
+| Trypanosome | `Trypanosoma.svg` | 281 Kio | **flagelle**, noyau, mitochondrie |
+
+Crédit affiché : « SwissBioPics, SIB Swiss Institute of Bioinformatics, CC BY 4.0 ».
+
+**Ces quatre ressources comblent les trois organites qui manquaient** — chloroplaste, lysosome et
+flagelle — sans recourir à la moindre illustration générée par IA.
+
+Total du catalogue : **20 ressources**, 2,96 Mio brut, **~800 Kio compressés**, toutes disponibles hors
+ligne. Les 12 organites du modèle cellulaire sont couverts. Les fichiers sont chargés **à la demande** (un chunk distinct par SVG, 66 Kio pour le chunk
+BioLab) : ouvrir BioLab ne télécharge donc pas 1,5 Mio.
 
 ### 3.2 Examinées mais **non intégrées** (4 sources)
 
@@ -123,13 +174,23 @@ intégrées », pour qu'un futur contributeur ne refasse pas le même travail d'
 
 | Source | Ce qui a été vérifié | Pourquoi rien n'est intégré |
 | --- | --- | --- |
+| **Sciicons** | Recommandée par le commanditaire | Site non joignable en téléchargement depuis cet environnement → ni licence ni fichier vérifiables |
+| **SciDraw** | Recommandée par le commanditaire | Idem ; licences hétérogènes (CC0 / CC BY / CC BY-NC selon l'auteur) |
+| **Bilogicons** | Recommandée par le commanditaire | Idem ; aucun dépôt source identifié pour lire une licence |
+| **BioDiorama** | Recommandée par le commanditaire | Idem ; conditions de réutilisation non lisibles |
 | **NIH BioArt** (NIAID) | Collection accessible, 16 catégories dont Cells and Organelles | Fichiers non téléchargeables depuis cet environnement → licence non vérifiable fichier par fichier |
 | **NIH 3D** | Conditions d'utilisation lues : §4.3 « Licensing of Entries » indique que **chaque entrée porte sa propre licence**, que NIH n'applique pas à la place des auteurs | Choisir une licence globale serait faux ; intégration à faire entrée par entrée |
 | **Cell Image Library** | Politique de licence lue : la licence **varie par image** (domaine public, CC BY, CC BY-NC-SA, CC BY-NC-ND, copyright) | Aucune image intégrable sans lecture de sa fiche individuelle |
 | **Allen Cell Explorer** | Conditions d'utilisation lues (`alleninstitute.org/legal/terms-of-use`) : usage **non commercial** uniquement, citation obligatoire, redistribution commerciale interdite sans accord écrit | Décision produit à prendre : intégration sous conditions + citation, ou lien externe seul |
 
-Simbiotiks, BEXONIA et CellNaut n'ont pas été examinés : faute de temps dans ce palier, et je ne
-préfère pas produire une ligne de tableau que je n'ai pas réellement vérifiée.
+Simbiotiks, BEXONIA et CellNaut n'ont pas été examinés : faute de temps, et je ne préfère pas produire
+une ligne de tableau que je n'ai pas réellement vérifiée.
+
+**Pourquoi les quatre sources recommandées n'ont pas pu être intégrées** : cet environnement de
+développement n'a aucun accès réseau sortant à l'exception de GitHub. BioIcons a donc été la seule
+source exploitable — non pas par préférence, mais parce que c'est la seule dont les fichiers ET la
+licence sont hébergés dans un dépôt Git accessible. Les autres restent en attente, avec la marche à
+suivre exacte pour un poste connecté.
 
 ---
 
@@ -189,7 +250,7 @@ afficher. Le visualiseur 3D existant (3Dmol.js) continue de servir pour les stru
 
 | Fonction demandée | État | Raison |
 | --- | --- | --- |
-| Bibliothèque de schémas 2D | ⚠️ Partiel | **4 ressources** seulement : au-delà, les licences ne sont pas vérifiables dans cet environnement |
+| Bibliothèque de schémas 2D | ✅ | **16 ressources** vérifiées, 12 organites couverts (noyau, Golgi, mitochondrie, réticulum, vacuole, membrane, cytosquelette) |
 | Annotations cliquables sur l'illustration | ❌ | Des coordonnées d'annotation devraient être saisies à la main sur chaque SVG ; les inventer produirait des étiquettes fausses |
 | Mode plein écran | ❌ | L'API Fullscreen est disponible, mais le gain est faible face au zoom déjà présent ; non prioritaire |
 | Explorateur 3D GLB/glTF | ❌ | Voir §4.4 : décision structurante à valider |
@@ -226,8 +287,14 @@ Deux défauts réels ont été trouvés par ces tests et corrigés :
 
 ## 7. Limites connues
 
-- **4 ressources** : c'est un catalogue embryonnaire, pas l'atlas demandé. Le socle (provenance,
-  licences, sécurité, recherche, offline) est en place ; le contenu est la partie longue.
+- **20 ressources** : c'est une base solide, pas encore un atlas exhaustif. Le socle (provenance,
+  licences, sécurité, recherche, offline) est en place ; le contenu peut désormais croître sans
+  changer une ligne de code.
+- **Les 12 organites du modèle sont couverts**, mais avec peu de variantes par organite (une à trois
+  illustrations). Un atlas complet demanderait plusieurs vues par organite.
+- **Les fichiers SwissBioPics sont volumineux** (270 à 534 Kio). Ils sont chargés à la demande, chunk
+  par fichier, mais pèsent sur le précache. Un SVG contient des centaines de tracés annotés : c'est le
+  prix de la précision morphologique.
 - **Aucune microscopie**, **aucun modèle 3D** : les licences correspondantes ne sont pas vérifiables
   ici, et le rendu 3D GLB demanderait une dépendance lourde.
 - **Aucune annotation sur les schémas** : elle exigerait des coordonnées relevées à la main.

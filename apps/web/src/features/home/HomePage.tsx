@@ -80,6 +80,8 @@ export default function HomePage() {
     label: d.nav[n.key],
     icon: n.icon,
     // Statut effectif issu du registre des modules (moteurs + capacités vérifiés), jamais de la seule déclaration de navigation.
+    // Le statut du registre prime : un module « paused » doit s'afficher « En pause », jamais
+    // « À venir » (ce qui laisserait croire qu'il reste à construire) ni « Disponible ».
     status: statusOf(n.to) ?? (n.available ? "available" : "planned"),
     available: (statusOf(n.to) ?? (n.available ? "available" : "planned")) === "available",
     detail:

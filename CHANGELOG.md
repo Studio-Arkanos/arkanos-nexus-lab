@@ -2,6 +2,209 @@
 
 Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont en UTC.
 
+## [0.15.0] — 2026-11-25 — Étude : le programme de chimie remplace la pause
+
+### Décision
+
+Le mode Étude sort de pause. Il n'est pas réécrit : il reçoit le contenu qui lui manquait. Une
+demande externe proposait de reconstruire le module de zéro ; confrontée au code réel, elle supposait
+des tables pédagogiques Supabase **inexistantes** et ignorait les moteurs déjà disponibles. L'audit
+préalable (`docs/AUDIT_ETUDE_PHASE0.md`) a servi à trier l'intention utile du reste.
+
+Le vrai problème n'était pas l'architecture : c'était qu'il n'y avait **rien à lire**. Trois parcours
+génériques, dont un de physique, ne font pas un manuel.
+
+### Ajouté — un paquet de contenu, sans dépendance
+
+`@nexus-lab/study-content` : textes, structures et références, **zéro dépendance d'exécution**, aucun
+calcul, aucun React. Le contenu pédagogique quitte `physics-engine`, où il n'avait rien à faire.
+
+**Une leçon entièrement rédigée** : *Pourquoi les chimistes comptent en moles* (Seconde, domaine
+*Quantité de matière*). Trois sections, trois niveaux de lecture (collège, lycée, adulte), trois
+exercices. Le premier domaine est complet ; les quatre autres domaines de Seconde sont déclarés avec
+leur objectif et affichés **« à venir »**.
+
+Pourquoi une seule leçon : mieux vaut une leçon juste qui prouve toute la chaîne — texte → formule →
+exercice corrigé → progression — que trente chapitres vides qui donnent l'illusion d'un programme.
+
+### Ajouté — les exercices ne contiennent pas leur réponse
+
+La réponse attendue est **recalculée** à la vérification, par les moteurs existants (`molarMass`,
+`balanceChemicalEquation`) — aucun n'est dupliqué. Comparaison à **tolérance relative** : 1 % d'erreur
+est accepté aussi bien sur 0,001 mol que sur 1 000 g.
+
+Conséquence : si un moteur se corrige, les exercices se corrigent. Et si un exercice est incohérent,
+un test échoue **avant** publication. Un manuel imprimé ne peut pas en dire autant.
+
+La virgule décimale française (`18,0`) est acceptée : la refuser aurait été un bug de localisation.
+
+### Ajouté — progression locale, sans compte
+
+Magasin IndexedDB `studyProgress` — **migration v3 → v4 purement additive**, aucun magasin existant
+touché. Une entrée par leçon : sections vues, exercices réussis, tentatives.
+
+Le modèle n'a **aucun champ** pour un nom, une note ou un classement. Ce n'est pas un manque de
+finition : les utilisateurs sont des mineurs, et une donnée qui n'existe pas ne peut pas fuir.
+
+### Décision — pas de moteur de rendu mathématique
+
+Ni KaTeX ni MathJax. Les formules sont du **texte structuré** avec une légende qui nomme chaque
+symbole. ~280 Ko de polices et de JS pour afficher `n = m / M` sur un Windows 8 / Opera 109 serait
+injustifiable ; une formule image serait de surcroît invisible pour un lecteur d'écran.
+
+### Rétabli — l'accès, sans rien supprimer
+
+`MODULES.study` repasse `available`, la navigation rouvre `/etude`. Les **parcours historiques**
+(`StudyPage`) et l'**écran de pause** sont conservés et testés : les parcours restent montés sous
+`/etude/parcours`. Le fichier de tests de la pause n'a pas été supprimé — il a été **retourné**, pour
+protéger l'invariant inverse : l'état affiché doit correspondre à l'état réel, et aucun changement de
+statut ne doit faire disparaître de code.
+
+### Tests
+
+**192 → 249**, 26 fichiers. Les 22 premiers vivent dans `@nexus-lab/study-content` et vérifient les
+invariants de structure et de sourçage, **sans charger un seul moteur** — c'est la preuve que le
+contenu est réellement indépendant du calcul. Les 35 autres, dans `apps/web`, couvrent la correction (cas justes, faux, arrondis
+d'élève, virgule), l'intégrité du contenu (références présentes, trois niveaux remplis, aucun exercice
+non corrigeable) et le parcours complet d'un élève à travers le DOM : saisie, vérification, réussite
+enregistrée, leçon terminée à 3/3.
+
+### Non vérifié
+
+Rendu visuel et performances sur le PC cible (Windows 8 + Opera 109). Le bac à sable n'a pas de
+navigateur graphique : ce point reste à valider sur machine, et il est annoncé comme tel.
+
+## [0.14.3] — 2026-11-15 — Atlas : SwissBioPics comble les organites manquants, sans IA
+
+### Décision
+
+Le commanditaire a écarté tout contenu généré par IA. SciGlyph (3 090 SVG, CC BY 4.0, mais **générés
+par IA** et l'auteur le déclare lui-même) est donc **exclu** du catalogue, malgré une licence
+irréprochable. La justesse scientifique prime sur la licence.
+
+### Trouvé : SwissBioPics
+
+Bibliothèque de **schémas cellulaires dessinés** du Swiss-Prot group (SIB Swiss Institute of
+Bioinformatics), utilisée par **UniProt** pour visualiser la localisation des protéines. Morphologie
+réaliste, localisations identifiées par **identifiants Gene Ontology**, publication *Database* 2022
+(DOI `10.1093/database/baac026`), Open Access CC BY 4.0.
+
+Les fichiers sont accessibles via le dépôt GitHub de BioIcons — l'une des rares sources que cet
+environnement peut réellement télécharger.
+
+### Ajouté — 4 ressources, licence CC BY 4.0
+
+| Ressource | Apport |
+| --- | --- |
+| **Cellule végétale annotée** | **chloroplaste**, vacuole, lysosome, peroxysome |
+| **Cellule animale annotée** | vue de référence complète |
+| **Chlamydomonas** | **chloroplaste ET flagelles** |
+| **Trypanosome** | **flagelle** |
+
+**Les trois organites qui manquaient — chloroplaste, lysosome, flagelle — sont comblés.** Les 12
+organites du modèle cellulaire sont désormais couverts.
+
+### Licence vérifiée par trois sources concordantes
+
+1. fichier `LICENSE` du dossier `static/icons/cc-by-4.0/` (texte intégral) ;
+2. page officielle `swissbiopics.org/help` : CC BY 4.0, crédit de SwissBioPics obligatoire ;
+3. article de publication Open Access sous CC BY 4.0.
+
+Crédit affiché : « SwissBioPics, SIB Swiss Institute of Bioinformatics, CC BY 4.0 ».
+
+### Corrigé
+
+- **`cc-by-4.0` manquait** dans le type `LicenseId` alors que la licence était déjà déclarée dans les
+  données.
+- **Deux tests figeaient l'état du catalogue** (quatre licences exactement, attribution contenant
+  forcément « BioIcons »). Ils vérifient désormais des **propriétés** : toute licence déclarée doit
+  correspondre à une ressource, et l'attribution doit nommer l'auteur réel — pas seulement la
+  plateforme de transit.
+
+### Mesures
+
+- 20 ressources · 2,96 Mio brut · ~800 Kio compressés · 5 licences
+- Précache : **131 entrées, 13,1 Mio** (contre 127 et 11,6 Mio)
+- Les 4 fichiers SwissBioPics pèsent lourd (270 à 534 Kio) mais restent en **chunks séparés**
+
+### Tests
+
+Web : **192 tests**, `typecheck` 0 erreur.
+
+## [0.14.2] — 2026-11-15 — Atlas BioLab : passage de 4 à 16 ressources vérifiées
+
+### Contexte
+
+Le catalogue de 0.14 ne comptait que 4 SVG, faute d'accès réseau dans l'environnement de
+développement. Le commanditaire a recommandé six sources : Sciicons, SciDraw, BioIcons, NIH BioArt,
+Bilogicons et BioDiorama.
+
+Cet environnement n'atteint en téléchargement **que GitHub**. Cinq des six sources restent donc
+inaccessibles — mais BioIcons contenait bien plus que le dossier `cc-0` déjà exploité.
+
+### Ajouté — 12 ressources, toutes vérifiées
+
+- **Collection Servier Medical Art** (`static/icons/cc-by-3.0/`), **86 SVG** disponibles, dont
+  **noyau, appareil de Golgi, vacuole et membrane** — précisément les organites qui manquaient.
+- 12 fichiers retenus : noyau, Golgi 2D et 3D, mitochondrie 3D, réticulum rugueux et 3D, vacuole,
+  contour de membrane, cellule 3D, cellule complète, centriole, microtubule.
+- **Licence CC BY 3.0 vérifiée** : fichier `LICENSE` du dossier (texte intégral), arborescence classée
+  par licence, et mention d'attribution de Servier (`smart.servier.com`) dans le README du dépôt.
+- **Chaque ressource porte son crédit** : « Servier Medical Art, via BioIcons — CC BY 3.0 ».
+- Les 12 fichiers ont été **téléchargés et inspectés** : aucun script, aucun gestionnaire
+  d'événements, aucune référence externe.
+
+### Ajouté — 4 sources en attente, avec leur marche à suivre
+
+Sciicons, SciDraw, Bilogicons et BioDiorama sont déclarées en `pending`, avec la raison exacte (site
+non joignable en téléchargement ici) et l'étape suivante pour un poste connecté. Aucune n'est
+intégrée à l'aveugle : une consultation gratuite n'implique pas un droit de réutilisation.
+
+### Performance
+
+- **1,5 Mio brut, 218 Kio compressés** pour les 12 SVG.
+- **Chargement à la demande** : un chunk distinct par SVG, chunk BioLab à 66 Kio. Ouvrir BioLab ne
+  télécharge pas 1,5 Mio.
+- Précache : **127 entrées, 11,6 Mio** (contre 117 et 10,0 Mio).
+
+### Tests
+
+- **+2 tests** de conformité juridique : toute licence à attribution obligatoire **doit** avoir auteur,
+  crédit et URL source renseignés ; toute ressource doit citer une licence déclarée et sa méthode de
+  vérification.
+- Le test « filtre par licence » ne fige plus le catalogue à CC0 : il vérifie que chaque filtre
+  correspond exactement aux ressources qui portent la licence.
+- Web : **192 tests**. `typecheck` 0 erreur.
+
+### Limites connues
+
+Trois organites restent sans illustration : **chloroplaste, flagelle, lysosome**. Aucun SVG de ces
+organites n'existe dans les 2 830 fichiers de BioIcons — ce n'est pas un oubli.
+
+## [0.14.1] — 2026-11-15 — Mode Étude mis en pause (réversible)
+
+### Contexte
+
+Décision produit : suspendre l'accès au mode Étude le temps d'arrêter son périmètre définitif. Le code
+livré en 0.13 est complet et fonctionnel — il n'a **pas** été supprimé.
+
+### Modifié
+
+- **Nouveau statut de module `paused`**, distinct de `disabled`. `disabled` est un constat technique
+  (« indisponible sur cet appareil ») ; `paused` est un choix éditorial, jamais écrasé par la
+  résolution d'exécution.
+- **Entrée de navigation conservée**, `available: false` : la réactivation tient en un mot.
+- **Les trois routes `/etude`** affichent un écran d'explication. Pas de 404 : un lien qui échoue sans
+  explication se lit comme une panne.
+- **`StudyPage` intact et toujours exporté** : les tests qui le montent directement passent, ce qui
+  prouve que rien n'a été cassé.
+
+### Tests
+
+- **+5 tests** (`studyPaused.test.tsx`) qui échouent si la pause est levée par inadvertance, si
+  l'entrée de navigation est supprimée, ou si les libellés du statut disparaissent.
+- Web : 166 tests / 20 fichiers. `typecheck` 0 erreur, build vert.
+
 ## [0.14] — 2026-11-15 — BioLab Visual Atlas : catalogue de ressources vérifiées, provenance visible
 
 ### Contexte
