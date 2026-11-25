@@ -2,6 +2,53 @@
 
 Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont en UTC.
 
+## [0.15.1] — 2026-11-25 — Atlas : cytosquelette renforcé, chiffres du projet corrigés
+
+### Ajouté — 3 ressources au cytosquelette (20 → 23)
+
+Le cytosquelette était le domaine le plus mal desservi : trois ressources, aucune montrant un type de
+filament isolé. Trois fichiers le complètent :
+
+| Ressource | Licence | Auteur |
+| --- | --- | --- |
+| F-actine — structure hélicoïdale | CC BY 4.0 | Hugo Wioland |
+| Filament intermédiaire | CC BY 3.0 | Servier Medical Art |
+| Filament d'actine simplifié | CC BY 3.0 | Servier Medical Art |
+
+Chacun est vérifié **deux fois** dans le même dépôt : le fichier est rangé dans le dossier de licence
+`static/icons/{licence}/` dont le `LICENSE` contient le texte intégral, **et** l'index du dépôt
+`icons.json` associe au même nom la même licence et le même auteur. Les trois fichiers ont été
+téléchargés et inspectés avant intégration : aucun script, aucun gestionnaire d'événement.
+
+Aucune illustration générée par IA. Les trois proviennent d'Inkscape ou d'une suite vectorielle.
+
+### Corrigé — trois erreurs factuelles dans mes propres documents
+
+La vérification après merge a mis au jour des chiffres périmés, laissés par les passes successives
+0.14.1 → 0.14.3 qui avaient mis à jour les titres sans l'intérieur :
+
+1. **`docs/BIOLAB_VISUAL_ATLAS.md` §3.1** annonçait « 4 ressources » en documentant les 20.
+2. **§5** annonçait « 16 ressources ».
+3. **§6** annonçait 420 tests (le vrai total au moment de la rédaction était 404, et il est de 446
+   aujourd'hui) et 117 entrées de précache (réellement 138 avant cet ajout, 141 après).
+
+Le CHANGELOG de 0.15.0 annonçait par ailleurs « 192 → 249, 26 fichiers » en confondant le total du
+dépôt avec le décompte du web. Corrigé aussi : web 192 → 227 sur 25 fichiers, plus 22 dans le nouveau
+paquet `study-content`.
+
+### Constat — quatre organites restent sans vue isolée
+
+`lysosome`, `chloroplast`, `flagell*`, `peroxisome` et `nucleolus` renvoient **zéro** résultat sous
+licence réutilisable dans BioIcons. Ces quatre organites ne sont visibles que dans les vues d'ensemble
+(SwissBioPics), jamais isolés. Ce n'est pas un oubli : c'est une limite des sources disponibles depuis
+cet environnement, et elle est désormais écrite dans le document de l'atlas.
+
+### Tests
+
+`typecheck` : 0 erreur. Web : **227** tests. `build` : **141 entrées de précache**, 13,2 Mio, un chunk
+par SVG (`servier-f-actin` 51,7 Kio, `servier-actine-filament` 38,8 Kio,
+`servier-intermediate-filament` 12,2 Kio).
+
 ## [0.15.0] — 2026-11-25 — Étude : le programme de chimie remplace la pause
 
 ### Décision
