@@ -138,8 +138,33 @@ BioIcons — CC BY 3.0 ».
 | Centriole | `centriole.svg` | 53 Kio | `cytoskeleton` |
 | Microtubule | `microtubule.svg` | 94 Kio | `cytoskeleton` |
 
-Total du catalogue : **16 ressources**, 1,5 Mio brut, **218 Kio compressés**, toutes disponibles hors
-ligne. Les fichiers sont chargés **à la demande** (un chunk distinct par SVG, 66 Kio pour le chunk
+**Collection CC BY 4.0 — SwissBioPics (SIB Swiss Institute of Bioinformatics)**
+
+Découverte décisive, et la seule qui satisfait la contrainte « pas d'IA » posée par le commanditaire.
+SwissBioPics produit des **schémas cellulaires dessinés**, morphologiquement réalistes, avec des
+localisations subcellulaires identifiées par **identifiants Gene Ontology** (par exemple `SL0243`).
+C'est la bibliothèque utilisée par **UniProt** pour visualiser la localisation des protéines.
+
+Vérification de licence par **trois sources concordantes** : fichier `LICENSE` du dossier
+`static/icons/cc-by-4.0/`, page officielle `swissbiopics.org/help` (« The images are licensed under a
+Creative Commons Attribution 4.0 International (CC BY 4.0) License […] as long as you credit
+SwissBioPics as the source »), et article de publication *Database* 2022, DOI
+`10.1093/database/baac026`, Open Access sous CC BY 4.0.
+
+| Ressource | Fichier | Taille | Organites |
+| --- | --- | --- | --- |
+| Cellule végétale annotée | `Plant_cells.svg` | 534 Kio | chloroplaste, vacuole, lysosome, noyau, mitochondrie, Golgi, RE, paroi |
+| Cellule animale annotée | `Animal_cells.svg` | 371 Kio | noyau, mitochondrie, Golgi, RE, lysosome, cytosquelette |
+| Chlamydomonas | `Chlamydomona_cells.svg` | 272 Kio | **chloroplaste et flagelles** |
+| Trypanosome | `Trypanosoma.svg` | 281 Kio | **flagelle**, noyau, mitochondrie |
+
+Crédit affiché : « SwissBioPics, SIB Swiss Institute of Bioinformatics, CC BY 4.0 ».
+
+**Ces quatre ressources comblent les trois organites qui manquaient** — chloroplaste, lysosome et
+flagelle — sans recourir à la moindre illustration générée par IA.
+
+Total du catalogue : **20 ressources**, 2,96 Mio brut, **~800 Kio compressés**, toutes disponibles hors
+ligne. Les 12 organites du modèle cellulaire sont couverts. Les fichiers sont chargés **à la demande** (un chunk distinct par SVG, 66 Kio pour le chunk
 BioLab) : ouvrir BioLab ne télécharge donc pas 1,5 Mio.
 
 ### 3.2 Examinées mais **non intégrées** (4 sources)
@@ -262,11 +287,14 @@ Deux défauts réels ont été trouvés par ces tests et corrigés :
 
 ## 7. Limites connues
 
-- **16 ressources** : c'est une base solide, pas encore un atlas exhaustif. Le socle (provenance,
+- **20 ressources** : c'est une base solide, pas encore un atlas exhaustif. Le socle (provenance,
   licences, sécurité, recherche, offline) est en place ; le contenu peut désormais croître sans
   changer une ligne de code.
-- **Trois organites restent sans illustration** : chloroplaste, flagelle et lysosome. Aucun SVG de ces
-  organites n'existe dans BioIcons (recherche sur les 2 830 fichiers du dépôt). Ce n'est pas un oubli.
+- **Les 12 organites du modèle sont couverts**, mais avec peu de variantes par organite (une à trois
+  illustrations). Un atlas complet demanderait plusieurs vues par organite.
+- **Les fichiers SwissBioPics sont volumineux** (270 à 534 Kio). Ils sont chargés à la demande, chunk
+  par fichier, mais pèsent sur le précache. Un SVG contient des centaines de tracés annotés : c'est le
+  prix de la précision morphologique.
 - **Aucune microscopie**, **aucun modèle 3D** : les licences correspondantes ne sont pas vérifiables
   ici, et le rendu 3D GLB demanderait une dépendance lourde.
 - **Aucune annotation sur les schémas** : elle exigerait des coordonnées relevées à la main.

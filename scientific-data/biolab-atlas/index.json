@@ -38,6 +38,15 @@
       "modificationAllowed": false,
       "commercialUseAllowed": false,
       "summaryFr": "Aucune réutilisation autorisée : la ressource n'est accessible que par un lien vers son site d'origine."
+    },
+    {
+      "id": "cc-by-4.0",
+      "name": "Creative Commons Attribution 4.0 International",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "attributionRequired": true,
+      "modificationAllowed": true,
+      "commercialUseAllowed": true,
+      "summaryFr": "Attribution obligatoire (crédit + lien vers la licence) ; modification et usage commercial autorisés."
     }
   ],
   "resources": [
@@ -442,6 +451,130 @@
       "offlineAvailable": true,
       "validationStatus": "verified",
       "notesFr": "Structure d'un microtubule à partir des dimères de tubuline. Représentation idéalisée : la dynamique d'assemblage n'est pas figurée."
+    },
+    {
+      "id": "swissbiopics-plant-cell",
+      "title": "Cellule végétale — schéma annoté SwissBioPics",
+      "structureKeys": [
+        "membrane",
+        "wall",
+        "vacuole",
+        "chloroplast",
+        "nucleus",
+        "mitochondria",
+        "golgi",
+        "er"
+      ],
+      "resourceType": "diagram_2d",
+      "assetPath": "assets/swissbiopics-plant-cell.svg",
+      "format": "SVG",
+      "bytes": 546712,
+      "viewBox": "0.0 0.0 1050.0 882.0",
+      "author": "SwissBioPics — Swiss-Prot group, SIB Swiss Institute of Bioinformatics",
+      "authorUrl": "https://www.swissbiopics.org/",
+      "sourceName": "SwissBioPics (via BioIcons)",
+      "sourceUrl": "https://bioicons.com/icons/cc-by-4.0/Microbiology/SwissBioPics/Plant_cells.svg",
+      "repositoryUrl": "https://github.com/duerrsimon/bioicons",
+      "licenseId": "cc-by-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseVerifiedAt": "2026-11-15",
+      "licenseVerifiedHow": "Trois vérifications concordantes : (1) fichier LICENSE du dossier `static/icons/cc-by-4.0/` de duerrsimon/bioicons, texte intégral CC BY 4.0 ; (2) page de licence officielle de SwissBioPics (swissbiopics.org/help) déclarant les images sous CC BY 4.0, avec obligation de créditer SwissBioPics ; (3) article de publication (Database, 2022, DOI 10.1093/database/baac026), Open Access sous CC BY 4.0. Le fichier lui-même porte le lien de licence en xlink:href.",
+      "attribution": "Cellule végétale — schéma annoté SwissBioPics — SwissBioPics, SIB Swiss Institute of Bioinformatics, CC BY 4.0",
+      "scientificQuality": "verified_source",
+      "offlineAvailable": true,
+      "validationStatus": "verified",
+      "notesFr": "Schéma de référence avec localisations subcellulaires identifiées par identifiants Gene Ontology (par exemple SL0243). Couvre chloroplaste, vacuole, peroxysome, lysosome. Morphologie réaliste mais échelle non respectée (mention explicite des auteurs)."
+    },
+    {
+      "id": "swissbiopics-animal-cell",
+      "title": "Cellule animale — schéma annoté SwissBioPics",
+      "structureKeys": [
+        "membrane",
+        "nucleus",
+        "mitochondria",
+        "golgi",
+        "er",
+        "lysosome",
+        "cytoskeleton"
+      ],
+      "resourceType": "diagram_2d",
+      "assetPath": "assets/swissbiopics-animal-cell.svg",
+      "format": "SVG",
+      "bytes": 379936,
+      "viewBox": "0.0 0.0 1050.0 882.0",
+      "author": "SwissBioPics — Swiss-Prot group, SIB Swiss Institute of Bioinformatics",
+      "authorUrl": "https://www.swissbiopics.org/",
+      "sourceName": "SwissBioPics (via BioIcons)",
+      "sourceUrl": "https://bioicons.com/icons/cc-by-4.0/Microbiology/SwissBioPics/Animal_cells.svg",
+      "repositoryUrl": "https://github.com/duerrsimon/bioicons",
+      "licenseId": "cc-by-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseVerifiedAt": "2026-11-15",
+      "licenseVerifiedHow": "Trois vérifications concordantes : (1) fichier LICENSE du dossier `static/icons/cc-by-4.0/` de duerrsimon/bioicons, texte intégral CC BY 4.0 ; (2) page de licence officielle de SwissBioPics (swissbiopics.org/help) déclarant les images sous CC BY 4.0, avec obligation de créditer SwissBioPics ; (3) article de publication (Database, 2022, DOI 10.1093/database/baac026), Open Access sous CC BY 4.0. Le fichier lui-même porte le lien de licence en xlink:href.",
+      "attribution": "Cellule animale — schéma annoté SwissBioPics — SwissBioPics, SIB Swiss Institute of Bioinformatics, CC BY 4.0",
+      "scientificQuality": "verified_source",
+      "offlineAvailable": true,
+      "validationStatus": "verified",
+      "notesFr": "Schéma de référence d'une cellule animale, avec localisations subcellulaires au format Gene Ontology. Morphologie réaliste, échelle non respectée."
+    },
+    {
+      "id": "swissbiopics-chlamydomonas",
+      "title": "Chlamydomonas — chloroplaste et flagelles",
+      "structureKeys": [
+        "chloroplast",
+        "flagellum",
+        "membrane",
+        "nucleus",
+        "mitochondria"
+      ],
+      "resourceType": "diagram_2d",
+      "assetPath": "assets/swissbiopics-chlamydomonas.svg",
+      "format": "SVG",
+      "bytes": 278562,
+      "viewBox": "0.0 0.0 616.47 810.466",
+      "author": "SwissBioPics — Swiss-Prot group, SIB Swiss Institute of Bioinformatics",
+      "authorUrl": "https://www.swissbiopics.org/",
+      "sourceName": "SwissBioPics (via BioIcons)",
+      "sourceUrl": "https://bioicons.com/icons/cc-by-4.0/Microbiology/SwissBioPics/Chlamydomona_cells.svg",
+      "repositoryUrl": "https://github.com/duerrsimon/bioicons",
+      "licenseId": "cc-by-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseVerifiedAt": "2026-11-15",
+      "licenseVerifiedHow": "Trois vérifications concordantes : (1) fichier LICENSE du dossier `static/icons/cc-by-4.0/` de duerrsimon/bioicons, texte intégral CC BY 4.0 ; (2) page de licence officielle de SwissBioPics (swissbiopics.org/help) déclarant les images sous CC BY 4.0, avec obligation de créditer SwissBioPics ; (3) article de publication (Database, 2022, DOI 10.1093/database/baac026), Open Access sous CC BY 4.0. Le fichier lui-même porte le lien de licence en xlink:href.",
+      "attribution": "Chlamydomonas — chloroplaste et flagelles — SwissBioPics, SIB Swiss Institute of Bioinformatics, CC BY 4.0",
+      "scientificQuality": "verified_source",
+      "offlineAvailable": true,
+      "validationStatus": "verified",
+      "notesFr": "Unique ressource du catalogue montrant à la fois le chloroplaste et les flagelles. Algue verte unicellulaire modèle en biologie végétale."
+    },
+    {
+      "id": "swissbiopics-trypanosoma",
+      "title": "Trypanosome — flagelle et glycosome",
+      "structureKeys": [
+        "flagellum",
+        "membrane",
+        "nucleus",
+        "mitochondria"
+      ],
+      "resourceType": "diagram_2d",
+      "assetPath": "assets/swissbiopics-trypanosoma.svg",
+      "format": "SVG",
+      "bytes": 288027,
+      "viewBox": "0.0 0.0 1190.55 957.89",
+      "author": "SwissBioPics — Swiss-Prot group, SIB Swiss Institute of Bioinformatics",
+      "authorUrl": "https://www.swissbiopics.org/",
+      "sourceName": "SwissBioPics (via BioIcons)",
+      "sourceUrl": "https://bioicons.com/icons/cc-by-4.0/Microbiology/SwissBioPics/Trypanosoma.svg",
+      "repositoryUrl": "https://github.com/duerrsimon/bioicons",
+      "licenseId": "cc-by-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseVerifiedAt": "2026-11-15",
+      "licenseVerifiedHow": "Trois vérifications concordantes : (1) fichier LICENSE du dossier `static/icons/cc-by-4.0/` de duerrsimon/bioicons, texte intégral CC BY 4.0 ; (2) page de licence officielle de SwissBioPics (swissbiopics.org/help) déclarant les images sous CC BY 4.0, avec obligation de créditer SwissBioPics ; (3) article de publication (Database, 2022, DOI 10.1093/database/baac026), Open Access sous CC BY 4.0. Le fichier lui-même porte le lien de licence en xlink:href.",
+      "attribution": "Trypanosome — flagelle et glycosome — SwissBioPics, SIB Swiss Institute of Bioinformatics, CC BY 4.0",
+      "scientificQuality": "verified_source",
+      "offlineAvailable": true,
+      "validationStatus": "verified",
+      "notesFr": "Parasite flagellé, modèle d'étude du flagelle et de la locomotion cellulaire. Schéma morphologique de référence, échelle non respectée."
     }
   ],
   "pendingResources": [
@@ -508,6 +641,14 @@
       "sourceUrl": "https://www.biodiorama.com/",
       "reasonFr": "Source recommandée par le commanditaire. Non vérifiée : le site n'est pas joignable depuis cet environnement, et ses conditions de réutilisation n'ont pas pu être lues.",
       "nextStepFr": "Lire les conditions d'utilisation ; si la licence est ambiguë, la ressource reste en attente (une consultation gratuite n'implique pas un droit de réutilisation)."
+    },
+    {
+      "id": "sciglyph",
+      "title": "SciGlyph — 3 090 SVG de biologie cellulaire (dépôt GitHub)",
+      "sourceName": "SciGlyph (ZengZichao)",
+      "sourceUrl": "https://github.com/ZengZichao/SciGlyph",
+      "reasonFr": "Licence irréprochable (assets en CC BY 4.0 déclarés dans LICENSE-ASSETS et dans chaque fichier via data-license), fichiers propres et légers, et couverture des organites manquants. Écarté pour une raison non juridique : les 3 090 SVG sont générés par IA, ce que l'auteur déclare explicitement dans son README. Le commanditaire a exclu tout contenu généré par IA, la justesse scientifique n'étant pas garantie.",
+      "nextStepFr": "Réexaminer uniquement si la politique change : la licence, elle, ne bloque rien."
     }
   ]
 }

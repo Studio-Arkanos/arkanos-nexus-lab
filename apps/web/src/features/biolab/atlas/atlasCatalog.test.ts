@@ -25,9 +25,19 @@ import {
 } from "./atlasCatalog";
 
 describe("atlas — intégrité de la provenance", () => {
-  it("déclare au moins une ressource et quatre licences", () => {
+  it("déclare des ressources et une licence pour chacune, sans licence orpheline", () => {
     expect(ATLAS_RESOURCES.length).toBeGreaterThan(0);
-    expect(ATLAS_LICENSES).toHaveLength(4);
+    expect(ATLAS_LICENSES.length).toBeGreaterThan(0);
+    // Une licence redistribuable déclarée mais portée par aucune ressource est du bruit dans le
+    // filtre de l'interface. Les licences restrictives (non commerciales, tous droits réservés)
+    // font exception : elles existent comme vocabulaire pour qualifier les sources écartées.
+    for (const lic of ATLAS_LICENSES) {
+      if (!lic.commercialUseAllowed) continue;
+      expect(
+        ATLAS_RESOURCES.some((r) => r.licenseId === lic.id),
+        `licence redistribuable déclarée sans ressource : ${lic.id}`,
+      ).toBe(true);
+    }
   });
 
   it("chaque ressource a une licence connue, un auteur, une source et une date de vérification", () => {
@@ -38,7 +48,11 @@ describe("atlas — intégrité de la provenance", () => {
       expect(r.licenseVerifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       // La méthode de vérification doit être décrite : « vérifié » sans dire comment ne vaut rien.
       expect(r.licenseVerifiedHow.length).toBeGreaterThan(40);
-      expect(r.attribution).toContain("BioIcons");
+      // L'attribution doit nommer l'auteur réel ET la source : « via BioIcons » ne suffit pas,
+      // c'est Servier ou SwissBioPics qui doivent être crédités.
+      const authorKey = (r.author.split("—")[0] ?? r.author).trim().slice(0, 10);
+      expect(r.attribution).toContain(authorKey);
+      expect(r.attribution.length).toBeGreaterThan(20);
     }
   });
 

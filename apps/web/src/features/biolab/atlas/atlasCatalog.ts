@@ -37,7 +37,12 @@ export const ATLAS_SCHEMA_VERSION = 1;
  * Licences
  * ------------------------------------------------------------------------ */
 
-export type LicenseId = "cc0-1.0" | "cc-by-3.0" | "cc-by-nc-sa-4.0" | "all-rights-reserved";
+export type LicenseId =
+  | "cc0-1.0"
+  | "cc-by-3.0"
+  | "cc-by-4.0"
+  | "cc-by-nc-sa-4.0"
+  | "all-rights-reserved";
 
 export interface AtlasLicense {
   id: LicenseId;

@@ -2,6 +2,63 @@
 
 Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont en UTC.
 
+## [0.14.3] — 2026-11-15 — Atlas : SwissBioPics comble les organites manquants, sans IA
+
+### Décision
+
+Le commanditaire a écarté tout contenu généré par IA. SciGlyph (3 090 SVG, CC BY 4.0, mais **générés
+par IA** et l'auteur le déclare lui-même) est donc **exclu** du catalogue, malgré une licence
+irréprochable. La justesse scientifique prime sur la licence.
+
+### Trouvé : SwissBioPics
+
+Bibliothèque de **schémas cellulaires dessinés** du Swiss-Prot group (SIB Swiss Institute of
+Bioinformatics), utilisée par **UniProt** pour visualiser la localisation des protéines. Morphologie
+réaliste, localisations identifiées par **identifiants Gene Ontology**, publication *Database* 2022
+(DOI `10.1093/database/baac026`), Open Access CC BY 4.0.
+
+Les fichiers sont accessibles via le dépôt GitHub de BioIcons — l'une des rares sources que cet
+environnement peut réellement télécharger.
+
+### Ajouté — 4 ressources, licence CC BY 4.0
+
+| Ressource | Apport |
+| --- | --- |
+| **Cellule végétale annotée** | **chloroplaste**, vacuole, lysosome, peroxysome |
+| **Cellule animale annotée** | vue de référence complète |
+| **Chlamydomonas** | **chloroplaste ET flagelles** |
+| **Trypanosome** | **flagelle** |
+
+**Les trois organites qui manquaient — chloroplaste, lysosome, flagelle — sont comblés.** Les 12
+organites du modèle cellulaire sont désormais couverts.
+
+### Licence vérifiée par trois sources concordantes
+
+1. fichier `LICENSE` du dossier `static/icons/cc-by-4.0/` (texte intégral) ;
+2. page officielle `swissbiopics.org/help` : CC BY 4.0, crédit de SwissBioPics obligatoire ;
+3. article de publication Open Access sous CC BY 4.0.
+
+Crédit affiché : « SwissBioPics, SIB Swiss Institute of Bioinformatics, CC BY 4.0 ».
+
+### Corrigé
+
+- **`cc-by-4.0` manquait** dans le type `LicenseId` alors que la licence était déjà déclarée dans les
+  données.
+- **Deux tests figeaient l'état du catalogue** (quatre licences exactement, attribution contenant
+  forcément « BioIcons »). Ils vérifient désormais des **propriétés** : toute licence déclarée doit
+  correspondre à une ressource, et l'attribution doit nommer l'auteur réel — pas seulement la
+  plateforme de transit.
+
+### Mesures
+
+- 20 ressources · 2,96 Mio brut · ~800 Kio compressés · 5 licences
+- Précache : **131 entrées, 13,1 Mio** (contre 127 et 11,6 Mio)
+- Les 4 fichiers SwissBioPics pèsent lourd (270 à 534 Kio) mais restent en **chunks séparés**
+
+### Tests
+
+Web : **192 tests**, `typecheck` 0 erreur.
+
 ## [0.14.2] — 2026-11-15 — Atlas BioLab : passage de 4 à 16 ressources vérifiées
 
 ### Contexte
