@@ -1,6 +1,6 @@
 # 0023 — Étude 0.15 : contenu pédagogique séparé, correction calculée, progression locale
 
-- **Statut** : acceptée
+- **Statut** : acceptée, puis **révisée par [0024](0024-mode-etude-nouvelle-pause.md)** le 2026-11-25 (accès refermé ; le contenu et l'architecture restent)
 - **Date** : 2026-11-25
 - **Remplace** : [0022](0022-mode-etude-en-pause.md) (la pause est levée)
 - **Complète** : [0019](0019-mode-etude-parcours-guides.md) (les parcours guidés restent)
