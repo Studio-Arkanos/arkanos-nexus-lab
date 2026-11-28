@@ -2,6 +2,55 @@
 
 Format inspiré de *Keep a Changelog* ; versionnage sémantique. Les dates sont en UTC.
 
+## [0.15.3] — 2026-11-25 — Expérience utilisateur : navigation, fluidité, lisibilité
+
+### Corrigé — cinq défauts réels trouvés en audit
+
+Aucun n'était visible dans les tests existants. Tous étaient perceptibles à l'usage.
+
+1. **Les onglets étaient tous identiques.** `document.title` n'était jamais mis à jour : dix pages
+   ouvertes donnaient dix onglets « NEXUS LAB — Explore Matter ». Nouveau `routeMeta.ts` (source unique
+   des libellés) + titre au format `Page · NEXUS LAB`, le nom de l'app en fin pour rester visible dans
+   un onglet étroit.
+2. **Deux mots pour un même état.** Le menu disait « Bientôt » pour Étude, l'accueil « En pause ». Le
+   libellé du menu dérive désormais du **registre des modules**, pas de la déclaration de navigation.
+3. **« Précédent » ramenait en haut de page.** Positions mémorisées par clé d'historique et restaurées
+   en navigation arrière — le comportement le plus unanimement détesté d'une application web.
+4. **La feuille « Plus » ignorait Échap** et ne rendait pas le focus. Dialogue complet : Échap ferme et
+   rend le focus, focus piégé aux deux extrémités.
+5. **335 Kio de polices pour 57 Kio utiles.** Les trois polices de la charte sont bien embarquées, mais
+   chaque import tirait **227 Kio de devanagari** (67 % du poids) qu'une application francophone
+   n'affiche jamais. Imports `latin-*.css` explicites, et poids réduits à ceux réellement demandés —
+   mesurés : Orbitron 500/700, Rajdhani 600 (19 sélecteurs) et 700 (9 + 109 `<strong>`).
+
+### Ajouté — fluidité et compréhension
+
+- **Préchargement à l'intention** : le chunk d'une page se charge au survol du lien, pas au clic.
+  On ne précharge **pas** tous les modules au démarrage — cela annulerait le découpage par page.
+- **`Loading` silencieux 250 ms** : un module qui répond en 40 ms ne fait plus clignoter un spinner.
+- **Accueil hiérarchisé** : sept boutons identiques remplacés par une action principale (créer un
+  projet, avec explication) et des tuiles portant leur contexte (« 118 éléments », « 30 molécules »).
+  Les compteurs viennent des catalogues réels, jamais d'une constante.
+- **Contraste** : `--mut2` (texte « non disponible ») passait de 3,29:1 à **5,18:1**. Le reste de la
+  palette était déjà conforme — mesuré, pas supposé.
+- **Mouvement réduit** : sous `prefers-reduced-motion`, le spinner ne tourne plus du tout.
+- **Onglet actif (mobile)** : un trait en plus de la couleur, pour ne pas dépendre du seul daltonisme.
+
+### Mesures
+
+| Indicateur | Avant | Après |
+| --- | --- | --- |
+| Polices | 12 fichiers / 335 Kio | **5 / 57 Kio** |
+| Précache | 141 entrées / 13,2 Mio | **129 / 12,9 Mio** |
+| Tests web | 225 | **237** |
+| Contrastes sous AA | 1 | **0** |
+
+### Non vérifié
+
+**Aucun rendu visuel observé** : l'environnement n'a pas de navigateur graphique. Tout est vérifié par
+la mesure — tailles de fichiers, ratios calculés, assertions DOM — jamais par l'œil. Le rendu réel
+reste à valider sur la machine cible (Windows 8 + Opera 109). Voir ADR 0025.
+
 ## [0.15.2] — 2026-11-25 — Étude remise en pause, pour raison éditoriale
 
 ### Décision

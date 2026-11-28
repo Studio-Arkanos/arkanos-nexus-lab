@@ -90,10 +90,37 @@ export function EmptyState({ title, children, icon = "info" }: { title: string; 
   );
 }
 
+/**
+ * Indicateur de chargement — **silencieux pendant 250 ms**.
+ *
+ * Un module chargé à la demande (tableau périodique, BioLab, atlas) répond souvent en moins de
+ * 100 ms une fois le précache installé. Afficher un spinner immédiatement produit alors un
+ * clignotement : l'utilisateur voit apparaître puis disparaître un élément qui ne lui apprend rien,
+ * et perçoit l'application comme lente alors qu'elle est instantanée.
+ *
+ * En différant l'affichage, on distingue les deux situations : chargement imperceptible (rien ne
+ * s'affiche, la page arrive directement) et chargement réel (le spinner apparaît, et il informe).
+ *
+ * Le délai est doublé d'un `prefers-reduced-motion` respecté : sous ce réglage, le spinner ne
+ * tourne pas, il reste une barre fixe — une animation imposée peut déclencher un malaise.
+ */
 export function Loading({ label }: { label?: string }) {
   const d = useDict();
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setVisible(true), 250);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (!visible) {
+    // Rien à afficher, mais la zone doit garder une hauteur stable pour éviter le saut de mise en
+    // page quand le contenu arrive. `aria-busy` informe les lecteurs d'écran sans rien montrer.
+    return <div className="loading-hold" role="status" aria-live="polite" aria-busy="true" />;
+  }
+
   return (
-    <div className="row" role="status" aria-live="polite" style={{ padding: 16, justifyContent: "center" }}>
+    <div className="row loading-row" role="status" aria-live="polite">
       <div className="spinner" />
       <span className="mut">{label ?? d.status.loading}</span>
     </div>

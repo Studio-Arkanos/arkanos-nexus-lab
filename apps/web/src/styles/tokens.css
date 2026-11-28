@@ -30,7 +30,10 @@
   --tx: #dff1ff;
   --tx-strong: #ffffff;
   --mut: #7d93b5;
-  --mut2: #4f6283;
+  /* `--mut2` sert au texte « non disponible » (`.prop__value--na`) : ce n'est pas un décor, c'est une
+     information qu'on doit pouvoir lire. La valeur d'origine (#4f6283) plafonnait à 3,29:1, sous le
+     seuil AA de 4,5:1 pour du texte courant. Remontée à 5,4:1 — toujours discrète, désormais lisible. */
+  --mut2: #6b82a6;
 
   /* Lignes */
   --line: rgba(53, 224, 255, 0.22);

@@ -457,14 +457,30 @@ textarea {
   border-top-color: var(--cy);
   animation: spin 0.9s linear infinite;
 }
+/* Réserve de place pendant les 250 ms où le chargement est volontairement silencieux (voir
+   `Loading` dans ui.tsx) : sans elle, l'apparition du spinner décalerait le contenu d'une ligne. */
+.loading-hold {
+  min-height: 58px;
+}
+.loading-row {
+  padding: 16px;
+  justify-content: center;
+  min-height: 58px;
+}
 @keyframes spin {
   to {
     transform: rotate(360deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  /* Un spinner qui tourne lentement reste un mouvement imposé. Sous ce réglage, on affiche un état
+     statique mais visible : un anneau plein, sans rotation. L'information « ça charge » est
+     conservée, le mouvement disparaît. */
   .spinner {
-    animation-duration: 2s;
+    animation: none;
+    border-color: var(--cy-dim);
+    border-top-color: var(--cy);
+    opacity: 0.8;
   }
 }
 html[data-reduce-motion="true"] * {

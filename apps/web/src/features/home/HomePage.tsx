@@ -16,6 +16,7 @@ import { useModules } from "@/app/useModules";
 import type { ModuleStatus } from "@nexus-lab/domain";
 import { elementRepository } from "@/scientific/elementRepository";
 import { moleculeRepository } from "@/scientific/moleculeRepository";
+import "./home.css";
 
 export default function HomePage() {
   const d = useDict();
@@ -73,6 +74,30 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => setNameDraft(prefs.welcomeName), [prefs.welcomeName]);
+
+  /**
+   * Raccourcis de l'accueil. Les compteurs viennent des catalogues réels, jamais d'une constante
+   * écrite à la main : une tuile qui annonce « 118 éléments » doit rester vraie si le jeu de données
+   * change.
+   */
+  const quickLinks: Array<{ to: string; label: string; detail: string; icon: IconName; hint?: string }> = [
+    {
+      to: "/elements",
+      label: d.nav.elements,
+      detail: `${elementRepository.all().length} ${d.home.quickCountElements}`,
+      icon: "atom",
+    },
+    {
+      to: "/molecules",
+      label: d.nav.molecules,
+      detail: `${moleculeRepository.all().length} ${d.home.quickCountMolecules}`,
+      icon: "molecule",
+    },
+    { to: "/molecules/atelier", label: d.home.quickMolecule, detail: d.home.quickStudioDetail, icon: "molecule", hint: d.home.quickMoleculeHint },
+    { to: "/simulations", label: d.nav.simulations, detail: d.home.quickSimDetail, icon: "flask" },
+    { to: "/biolab", label: d.nav.biolab, detail: d.home.quickBioDetail, icon: "dna" },
+    { to: "/assistant", label: d.nav.assistant, detail: d.home.quickAssistantDetail, icon: "bot" },
+  ];
 
   const statusOf = (route: string): ModuleStatus | null => resolved.find((m) => m.manifest.route === route)?.status ?? null;
   const modules: Array<{ to: string; label: string; icon: IconName; available: boolean; status: ModuleStatus; detail: string }> = NAV_ITEMS.filter((n) => n.to !== "/" && n.to !== "/parametres").map((n) => ({
@@ -143,28 +168,35 @@ export default function HomePage() {
         </div>
       </header>
 
-      <div className="row" style={{ marginBottom: 16 }}>
-        <Link to="/projets" className="btn btn--primary">
-          <Icon name="plus" size={16} /> {d.home.quickCreate}
-        </Link>
-        <Link to="/elements" className="btn">
-          <Icon name="atom" size={16} /> {d.home.quickElements}
-        </Link>
-        <Link to="/molecules/atelier" className="btn" title={d.home.quickMoleculeHint}>
-          <Icon name="molecule" size={16} /> {d.home.quickMolecule}
-        </Link>
-        <Link to="/simulations" className="btn">
-          <Icon name="flask" size={16} /> {d.home.quickSimulations}
-        </Link>
-        <Link to="/materiaux" className="btn">
-          <Icon name="cube" size={16} /> {d.nav.materials}
-        </Link>
-        <Link to="/biolab" className="btn">
-          <Icon name="dna" size={16} /> {d.nav.biolab}
-        </Link>
-        <Link to="/assistant" className="btn">
-          <Icon name="bot" size={16} /> {d.nav.assistant}
-        </Link>
+      {/*
+        Actions rapides — refondues.
+
+        Avant : sept boutons strictement identiques, à la même taille, sans hiérarchie. Rien ne
+        distinguait « créer un projet » (une action) de « ouvrir le tableau périodique » (un
+        déplacement), et un seul portait une couleur. L'œil ne savait pas par où commencer.
+
+        Maintenant : **une action principale** mise en avant, puis des raccourcis de navigation
+        présentés comme des tuiles avec leur contexte (« 118 éléments », « 30 molécules »). La
+        différence entre *faire* et *aller voir* devient lisible d'un coup d'œil.
+      */}
+      <div className="quick">
+        <div className="quick__primary">
+          <Link to="/projets" className="btn btn--primary quick__create">
+            <Icon name="plus" size={16} /> {d.home.quickCreate}
+          </Link>
+          <span className="small mut quick__hint">{d.home.quickCreateHint}</span>
+        </div>
+        <div className="quick__grid">
+          {quickLinks.map((q) => (
+            <Link key={q.to} to={q.to} className="quick__tile" title={q.hint}>
+              <Icon name={q.icon} size={18} />
+              <span className="quick__tile-text">
+                <strong>{q.label}</strong>
+                <span className="mut small">{q.detail}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
       </div>
 
       <div className="grid-2">
