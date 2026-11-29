@@ -155,6 +155,34 @@
 .tab--active {
   color: var(--cy);
 }
+/* Navigation basse : 11 px est petit pour un libellé, et le contraste d'un onglet inactif
+   (`--mut` sur fond nuit) reste sous le seuil recommandé. On remonte d'un cran sans changer la
+   charte. */
+.tab {
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.tab:focus-visible {
+  outline: 2px solid var(--cy);
+  outline-offset: -3px;
+  border-radius: 6px;
+}
+/* Indicateur d'onglet actif : un trait, pas seulement une couleur — une différence de couleur seule
+   est invisible pour une partie des utilisateurs (daltonisme). */
+.tab--active {
+  position: relative;
+}
+.tab--active::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 26px;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: var(--cy);
+}
 .sheet-backdrop {
   position: fixed;
   inset: 0;
@@ -213,6 +241,12 @@
   border: 1px solid var(--line2);
   border-radius: 999px;
   padding: 1px 7px;
+}
+/* Un module en pause n'est pas « à venir » : la nuance doit se voir sans lire. L'ambre est déjà la
+   couleur de l'avertissement dans la charte (statut hors ligne, notices). */
+.navlink__soon--paused {
+  color: var(--am);
+  border-color: rgba(255, 180, 84, 0.4);
 }
 
 /* ---- Grand écran ---- */

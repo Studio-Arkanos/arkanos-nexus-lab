@@ -256,10 +256,13 @@ export const MODULES: readonly ModuleManifest[] = [
     id: "study",
     labelKey: "study",
     version: "1.0.0",
-    // Réactivé avec un contenu vérifié : programme de chimie de Seconde, une leçon complète servie
-    // de bout en bout (texte → formule → exercice corrigé par les moteurs → progression locale).
-    // Les domaines non rédigés sont déclarés et affichés « à venir » plutôt que remplis à vide.
-    status: "available",
+    // Remis en pause le 2026-11-25, sur décision du commanditaire, pour une raison éditoriale et non
+    // technique : une seule leçon rédigée (≈ 3 800 caractères, 6 exercices) ne fait pas un manuel. Le
+    // socle est solide et payé — contenu séparé, exercices recalculés par les moteurs, progression
+    // locale — mais il n'y a pas encore de cours à mettre dedans. On rouvrira quand il y aura de quoi
+    // écrire, pas avant : un module presque vide dessert le produit plus qu'il ne l'enrichit.
+    // Réactivation = repasser ce statut à "available" (voir ADR 0024).
+    status: "paused",
     capabilities: [
       "chemistry-curriculum-3-years",
       "three-reading-levels",
@@ -272,9 +275,10 @@ export const MODULES: readonly ModuleManifest[] = [
     requiresPlatform: [],
     dependsOn: ["periodic-table", "molecules", "simulations", "physics"],
     limits: [
-      "Contenu partiel assumé : en Seconde, seule une partie des domaines est rédigée ; Première et Terminale sont déclarées mais vides. Les domaines sans leçon sont affichés comme « à venir ».",
+      "Module en pause : l'accès est retiré du menu et de l'accueil. Le contenu et le code restent dans l'application, intacts et testés ; seules les adresses directes affichent un écran d'explication.",
+      "Contenu réellement disponible à la pause : une leçon de Seconde (la mole) et six exercices. C'est trop peu pour tenir la promesse d'un programme : la pause est éditoriale, pas technique.",
       "Les exercices sont vérifiés par calcul déterministe local, à partir des moteurs scientifiques existants ; aucune réponse n'est écrite en dur dans le contenu.",
-      "La progression (leçons ouvertes, exercices réussis, nombre de tentatives) est stockée uniquement sur l'appareil. Aucun score, aucun classement, aucune transmission.",
+      "La progression (leçons ouvertes, exercices réussis, tentatives) est stockée uniquement sur l'appareil. Aucun score, aucun classement, aucune transmission. Les données déjà enregistrées ne sont pas effacées par la pause.",
       "Le mode Étude simplifie les blocs techniques mais n'adapte pas encore tous les textes de l'application : certaines pages restent écrites pour un public initié.",
     ],
     route: "/etude",

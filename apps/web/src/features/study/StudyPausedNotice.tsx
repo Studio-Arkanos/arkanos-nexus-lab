@@ -36,6 +36,7 @@ export function StudyPausedNotice() {
             <li>{s.keep1}</li>
             <li>{s.keep2}</li>
             <li>{s.keep3}</li>
+            <li>{s.keep4}</li>
           </ul>
         </div>
 
